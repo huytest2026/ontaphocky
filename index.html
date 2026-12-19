@@ -244,7 +244,7 @@
     <div class="toolbar">
       <div class="tabs" id="subjectTabs">
         <button class="active" data-sub="all">Tất cả</button>
-        <button data-sub="math">Toán (24)</button>
+        <button data-sub="math">Toán (38)</button>
         <button data-sub="history">Sử &amp; Địa</button>
         <button data-sub="science">Khoa học</button>
         <button data-sub="english">Tiếng Anh &amp; Nói</button>
@@ -301,7 +301,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "on_tap_lop_5_state_v3_math";
+    const STORAGE_KEY = "on_tap_lop_5_state_v4_math";
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -346,7 +346,7 @@
       { id: "e4", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What is your classmate's ____ school activity?", opts: ["favourite", "favourites", "favor", "favouring"], ans: 0, note: "Favourite school activity: hoạt động yêu thích ở trường." },
       { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." },
 
-      // Toán lớp 5 (4 phần theo đề cương)
+      // Toán lớp 5 (4 phần theo đề cương + dạng toán từ 2 ảnh gửi kèm)
       { id: "m1", sub: "math", label: "Toán • Phần 1 (Bài 1)", q: "Viết thương 45 : 100 dưới dạng phân số tối giản:", opts: ["9/20", "45/100", "5/10", "3/5"], ans: 0, note: "45 : 100 = 45/100 = 9/20." },
       { id: "m2", sub: "math", label: "Toán • Phần 1 (Bài 3)", q: "Rút gọn phân số 25/75 ta được:", opts: ["1/3", "5/15", "1/5", "3/5"], ans: 0, note: "Chia cả tử và mẫu cho 25 được 1/3." },
       { id: "m3", sub: "math", label: "Toán • Phần 1 (Bài 9)", q: "Rút gọn phân số 1313/1515 ta được:", opts: ["13/15", "1/15", "13/5", "26/30"], ans: 0, note: "1313/1515 = (13 × 101)/(15 × 101) = 13/15." },
@@ -370,7 +370,21 @@
       { id: "m21", sub: "math", label: "Toán • Phần 3 (Bài 89)", q: "240 HS, 85% khá giỏi. Số HS trung bình là:", opts: ["36 HS", "204 HS", "48 HS", "30 HS"], ans: 0, note: "100% - 85% = 15%; 240 × 15% = 36 HS." },
       { id: "m22", sub: "math", label: "Toán • Phần 4 (Bài 96)", q: "Tam giác có đáy 3,6 m, chiều cao 16 dm. Diện tích là:", opts: ["2,88 m²", "5,76 m²", "28,8 m²", "1,44 m²"], ans: 0, note: "16 dm = 1,6 m; S = (3,6 × 1,6) : 2 = 2,88 m²." },
       { id: "m23", sub: "math", label: "Toán • Phần 4 (Bài 97)", q: "Tam giác S = 60 cm², chiều cao 0,8 dm. Đáy là:", opts: ["15 cm", "7,5 cm", "30 cm", "12 cm"], ans: 0, note: "0,8 dm = 8 cm; đáy = (60 × 2) : 8 = 15 cm." },
-      { id: "m24", sub: "math", label: "Toán • Phần 4 (Bài 99)", q: "Tam giác đáy 30 m, cao bằng 60% đáy. Diện tích là:", opts: ["270 m²", "540 m²", "180 m²", "360 m²"], ans: 0, note: "Cao = 18 m; S = (30 × 18) : 2 = 270 m²." }
+      { id: "m24", sub: "math", label: "Toán • Phần 4 (Bài 99)", q: "Tam giác đáy 30 m, cao bằng 60% đáy. Diện tích là:", opts: ["270 m²", "540 m²", "180 m²", "360 m²"], ans: 0, note: "Cao = 18 m; S = (30 × 18) : 2 = 270 m²." },
+      { id: "m25", sub: "math", label: "Toán • Thời gian (Bài 3a)", q: "Tính: 7 năm 9 tháng + 5 năm 6 tháng = ?", opts: ["13 năm 3 tháng", "12 năm 15 tháng", "12 năm 3 tháng", "13 năm 6 tháng"], ans: 0, note: "7 + 5 = 12 năm; 9 + 6 = 15 tháng = 1 năm 3 tháng → 13 năm 3 tháng." },
+      { id: "m26", sub: "math", label: "Toán • Thời gian (Bài 3a)", q: "Tính: 4 giờ 35 phút + 8 giờ 42 phút = ?", opts: ["13 giờ 17 phút", "12 giờ 77 phút", "12 giờ 17 phút", "13 giờ 7 phút"], ans: 0, note: "4 + 8 = 12 giờ; 35 + 42 = 77 phút = 1 giờ 17 phút → 13 giờ 17 phút." },
+      { id: "m27", sub: "math", label: "Toán • Thời gian (Bài 3b)", q: "Tính: 54 phút 21 giây - 21 phút 34 giây = ?", opts: ["32 phút 47 giây", "33 phút 47 giây", "32 phút 13 giây", "33 phút 13 giây"], ans: 0, note: "Đổi 54 phút 21 giây = 53 phút 81 giây; 81 - 34 = 47 giây; 53 - 21 = 32 phút." },
+      { id: "m28", sub: "math", label: "Toán • Thời gian (Bài 3b)", q: "Tính: 22 giờ 15 phút - 12 giờ 35 phút = ?", opts: ["9 giờ 40 phút", "10 giờ 40 phút", "9 giờ 20 phút", "10 giờ 20 phút"], ans: 0, note: "Đổi 22 giờ 15 phút = 21 giờ 75 phút; 75 - 35 = 40 phút; 21 - 12 = 9 giờ." },
+      { id: "m29", sub: "math", label: "Toán • Thời gian (Bài 4)", q: "Tính: 8 phút 45 giây + 6 phút 15 giây = ?", opts: ["15 phút", "14 phút 60 giây", "15 phút 10 giây", "14 phút 50 giây"], ans: 0, note: "8 + 6 = 14 phút; 45 + 15 = 60 giây = 1 phút → 15 phút." },
+      { id: "m30", sub: "math", label: "Toán • Thời gian (Bài 4)", q: "Tính: 14 ngày 15 giờ - 3 ngày 17 giờ = ?", opts: ["10 ngày 22 giờ", "11 ngày 22 giờ", "10 ngày 2 giờ", "11 ngày 2 giờ"], ans: 0, note: "Đổi 14 ngày 15 giờ = 13 ngày 39 giờ; 39 - 17 = 22 giờ; 13 - 3 = 10 ngày." },
+      { id: "m31", sub: "math", label: "Toán • Thời gian (Bài 4)", q: "Tính: 13 năm 2 tháng - 8 năm 6 tháng = ?", opts: ["4 năm 8 tháng", "5 năm 8 tháng", "4 năm 4 tháng", "5 năm 4 tháng"], ans: 0, note: "Đổi 13 năm 2 tháng = 12 năm 14 tháng; 14 - 6 = 8 tháng; 12 - 8 = 4 năm." },
+      { id: "m32", sub: "math", label: "Toán • Đặt tính (Ảnh 2 - 1)", q: "Tính: 32,4 : 16 = ?", opts: ["2,025", "2,25", "2,05", "1,825"], ans: 0, note: "32,4 : 16 = 2,025." },
+      { id: "m33", sub: "math", label: "Toán • Đặt tính (Ảnh 2 - 1)", q: "Tính: 70 - 45,81 = ?", opts: ["24,19", "25,19", "24,81", "34,19"], ans: 0, note: "70,00 - 45,81 = 24,19." },
+      { id: "m34", sub: "math", label: "Toán • Đặt tính (Ảnh 2 - 1)", q: "Tính: 69,1 × 48,3 = ?", opts: ["3 337,53", "3 237,53", "3 347,53", "3 137,53"], ans: 0, note: "69,1 × 48,3 = 3 337,53." },
+      { id: "m35", sub: "math", label: "Toán • Đổi đơn vị (Ảnh 2 - 2)", q: "Đổi: 0,325 kg = ... g và 5,04 dam² = ... m²", opts: ["325 g ; 504 m²", "32,5 g ; 50,4 m²", "3 250 g ; 504 m²", "325 g ; 5 040 m²"], ans: 0, note: "1 kg = 1 000 g; 1 dam² = 100 m²." },
+      { id: "m36", sub: "math", label: "Toán • Đổi đơn vị (Ảnh 2 - 2)", q: "Đổi: 7 tấn 222 kg = ... tấn", opts: ["7,222 tấn", "7,0222 tấn", "72,22 tấn", "7,22 tấn"], ans: 0, note: "1 tấn = 1 000 kg → 7 + 222/1000 = 7,222 tấn." },
+      { id: "m37", sub: "math", label: "Toán • Toán tuổi (Ảnh 2 - 3)", q: "Tổng tuổi 2 mẹ con hiện nay là 55. 5 năm trước tuổi con bằng 1/8 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 45, con 10", "Mẹ 50, con 5", "Mẹ 48, con 7", "Mẹ 52, con 3"], ans: 0, note: "5 năm trước tổng là 45; tổng phần = 9 → con 5, mẹ 40 → hiện nay con 10, mẹ 45." },
+      { id: "m38", sub: "math", label: "Toán • Toán tuổi (Ảnh 2 - 4)", q: "Tổng tuổi 2 mẹ con hiện nay là 32. 4 năm sau tuổi con bằng 1/4 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 28, con 4", "Mẹ 24, con 8", "Mẹ 26, con 6", "Mẹ 25, con 7"], ans: 0, note: "4 năm sau tổng là 40; tổng phần = 5 → 1 phần = 8 → sau 4 năm con 8, mẹ 32 → hiện nay con 4, mẹ 28." }
     ];
 
     function makeTopic(id, group, groupName, title, sampleName, s1, s2, s3, s4, s5, v1, v2, v3, v4, v5, clozeList) {
