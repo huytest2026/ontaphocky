@@ -223,6 +223,63 @@
     }
     .blank.revealed { color: var(--primary); background: transparent; font-weight: 700; }
     .hidden { display: none !important; }
+
+    .tracker-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .tracker-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #15803d);
+      transition: width 0.25s ease;
+    }
+    .subject-tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+    }
+    .sub-stat-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+    }
+    .topic-card-btn.practiced {
+      border-color: var(--ok);
+      background: #f0fdf4;
+    }
+    .topic-status {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+    .history-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -263,6 +320,22 @@
       <div>Kho bài nói: <strong>3 chủ đề × 6 bài × 5 câu</strong></div>
     </div>
 
+    <section class="tracker-card" id="trackerCard">
+      <div class="tracker-top">
+        <div>
+          <strong>Theo dõi quá trình luyện tập</strong>
+          <span class="history-note" id="trackerMeta"> • Chưa có phiên luyện tập</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span class="history-note">Chuỗi ngày học: <strong id="statStreak">0 ngày</strong></span>
+          <button type="button" id="btnToggleHistory">Xem lịch sử</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="subject-tracker-grid" id="subjectTrackerGrid"></div>
+      <div id="historyBox" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.9rem;"></div>
+    </section>
+
     <section id="quizSection">
       <div class="card" id="quizCard"></div>
       <div class="card" id="examSummary" style="display:none;"></div>
@@ -301,7 +374,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "on_tap_lop_5_state_v4_math";
+    const STORAGE_KEY = "on_tap_lop_5_state_v5_tracker";
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -345,8 +418,6 @@
       { id: "e3", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "A doctor ____ sick people in a hospital.", opts: ["takes care of", "teaches", "drives", "draws"], ans: 0, note: "Take care of: chăm sóc." },
       { id: "e4", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What is your classmate's ____ school activity?", opts: ["favourite", "favourites", "favor", "favouring"], ans: 0, note: "Favourite school activity: hoạt động yêu thích ở trường." },
       { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." },
-
-      // Toán lớp 5 (4 phần theo đề cương + dạng toán từ 2 ảnh gửi kèm)
       { id: "m1", sub: "math", label: "Toán • Phần 1 (Bài 1)", q: "Viết thương 45 : 100 dưới dạng phân số tối giản:", opts: ["9/20", "45/100", "5/10", "3/5"], ans: 0, note: "45 : 100 = 45/100 = 9/20." },
       { id: "m2", sub: "math", label: "Toán • Phần 1 (Bài 3)", q: "Rút gọn phân số 25/75 ta được:", opts: ["1/3", "5/15", "1/5", "3/5"], ans: 0, note: "Chia cả tử và mẫu cho 25 được 1/3." },
       { id: "m3", sub: "math", label: "Toán • Phần 1 (Bài 9)", q: "Rút gọn phân số 1313/1515 ta được:", opts: ["13/15", "1/15", "13/5", "26/30"], ans: 0, note: "1313/1515 = (13 × 101)/(15 × 101) = 13/15." },
@@ -383,7 +454,7 @@
       { id: "m34", sub: "math", label: "Toán • Đặt tính (Ảnh 2 - 1)", q: "Tính: 69,1 × 48,3 = ?", opts: ["3 337,53", "3 237,53", "3 347,53", "3 137,53"], ans: 0, note: "69,1 × 48,3 = 3 337,53." },
       { id: "m35", sub: "math", label: "Toán • Đổi đơn vị (Ảnh 2 - 2)", q: "Đổi: 0,325 kg = ... g và 5,04 dam² = ... m²", opts: ["325 g ; 504 m²", "32,5 g ; 50,4 m²", "3 250 g ; 504 m²", "325 g ; 5 040 m²"], ans: 0, note: "1 kg = 1 000 g; 1 dam² = 100 m²." },
       { id: "m36", sub: "math", label: "Toán • Đổi đơn vị (Ảnh 2 - 2)", q: "Đổi: 7 tấn 222 kg = ... tấn", opts: ["7,222 tấn", "7,0222 tấn", "72,22 tấn", "7,22 tấn"], ans: 0, note: "1 tấn = 1 000 kg → 7 + 222/1000 = 7,222 tấn." },
-      { id: "m37", sub: "math", label: "Toán • Toán tuổi (Ảnh 2 - 3)", q: "Tổng tuổi 2 mẹ con hiện nay là 55. 5 năm trước tuổi con bằng 1/8 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 45, con 10", "Mẹ 50, con 5", "Mẹ 48, con 7", "Mẹ 52, con 3"], ans: 0, note: "5 năm trước tổng là 45; tổng phần = 9 → con 5, mẹ 40 → hiện nay con 10, mẹ 45." },
+      { id: "m37", sub: "math", label: "Toán • Toán tuổi (Ảnh 2 - 3)", q: "Tổng tuổi 2 mẹ con hiện nay là 55. 5 năm trước tuổi con bằng 1/8 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 50, con 5", "Mẹ 48, con 7", "Mẹ 45, con 10", "Mẹ 52, con 3"], ans: 0, note: "5 năm trước tổng là 45; tổng phần = 9 → con = 5, mẹ = 40 → hiện nay con 10, mẹ 45." },
       { id: "m38", sub: "math", label: "Toán • Toán tuổi (Ảnh 2 - 4)", q: "Tổng tuổi 2 mẹ con hiện nay là 32. 4 năm sau tuổi con bằng 1/4 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 28, con 4", "Mẹ 24, con 8", "Mẹ 26, con 6", "Mẹ 25, con 7"], ans: 0, note: "4 năm sau tổng là 40; tổng phần = 5 → 1 phần = 8 → sau 4 năm con 8, mẹ 32 → hiện nay con 4, mẹ 28." }
     ];
 
@@ -479,7 +550,6 @@
         "Bạn ấy thường đàn những bản nhạc nhẹ cho bố mẹ sau bữa tối.",
         [["{NAME}"], ["playing the piano", "watering plants"], ["four times a week"], ["music makes her calm"], ["gentle songs"]]
       ),
-
       makeTopic("2.1", "g2", "Chủ đề 2: Future jobs", "2.1 Huy – Giáo viên", "Huy",
         "Hello everyone, today I will talk about my friend {NAME}'s future job.",
         "In the future, he would like to be a primary school teacher.",
@@ -558,7 +628,6 @@
         "Bạn ấy đang luyện tiếng Anh để giao tiếp với mọi người khắp thế giới.",
         [["{NAME}"], ["pilot"], ["airplanes", "passengers"], ["travelling", "seeing the sky"], ["practising English", "worldwide"]]
       ),
-
       makeTopic("3.1", "g3", "Chủ đề 3: School activities", "3.1 Khoa – Đọc sách thư viện", "Khoa",
         "Hello everyone, today I will talk about my classmate {NAME}'s school activities.",
         "At school, he likes reading in the library and doing PE, but he does not like singing in front of the class.",
@@ -640,21 +709,68 @@
     ];
 
     const state = {
-      sub: "all", mode: "instant", wrongOnly: false, sound: true,
-      index: 0, answers: {}, wrongIds: [],
-      group: "all", topicId: "1.1", showVi: true, cloze: false, speakingIdx: -1
+      sub: "all",
+      mode: "instant",
+      wrongOnly: false,
+      sound: true,
+      index: 0,
+      answers: {},
+      wrongIds: [],
+      group: "all",
+      topicId: "1.1",
+      showVi: true,
+      cloze: false,
+      speakingIdx: -1,
+      speakingTopics: {},
+      sessions: [],
+      streak: 0,
+      lastDate: ""
     };
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function recordSession(label, detail) {
+      const today = todayKey();
+      if (state.lastDate !== today) {
+        if (state.lastDate) {
+          const prev = new Date(state.lastDate + "T00:00:00");
+          const curr = new Date(today + "T00:00:00");
+          const diffDays = Math.round((curr - prev) / 86400000);
+          state.streak = diffDays === 1 ? (state.streak || 0) + 1 : 1;
+        } else {
+          state.streak = 1;
+        }
+        state.lastDate = today;
+      }
+      const timeStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      state.sessions.unshift({ date: today, time: timeStr, label, detail });
+      state.sessions = state.sessions.slice(0, 15);
+    }
 
     try {
       const saved = JSON.parse(safeStorage.get(STORAGE_KEY) || "null");
       if (saved && typeof saved === "object") {
         state.answers = saved.answers || {};
         state.wrongIds = Array.isArray(saved.wrongIds) ? saved.wrongIds : [];
+        state.speakingTopics = saved.speakingTopics || {};
+        state.sessions = Array.isArray(saved.sessions) ? saved.sessions : [];
+        state.streak = Number(saved.streak) || 0;
+        state.lastDate = saved.lastDate || "";
       }
     } catch (_) {}
 
     function saveProgress() {
-      safeStorage.set(STORAGE_KEY, JSON.stringify({ answers: state.answers, wrongIds: state.wrongIds }));
+      safeStorage.set(STORAGE_KEY, JSON.stringify({
+        answers: state.answers,
+        wrongIds: state.wrongIds,
+        speakingTopics: state.speakingTopics,
+        sessions: state.sessions,
+        streak: state.streak,
+        lastDate: state.lastDate
+      }));
     }
 
     function beep(ok) {
@@ -682,6 +798,59 @@
       return pool.length ? pool : QUESTIONS;
     }
 
+    function renderTracker() {
+      const subs = [
+        { key: "math", name: "Toán" },
+        { key: "history", name: "Sử & Địa" },
+        { key: "science", name: "Khoa học" },
+        { key: "english", name: "Tiếng Anh" }
+      ];
+      let totalDone = 0;
+      const cardsHtml = subs.map(s => {
+        const list = QUESTIONS.filter(q => q.sub === s.key);
+        let done = 0, ok = 0;
+        list.forEach(q => {
+          if (state.answers[q.id] !== undefined) {
+            done++;
+            if (state.answers[q.id] === q.ans) ok++;
+          }
+        });
+        totalDone += done;
+        const pct = list.length ? Math.round(done / list.length * 100) : 0;
+        return `
+          <div class="sub-stat-box">
+            <div><strong>${s.name}</strong> • ${done}/${list.length} (${pct}%)</div>
+            <div class="history-note">Đúng: <strong style="color:var(--ok)">${ok}</strong></div>
+          </div>
+        `;
+      }).join("");
+
+      const spokenCount = Object.keys(state.speakingTopics || {}).length;
+      const speakPct = Math.round(spokenCount / TOPICS.length * 100);
+      const quizPct = Math.round(totalDone / QUESTIONS.length * 100);
+      const overallPct = Math.round((quizPct + speakPct) / 2);
+
+      document.getElementById("subjectTrackerGrid").innerHTML = cardsHtml + `
+        <div class="sub-stat-box">
+          <div><strong>Luyện Nói</strong> • ${spokenCount}/${TOPICS.length} (${speakPct}%)</div>
+          <div class="history-note">Đã đọc &amp; luyện mẫu</div>
+        </div>
+      `;
+      document.getElementById("progressFill").style.width = `${overallPct}%`;
+      document.getElementById("statStreak").textContent = `${state.streak || 0} ngày`;
+      document.getElementById("trackerMeta").textContent =
+        ` • Tổng thể: ${overallPct}% (Trắc nghiệm ${totalDone}/${QUESTIONS.length}, Nói ${spokenCount}/${TOPICS.length})`;
+
+      const histBox = document.getElementById("historyBox");
+      if (!state.sessions.length) {
+        histBox.innerHTML = `<span class="history-note">Chưa có lịch sử phiên làm bài. Bắt đầu trả lời câu hỏi hoặc nghe đọc bài nói để ghi nhận.</span>`;
+      } else {
+        histBox.innerHTML = `<strong>Lịch sử gần đây:</strong><ul style="margin:6px 0 0;padding-left:18px;">` +
+          state.sessions.map(it => `<li>${it.date} ${it.time} — <strong>${it.label}</strong>: ${it.detail}</li>`).join("") +
+          `</ul>`;
+      }
+    }
+
     function updateStats() {
       const pool = getPool();
       let ok = 0, bad = 0;
@@ -693,6 +862,7 @@
       document.getElementById("statCorrect").textContent = ok;
       document.getElementById("statWrong").textContent = bad;
       document.getElementById("btnWrongOnly").textContent = `Ôn câu sai (${state.wrongIds.length})`;
+      renderTracker();
     }
 
     function renderQuiz() {
@@ -720,7 +890,10 @@
         : "";
 
       card.innerHTML = `
-        <div class="q-meta"><span>${item.label}</span><span>Câu ${state.index + 1} / ${pool.length}</span></div>
+        <div class="q-meta">
+          <span>${item.label}</span>
+          <span>Câu ${state.index + 1} / ${pool.length}</span>
+        </div>
         <div class="q-text">${item.q}</div>
         <div class="options">${optsHtml}</div>
         ${noteHtml}
@@ -745,20 +918,29 @@
             if (!state.wrongIds.includes(item.id)) state.wrongIds.push(item.id);
             beep(false);
           }
-          saveProgress(); updateStats(); renderQuiz(); renderGrid();
+          recordSession("Trắc nghiệm", `${item.label}: ${idx === item.ans ? "Đúng" : "Sai"}`);
+          saveProgress();
+          updateStats();
+          renderQuiz();
+          renderGrid();
         });
       });
 
       document.getElementById("btnPrev").onclick = () => { state.index = (state.index - 1 + pool.length) % pool.length; renderQuiz(); renderGrid(); };
       document.getElementById("btnNext").onclick = () => { state.index = (state.index + 1) % pool.length; renderQuiz(); renderGrid(); };
-      if (document.getElementById("btnSpeakQ")) document.getElementById("btnSpeakQ").onclick = () => speakText(item.q, 0.95);
+      if (document.getElementById("btnSpeakQ")) {
+        document.getElementById("btnSpeakQ").onclick = () => speakText(item.q, 0.95);
+      }
       if (document.getElementById("btnSubmitExam")) {
         document.getElementById("btnSubmitExam").onclick = () => {
           let ok = 0;
           pool.forEach(q => { if (state.answers[q.id] === q.ans) ok++; });
           const box = document.getElementById("examSummary");
           box.style.display = "block";
-          box.innerHTML = `<strong>Kết quả bài làm:</strong> Đúng ${ok}/${pool.length} câu (${Math.round(ok / pool.length * 100)}%).`;
+          const pct = Math.round(ok / pool.length * 100);
+          box.innerHTML = `<strong>Kết quả bài làm:</strong> Đúng ${ok}/${pool.length} câu (${pct}%).`;
+          recordSession("Đề thi tổng hợp", `Đúng ${ok}/${pool.length} (${pct}%)`);
+          saveProgress(); renderTracker();
         };
       }
     }
@@ -781,7 +963,8 @@
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = rate;
+      u.lang = "en-US";
+      u.rate = rate;
       if (onEnd) u.onend = onEnd;
       window.speechSynthesis.speak(u);
     }
@@ -799,15 +982,20 @@
     function renderSpeaking() {
       const name = (document.getElementById("friendName").value || "Mai").trim();
       const filtered = state.group === "all" ? TOPICS : TOPICS.filter(t => t.group === state.group);
-      if (!filtered.some(t => t.id === state.topicId)) state.topicId = filtered[0].id;
+      if (!filtered.some(t => t.id === state.topicId)) {
+        state.topicId = filtered[0].id;
+      }
 
       const grid = document.getElementById("topicGrid");
-      grid.innerHTML = filtered.map(t => `
-        <button type="button" class="topic-card-btn ${t.id === state.topicId ? "active" : ""}" data-topic="${t.id}">
+      grid.innerHTML = filtered.map(t => {
+        const practiced = Boolean(state.speakingTopics[t.id]);
+        return `
+        <button type="button" class="topic-card-btn ${t.id === state.topicId ? "active" : ""} ${practiced ? "practiced" : ""}" data-topic="${t.id}">
           <div style="font-size:0.78rem;opacity:0.8;">${t.groupName}</div>
           <strong>${t.title}</strong>
+          ${practiced ? `<div class="topic-status">✓ Đã luyện</div>` : ""}
         </button>
-      `).join("");
+      `}).join("");
 
       grid.querySelectorAll("[data-topic]").forEach(b => {
         b.onclick = () => { state.topicId = b.dataset.topic; state.speakingIdx = -1; renderSpeaking(); };
@@ -834,7 +1022,10 @@
 
       box.innerHTML = `
         <div class="topic-header">
-          <div><strong>${topic.title}</strong><span style="color:var(--muted);font-size:0.9rem;"> • ${topic.sentences.length} câu mẫu</span></div>
+          <div>
+            <strong>${topic.title}</strong>
+            <span style="color:var(--muted);font-size:0.9rem;"> • ${topic.sentences.length} câu mẫu</span>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btnUseSampleName">Dùng tên mẫu (${topic.sampleName})</button>
             <button type="button" class="primary" id="btnReadAll">🔊 Nghe đọc cả đoạn (5 câu)</button>
@@ -843,20 +1034,38 @@
         ${sentencesHtml}
       `;
 
-      document.getElementById("btnUseSampleName").onclick = () => { document.getElementById("friendName").value = topic.sampleName; renderSpeaking(); };
+      document.getElementById("btnUseSampleName").onclick = () => {
+        document.getElementById("friendName").value = topic.sampleName;
+        renderSpeaking();
+      };
+
       box.querySelectorAll("[data-read]").forEach(btn => {
         btn.onclick = () => {
-          const i = Number(btn.dataset.read), rate = Number(btn.dataset.rate);
-          state.speakingIdx = i; renderSpeaking();
-          speakText(topic.sentences[i].en.replaceAll("{NAME}", name), rate, () => { state.speakingIdx = -1; renderSpeaking(); });
+          const i = Number(btn.dataset.read);
+          const rate = Number(btn.dataset.rate);
+          state.speakingIdx = i;
+          renderSpeaking();
+          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
+          state.speakingTopics[topic.id] = (state.speakingTopics[topic.id] || 0) + 1;
+          recordSession("Luyện Nói", `${topic.title} (câu ${i + 1})`);
+          saveProgress(); renderTracker();
+          speakText(line, rate, () => { state.speakingIdx = -1; renderSpeaking(); });
         };
       });
+
       document.getElementById("btnReadAll").onclick = () => {
         const rate = Number(document.getElementById("speechRate").value);
         const playAt = (i) => {
           if (i >= topic.sentences.length) { state.speakingIdx = -1; renderSpeaking(); return; }
-          state.speakingIdx = i; renderSpeaking();
-          speakText(topic.sentences[i].en.replaceAll("{NAME}", name), rate, () => playAt(i + 1));
+          state.speakingIdx = i;
+          renderSpeaking();
+          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
+          if (i === 0) {
+            state.speakingTopics[topic.id] = (state.speakingTopics[topic.id] || 0) + 1;
+            recordSession("Luyện Nói", `Nghe cả đoạn ${topic.title}`);
+            saveProgress(); renderTracker();
+          }
+          speakText(line, rate, () => playAt(i + 1));
         };
         playAt(0);
       };
@@ -866,12 +1075,14 @@
       btn.onclick = () => {
         document.querySelectorAll("#subjectTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        state.sub = btn.dataset.sub; state.index = 0;
+        state.sub = btn.dataset.sub;
+        state.index = 0;
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
       };
     });
+
     document.querySelectorAll("#modeTabs button[data-mode]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#modeTabs button[data-mode]").forEach(b => b.classList.remove("active"));
@@ -883,18 +1094,23 @@
         renderQuiz(); renderGrid();
       };
     });
+
     document.querySelectorAll("#groupTabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#groupTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        state.group = btn.dataset.group; state.speakingIdx = -1; renderSpeaking();
+        state.group = btn.dataset.group;
+        state.speakingIdx = -1;
+        renderSpeaking();
       };
     });
+
     document.getElementById("btnSpeakingTab").onclick = () => {
       document.getElementById("quizSection").classList.add("hidden");
       document.getElementById("speakingSection").classList.remove("hidden");
       renderSpeaking();
     };
+
     document.getElementById("btnSound").onclick = (e) => {
       state.sound = !state.sound;
       e.target.textContent = `🔊 Âm thanh: ${state.sound ? "Bật" : "Tắt"}`;
@@ -902,10 +1118,12 @@
     document.getElementById("btnWrongOnly").onclick = (e) => {
       state.wrongOnly = !state.wrongOnly;
       e.target.classList.toggle("active", state.wrongOnly);
-      state.index = 0; updateStats(); renderQuiz(); renderGrid();
+      state.index = 0;
+      updateStats(); renderQuiz(); renderGrid();
     };
     document.getElementById("btnReset").onclick = () => {
-      state.answers = {}; state.wrongIds = []; state.index = 0; saveProgress();
+      state.answers = {}; state.wrongIds = []; state.speakingTopics = {}; state.sessions = []; state.streak = 0; state.lastDate = ""; state.index = 0;
+      saveProgress();
       document.getElementById("examSummary").style.display = "none";
       updateStats(); renderQuiz(); renderGrid();
     };
@@ -917,7 +1135,12 @@
       state.speakingIdx = -1; renderSpeaking();
     };
 
-    updateStats(); renderQuiz(); renderGrid();
+    document.getElementById("btnToggleHistory").onclick = () => {
+      document.getElementById("historyBox").classList.toggle("hidden");
+    };
+    updateStats();
+    renderQuiz();
+    renderGrid();
   </script>
 </body>
 </html>
