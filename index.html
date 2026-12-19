@@ -1,4 +1,4 @@
-html_content = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -230,7 +230,7 @@ html_content = r'''<!DOCTYPE html>
     <div class="header-inner">
       <div>
         <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
-        <div class="subtitle">Lịch sử &amp; Địa lí • Khoa học • Tiếng Anh 5 (Global Success – 18 bài nói 5 câu)</div>
+        <div class="subtitle">Toán • Lịch sử &amp; Địa lí • Khoa học • Tiếng Anh 5 (Global Success)</div>
       </div>
       <div class="header-actions">
         <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
@@ -244,6 +244,7 @@ html_content = r'''<!DOCTYPE html>
     <div class="toolbar">
       <div class="tabs" id="subjectTabs">
         <button class="active" data-sub="all">Tất cả</button>
+        <button data-sub="math">Toán (24)</button>
         <button data-sub="history">Sử &amp; Địa</button>
         <button data-sub="science">Khoa học</button>
         <button data-sub="english">Tiếng Anh &amp; Nói</button>
@@ -300,7 +301,7 @@ html_content = r'''<!DOCTYPE html>
   </main>
 
   <script>
-    const STORAGE_KEY = "on_tap_lop_5_state_v2";
+    const STORAGE_KEY = "on_tap_lop_5_state_v3_math";
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -343,16 +344,38 @@ html_content = r'''<!DOCTYPE html>
       { id: "e2", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "She ____ to be a doctor in the future.", opts: ["would like", "like", "wanting", "are"], ans: 0, note: "Would like to be + nghề nghiệp: muốn trở thành..." },
       { id: "e3", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "A doctor ____ sick people in a hospital.", opts: ["takes care of", "teaches", "drives", "draws"], ans: 0, note: "Take care of: chăm sóc." },
       { id: "e4", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What is your classmate's ____ school activity?", opts: ["favourite", "favourites", "favor", "favouring"], ans: 0, note: "Favourite school activity: hoạt động yêu thích ở trường." },
-      { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." }
+      { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." },
+
+      // Toán lớp 5 (4 phần theo đề cương)
+      { id: "m1", sub: "math", label: "Toán • Phần 1 (Bài 1)", q: "Viết thương 45 : 100 dưới dạng phân số tối giản:", opts: ["9/20", "45/100", "5/10", "3/5"], ans: 0, note: "45 : 100 = 45/100 = 9/20." },
+      { id: "m2", sub: "math", label: "Toán • Phần 1 (Bài 3)", q: "Rút gọn phân số 25/75 ta được:", opts: ["1/3", "5/15", "1/5", "3/5"], ans: 0, note: "Chia cả tử và mẫu cho 25 được 1/3." },
+      { id: "m3", sub: "math", label: "Toán • Phần 1 (Bài 9)", q: "Rút gọn phân số 1313/1515 ta được:", opts: ["13/15", "1/15", "13/5", "26/30"], ans: 0, note: "1313/1515 = (13 × 101)/(15 × 101) = 13/15." },
+      { id: "m4", sub: "math", label: "Toán • Phần 1 (Bài 10)", q: "Tính: 3/5 + 2/7 = ?", opts: ["31/35", "5/12", "6/35", "1/35"], ans: 0, note: "Quy đồng mẫu 35: 21/35 + 10/35 = 31/35." },
+      { id: "m5", sub: "math", label: "Toán • Phần 1 (Bài 11)", q: "Tìm x biết: x + 1/4 = 5/8", opts: ["x = 3/8", "x = 6/12", "x = 4/8", "x = 7/8"], ans: 0, note: "x = 5/8 - 2/8 = 3/8." },
+      { id: "m6", sub: "math", label: "Toán • Phần 1 (Bài 12)", q: "Lan chạy 3/4 quãng đường, Mai 1/2, Hoa 2/3. Ai chạy nhanh nhất?", opts: ["Lan", "Mai", "Hoa", "Bằng nhau"], ans: 0, note: "3/4 = 9/12; 1/2 = 6/12; 2/3 = 8/12 → Lan nhanh nhất." },
+      { id: "m7", sub: "math", label: "Toán • Phần 1 (Bài 14)", q: "Giờ đầu chảy 1/3 bể, giờ sau 1/4 bể, dùng 1/12 bể. Còn lại mấy phần bể?", opts: ["1/2 bể", "7/12 bể", "5/12 bể", "2/3 bể"], ans: 0, note: "(1/3 + 1/4) - 1/12 = 7/12 - 1/12 = 6/12 = 1/2 bể." },
+      { id: "m8", sub: "math", label: "Toán • Phần 1 (Bài 18)", q: "Chuyển hỗn số 2 4/5 thành phân số:", opts: ["14/5", "8/5", "10/5", "12/5"], ans: 0, note: "(2 × 5 + 4)/5 = 14/5." },
+      { id: "m9", sub: "math", label: "Toán • Phần 1 (Bài 23)", q: "Tổng hai số là 60, số thứ nhất bằng 5/7 số thứ hai. Số thứ nhất là:", opts: ["25", "35", "20", "40"], ans: 0, note: "60 : (5 + 7) × 5 = 25." },
+      { id: "m10", sub: "math", label: "Toán • Phần 1 (Bài 27)", q: "Mật ong loại I hơn loại II 15 lít, loại I gấp 4 lần loại II. Loại I có:", opts: ["20 lít", "5 lít", "15 lít", "25 lít"], ans: 0, note: "Hiệu 3 phần = 15 → 1 phần = 5 → loại I = 20 lít." },
+      { id: "m11", sub: "math", label: "Toán • Phần 1 (Bài 29)", q: "Mua 8 quyển vở hết 32 000 đồng. Mua 60 quyển hết bao nhiêu?", opts: ["240 000 đồng", "180 000 đồng", "200 000 đồng", "260 000 đồng"], ans: 0, note: "1 quyển = 4 000 đồng → 60 × 4 000 = 240 000 đồng." },
+      { id: "m12", sub: "math", label: "Toán • Phần 1 (Bài 42)", q: "Đổi: 4 km² = ... ha", opts: ["400 ha", "40 ha", "4 000 ha", "40 000 ha"], ans: 0, note: "1 km² = 100 ha → 4 km² = 400 ha." },
+      { id: "m13", sub: "math", label: "Toán • Phần 1 (Bài 47)", q: "Chim nặng 50g, heo nặng 100kg. Heo nặng gấp mấy lần chim?", opts: ["2 000 lần", "200 lần", "500 lần", "20 lần"], ans: 0, note: "100 kg = 100 000 g; 100 000 : 50 = 2 000 lần." },
+      { id: "m14", sub: "math", label: "Toán • Phần 2 (Bài 54)", q: "Viết 8 cm dưới dạng số thập phân (đơn vị m):", opts: ["0,08 m", "0,8 m", "0,008 m", "8,0 m"], ans: 0, note: "8 cm = 8/100 m = 0,08 m." },
+      { id: "m15", sub: "math", label: "Toán • Phần 2 (Bài 62)", q: "Viết gọn số thập phân 8,9000:", opts: ["8,9", "8,09", "8,90", "8,009"], ans: 0, note: "Bỏ các chữ số 0 ở tận cùng bên phải phần thập phân được 8,9." },
+      { id: "m16", sub: "math", label: "Toán • Phần 2 (Bài 67)", q: "Tính: 3,7 + 6,8 = ?", opts: ["10,5", "9,5", "10,15", "9,15"], ans: 0, note: "3,7 + 6,8 = 10,5." },
+      { id: "m17", sub: "math", label: "Toán • Phần 2 (Bài 70)", q: "Tính: 5,6 × 3,7 + 5,6 × 2,3 = ?", opts: ["33,6", "30,8", "34,2", "28,0"], ans: 0, note: "5,6 × (3,7 + 2,3) = 5,6 × 6 = 33,6." },
+      { id: "m18", sub: "math", label: "Toán • Phần 3 (Bài 76)", q: "Viết 0,35 thành tỉ số phần trăm:", opts: ["35%", "3,5%", "350%", "0,35%"], ans: 0, note: "0,35 = 35/100 = 35%." },
+      { id: "m19", sub: "math", label: "Toán • Phần 3 (Bài 78)", q: "Tìm 14% của 150 kg:", opts: ["21 kg", "15 kg", "24 kg", "30 kg"], ans: 0, note: "150 × 14 : 100 = 21 kg." },
+      { id: "m20", sub: "math", label: "Toán • Phần 3 (Bài 84)", q: "Vốn 4 500 000 đồng, lãi 12%. Tiền lãi là:", opts: ["540 000 đồng", "450 000 đồng", "600 000 đồng", "504 000 đồng"], ans: 0, note: "4 500 000 × 12% = 540 000 đồng." },
+      { id: "m21", sub: "math", label: "Toán • Phần 3 (Bài 89)", q: "240 HS, 85% khá giỏi. Số HS trung bình là:", opts: ["36 HS", "204 HS", "48 HS", "30 HS"], ans: 0, note: "100% - 85% = 15%; 240 × 15% = 36 HS." },
+      { id: "m22", sub: "math", label: "Toán • Phần 4 (Bài 96)", q: "Tam giác có đáy 3,6 m, chiều cao 16 dm. Diện tích là:", opts: ["2,88 m²", "5,76 m²", "28,8 m²", "1,44 m²"], ans: 0, note: "16 dm = 1,6 m; S = (3,6 × 1,6) : 2 = 2,88 m²." },
+      { id: "m23", sub: "math", label: "Toán • Phần 4 (Bài 97)", q: "Tam giác S = 60 cm², chiều cao 0,8 dm. Đáy là:", opts: ["15 cm", "7,5 cm", "30 cm", "12 cm"], ans: 0, note: "0,8 dm = 8 cm; đáy = (60 × 2) : 8 = 15 cm." },
+      { id: "m24", sub: "math", label: "Toán • Phần 4 (Bài 99)", q: "Tam giác đáy 30 m, cao bằng 60% đáy. Diện tích là:", opts: ["270 m²", "540 m²", "180 m²", "360 m²"], ans: 0, note: "Cao = 18 m; S = (30 × 18) : 2 = 270 m²." }
     ];
 
     function makeTopic(id, group, groupName, title, sampleName, s1, s2, s3, s4, s5, v1, v2, v3, v4, v5, clozeList) {
       return {
-        id,
-        group,
-        groupName,
-        title,
-        sampleName,
+        id, group, groupName, title, sampleName,
         sentences: [
           { en: s1, vi: v1, cloze: clozeList[0] },
           { en: s2, vi: v2, cloze: clozeList[1] },
@@ -364,9 +387,7 @@ html_content = r'''<!DOCTYPE html>
     }
 
     const TOPICS = [
-      // Chủ đề 1: Free-time activities (6 bài × 5 câu)
-      makeTopic(
-        "1.1", "g1", "Chủ đề 1: Free-time", "1.1 Minh – Bóng đá & nghe nhạc", "Minh",
+      makeTopic("1.1", "g1", "Chủ đề 1: Free-time", "1.1 Minh – Bóng đá & nghe nhạc", "Minh",
         "Hello everyone, today I would like to talk about my friend {NAME}'s free-time activities.",
         "In his free time, he likes playing football and listening to music after school.",
         "He usually plays football three times a week and listens to music every evening.",
@@ -379,8 +400,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy luôn vui khi chơi cùng đồng đội.",
         [["{NAME}", "free-time activities"], ["playing football", "listening to music"], ["usually", "three times a week"], ["favourite activity", "healthy and active"], ["teammates"]]
       ),
-      makeTopic(
-        "1.2", "g1", "Chủ đề 1: Free-time", "1.2 Linh – Vẽ tranh & nấu ăn", "Linh",
+      makeTopic("1.2", "g1", "Chủ đề 1: Free-time", "1.2 Linh – Vẽ tranh & nấu ăn", "Linh",
         "Hi everyone, let me share about my best friend {NAME} and her free time.",
         "She enjoys drawing pictures and helping her mum cook at home.",
         "She sometimes draws on weekday afternoons and always cooks with her mum on Sundays.",
@@ -393,8 +413,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thường tặng tranh cho gia đình.",
         [["{NAME}", "best friend"], ["drawing pictures", "helping her mum cook"], ["sometimes", "always"], ["bright colours"], ["paintings", "gifts"]]
       ),
-      makeTopic(
-        "1.3", "g1", "Chủ đề 1: Free-time", "1.3 Khoa – Đọc truyện & cờ vua", "Khoa",
+      makeTopic("1.3", "g1", "Chủ đề 1: Free-time", "1.3 Khoa – Đọc truyện & cờ vua", "Khoa",
         "Hello everyone, I am going to talk about my friend {NAME}'s free-time activities.",
         "He likes reading comic books and playing chess with his grandfather.",
         "He reads comic books every day and plays chess at the weekend.",
@@ -407,8 +426,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thỉnh thoảng tham gia câu lạc bộ cờ ở khu phố.",
         [["{NAME}"], ["reading comic books", "playing chess"], ["every day", "at the weekend"], ["think carefully"], ["chess clubs"]]
       ),
-      makeTopic(
-        "1.4", "g1", "Chủ đề 1: Free-time", "1.4 Vy – Đạp xe & đi bơi", "Vy",
+      makeTopic("1.4", "g1", "Chủ đề 1: Free-time", "1.4 Vy – Đạp xe & đi bơi", "Vy",
         "Hi everyone, today I will tell you about my friend {NAME}'s free time.",
         "She likes riding her bike in the park and swimming in the pool.",
         "She often rides her bike in the morning and goes swimming twice a week.",
@@ -421,8 +439,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thường đi cùng anh/chị/em họ vào dịp hè.",
         [["{NAME}"], ["riding her bike", "swimming"], ["often", "twice a week"], ["cool and relaxing"], ["cousin", "summer holidays"]]
       ),
-      makeTopic(
-        "1.5", "g1", "Chủ đề 1: Free-time", "1.5 Nam – Cầu lông & hoạt hình", "Nam",
+      makeTopic("1.5", "g1", "Chủ đề 1: Free-time", "1.5 Nam – Cầu lông & hoạt hình", "Nam",
         "Hello everyone, I would like to talk about my classmate {NAME}'s free-time activities.",
         "In his free time, he enjoys playing badminton and watching cartoons.",
         "He usually plays badminton after school and watches cartoons on Saturday nights.",
@@ -435,8 +452,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy luôn mang vợt khi bọn mình gặp ở sân chơi.",
         [["{NAME}", "classmate"], ["playing badminton", "watching cartoons"], ["Saturday nights"], ["fast and fun"], ["racket", "playground"]]
       ),
-      makeTopic(
-        "1.6", "g1", "Chủ đề 1: Free-time", "1.6 An – Đàn piano & trồng cây", "An",
+      makeTopic("1.6", "g1", "Chủ đề 1: Free-time", "1.6 An – Đàn piano & trồng cây", "An",
         "Hi everyone, let me introduce my friend {NAME}'s free-time activities.",
         "She likes playing the piano and watering plants on the balcony.",
         "She practises the piano four times a week and waters plants every morning.",
@@ -450,9 +466,7 @@ html_content = r'''<!DOCTYPE html>
         [["{NAME}"], ["playing the piano", "watering plants"], ["four times a week"], ["music makes her calm"], ["gentle songs"]]
       ),
 
-      // Chủ đề 2: Future jobs (6 bài × 5 câu)
-      makeTopic(
-        "2.1", "g2", "Chủ đề 2: Future jobs", "2.1 Huy – Giáo viên", "Huy",
+      makeTopic("2.1", "g2", "Chủ đề 2: Future jobs", "2.1 Huy – Giáo viên", "Huy",
         "Hello everyone, today I will talk about my friend {NAME}'s future job.",
         "In the future, he would like to be a primary school teacher.",
         "A teacher works at a school and helps students learn new knowledge.",
@@ -465,8 +479,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy mong lớp học nào cũng thú vị và thân thiện.",
         [["{NAME}", "future job"], ["primary school teacher"], ["school", "new knowledge"], ["loves children", "explaining lessons"], ["interesting and friendly"]]
       ),
-      makeTopic(
-        "2.2", "g2", "Chủ đề 2: Future jobs", "2.2 Mai – Bác sĩ", "Mai",
+      makeTopic("2.2", "g2", "Chủ đề 2: Future jobs", "2.2 Mai – Bác sĩ", "Mai",
         "Hi everyone, let me tell you about my friend {NAME}'s dream job.",
         "She would like to be a doctor when she grows up.",
         "A doctor works in a hospital and takes care of sick people.",
@@ -479,8 +492,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy đang học chăm môn khoa học để chuẩn bị cho ước mơ.",
         [["{NAME}", "dream job"], ["doctor", "grows up"], ["hospital", "takes care of sick people"], ["patients"], ["science"]]
       ),
-      makeTopic(
-        "2.3", "g2", "Chủ đề 2: Future jobs", "2.3 Quân – Lính cứu hỏa", "Quân",
+      makeTopic("2.3", "g2", "Chủ đề 2: Future jobs", "2.3 Quân – Lính cứu hỏa", "Quân",
         "Hello everyone, I want to talk about my friend {NAME}'s future job.",
         "He hopes to become a firefighter in the future.",
         "A firefighter puts out fires and rescues people from danger.",
@@ -493,8 +505,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy tập thể dục mỗi ngày để khỏe mạnh và nhanh nhẹn.",
         [["{NAME}"], ["firefighter"], ["puts out fires", "rescues people"], ["brave", "community"], ["strong and quick"]]
       ),
-      makeTopic(
-        "2.4", "g2", "Chủ đề 2: Future jobs", "2.4 Lan – Kiến trúc sư", "Lan",
+      makeTopic("2.4", "g2", "Chủ đề 2: Future jobs", "2.4 Lan – Kiến trúc sư", "Lan",
         "Hi everyone, today I will share about my friend {NAME}'s future job.",
         "She would like to be an architect when she finishes school.",
         "An architect designs safe houses, schools, and green buildings.",
@@ -507,8 +518,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy mơ xây những ngôi nhà thân thiện môi trường cho mọi người.",
         [["{NAME}"], ["architect"], ["safe houses", "green buildings"], ["creative planning"], ["eco-friendly homes"]]
       ),
-      makeTopic(
-        "2.5", "g2", "Chủ đề 2: Future jobs", "2.5 Phúc – Đầu bếp", "Phúc",
+      makeTopic("2.5", "g2", "Chủ đề 2: Future jobs", "2.5 Phúc – Đầu bếp", "Phúc",
         "Hello everyone, let me talk about my friend {NAME}'s future job.",
         "He would like to be a chef in a big restaurant.",
         "A chef cooks delicious dishes and creates healthy menus for guests.",
@@ -521,8 +531,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thường phụ gia đình nấu ăn ở nhà.",
         [["{NAME}"], ["chef", "restaurant"], ["delicious dishes", "healthy menus"], ["sharing joy"], ["prepare meals"]]
       ),
-      makeTopic(
-        "2.6", "g2", "Chủ đề 2: Future jobs", "2.6 Hà – Phi công", "Hà",
+      makeTopic("2.6", "g2", "Chủ đề 2: Future jobs", "2.6 Hà – Phi công", "Hà",
         "Hi everyone, today I will talk about my friend {NAME}'s dream job.",
         "She would like to be a pilot in the future.",
         "A pilot flies airplanes and takes passengers safely to many countries.",
@@ -536,9 +545,7 @@ html_content = r'''<!DOCTYPE html>
         [["{NAME}"], ["pilot"], ["airplanes", "passengers"], ["travelling", "seeing the sky"], ["practising English", "worldwide"]]
       ),
 
-      // Chủ đề 3: School activities (6 bài × 5 câu)
-      makeTopic(
-        "3.1", "g3", "Chủ đề 3: School activities", "3.1 Khoa – Đọc sách thư viện", "Khoa",
+      makeTopic("3.1", "g3", "Chủ đề 3: School activities", "3.1 Khoa – Đọc sách thư viện", "Khoa",
         "Hello everyone, today I will talk about my classmate {NAME}'s school activities.",
         "At school, he likes reading in the library and doing PE, but he does not like singing in front of the class.",
         "His favourite school activity is reading books in the library.",
@@ -551,8 +558,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy mượn sách mới gần như mỗi thứ Sáu.",
         [["{NAME}"], ["reading in the library", "doing PE", "singing"], ["favourite school activity"], ["relax", "learn new words"], ["borrows a new book"]]
       ),
-      makeTopic(
-        "3.2", "g3", "Chủ đề 3: School activities", "3.2 Vy – Thí nghiệm khoa học", "Vy",
+      makeTopic("3.2", "g3", "Chủ đề 3: School activities", "3.2 Vy – Thí nghiệm khoa học", "Vy",
         "Hi everyone, let me tell you about my classmate {NAME}'s favourite school activities.",
         "At school, she likes doing science experiments and art, but she does not like running long races.",
         "Her favourite school activity is doing science experiments.",
@@ -565,8 +571,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy luôn ghi chép cẩn thận vào vở.",
         [["{NAME}"], ["science experiments", "art", "running long races"], ["doing science experiments"], ["testing ideas", "exciting"], ["careful notes"]]
       ),
-      makeTopic(
-        "3.3", "g3", "Chủ đề 3: School activities", "3.3 Bảo – Dự án nhóm", "Bảo",
+      makeTopic("3.3", "g3", "Chủ đề 3: School activities", "3.3 Bảo – Dự án nhóm", "Bảo",
         "Hello everyone, I would like to share about my classmate {NAME}.",
         "At school, he enjoys doing group projects and music, but he does not like spelling tests.",
         "His favourite school activity is doing group projects.",
@@ -579,8 +584,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thường làm áp phích đẹp cho nhóm.",
         [["{NAME}"], ["group projects", "music", "spelling tests"], ["doing group projects"], ["teamwork", "confidence"], ["posters"]]
       ),
-      makeTopic(
-        "3.4", "g3", "Chủ đề 3: School activities", "3.4 Trang – Trò chơi dân gian", "Trang",
+      makeTopic("3.4", "g3", "Chủ đề 3: School activities", "3.4 Trang – Trò chơi dân gian", "Trang",
         "Hi everyone, today I will talk about my classmate {NAME}'s school activities.",
         "At school, she likes playing folk games and English games, but she does not like sitting still for too long.",
         "Her favourite school activity is playing folk games at break time.",
@@ -593,8 +597,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy thường dạy bạn bè nhảy dây.",
         [["{NAME}"], ["folk games", "English games", "sitting still"], ["break time"], ["laughs together"], ["skipping rope"]]
       ),
-      makeTopic(
-        "3.5", "g3", "Chủ đề 3: School activities", "3.5 Đạt – Học Tin học", "Đạt",
+      makeTopic("3.5", "g3", "Chủ đề 3: School activities", "3.5 Đạt – Học Tin học", "Đạt",
         "Hello everyone, let me tell you about my classmate {NAME}.",
         "At school, he likes learning IT and maths puzzles, but he does not like drawing portraits.",
         "His favourite school activity is learning IT in the computer room.",
@@ -607,8 +610,7 @@ html_content = r'''<!DOCTYPE html>
         "Bạn ấy giúp các bạn lưu tệp gọn gàng.",
         [["{NAME}"], ["learning IT", "maths puzzles", "drawing portraits"], ["computer room"], ["simple slides", "creative"], ["save their files"]]
       ),
-      makeTopic(
-        "3.6", "g3", "Chủ đề 3: School activities", "3.6 Nhung – Tập kịch & kể chuyện", "Nhung",
+      makeTopic("3.6", "g3", "Chủ đề 3: School activities", "3.6 Nhung – Tập kịch & kể chuyện", "Nhung",
         "Hi everyone, today I will talk about my classmate {NAME}'s school activities.",
         "At school, she likes acting in plays and reading aloud, but she does not like hard mental maths.",
         "Her favourite school activity is acting in English plays.",
@@ -624,18 +626,9 @@ html_content = r'''<!DOCTYPE html>
     ];
 
     const state = {
-      sub: "all",
-      mode: "instant",
-      wrongOnly: false,
-      sound: true,
-      index: 0,
-      answers: {},
-      wrongIds: [],
-      group: "all",
-      topicId: "1.1",
-      showVi: true,
-      cloze: false,
-      speakingIdx: -1
+      sub: "all", mode: "instant", wrongOnly: false, sound: true,
+      index: 0, answers: {}, wrongIds: [],
+      group: "all", topicId: "1.1", showVi: true, cloze: false, speakingIdx: -1
     };
 
     try {
@@ -713,10 +706,7 @@ html_content = r'''<!DOCTYPE html>
         : "";
 
       card.innerHTML = `
-        <div class="q-meta">
-          <span>${item.label}</span>
-          <span>Câu ${state.index + 1} / ${pool.length}</span>
-        </div>
+        <div class="q-meta"><span>${item.label}</span><span>Câu ${state.index + 1} / ${pool.length}</span></div>
         <div class="q-text">${item.q}</div>
         <div class="options">${optsHtml}</div>
         ${noteHtml}
@@ -741,18 +731,13 @@ html_content = r'''<!DOCTYPE html>
             if (!state.wrongIds.includes(item.id)) state.wrongIds.push(item.id);
             beep(false);
           }
-          saveProgress();
-          updateStats();
-          renderQuiz();
-          renderGrid();
+          saveProgress(); updateStats(); renderQuiz(); renderGrid();
         });
       });
 
       document.getElementById("btnPrev").onclick = () => { state.index = (state.index - 1 + pool.length) % pool.length; renderQuiz(); renderGrid(); };
       document.getElementById("btnNext").onclick = () => { state.index = (state.index + 1) % pool.length; renderQuiz(); renderGrid(); };
-      if (document.getElementById("btnSpeakQ")) {
-        document.getElementById("btnSpeakQ").onclick = () => speakText(item.q, 0.95);
-      }
+      if (document.getElementById("btnSpeakQ")) document.getElementById("btnSpeakQ").onclick = () => speakText(item.q, 0.95);
       if (document.getElementById("btnSubmitExam")) {
         document.getElementById("btnSubmitExam").onclick = () => {
           let ok = 0;
@@ -782,8 +767,7 @@ html_content = r'''<!DOCTYPE html>
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US";
-      u.rate = rate;
+      u.lang = "en-US"; u.rate = rate;
       if (onEnd) u.onend = onEnd;
       window.speechSynthesis.speak(u);
     }
@@ -801,9 +785,7 @@ html_content = r'''<!DOCTYPE html>
     function renderSpeaking() {
       const name = (document.getElementById("friendName").value || "Mai").trim();
       const filtered = state.group === "all" ? TOPICS : TOPICS.filter(t => t.group === state.group);
-      if (!filtered.some(t => t.id === state.topicId)) {
-        state.topicId = filtered[0].id;
-      }
+      if (!filtered.some(t => t.id === state.topicId)) state.topicId = filtered[0].id;
 
       const grid = document.getElementById("topicGrid");
       grid.innerHTML = filtered.map(t => `
@@ -838,10 +820,7 @@ html_content = r'''<!DOCTYPE html>
 
       box.innerHTML = `
         <div class="topic-header">
-          <div>
-            <strong>${topic.title}</strong>
-            <span style="color:var(--muted);font-size:0.9rem;"> • ${topic.sentences.length} câu mẫu</span>
-          </div>
+          <div><strong>${topic.title}</strong><span style="color:var(--muted);font-size:0.9rem;"> • ${topic.sentences.length} câu mẫu</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="btnUseSampleName">Dùng tên mẫu (${topic.sampleName})</button>
             <button type="button" class="primary" id="btnReadAll">🔊 Nghe đọc cả đoạn (5 câu)</button>
@@ -850,30 +829,20 @@ html_content = r'''<!DOCTYPE html>
         ${sentencesHtml}
       `;
 
-      document.getElementById("btnUseSampleName").onclick = () => {
-        document.getElementById("friendName").value = topic.sampleName;
-        renderSpeaking();
-      };
-
+      document.getElementById("btnUseSampleName").onclick = () => { document.getElementById("friendName").value = topic.sampleName; renderSpeaking(); };
       box.querySelectorAll("[data-read]").forEach(btn => {
         btn.onclick = () => {
-          const i = Number(btn.dataset.read);
-          const rate = Number(btn.dataset.rate);
-          state.speakingIdx = i;
-          renderSpeaking();
-          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
-          speakText(line, rate, () => { state.speakingIdx = -1; renderSpeaking(); });
+          const i = Number(btn.dataset.read), rate = Number(btn.dataset.rate);
+          state.speakingIdx = i; renderSpeaking();
+          speakText(topic.sentences[i].en.replaceAll("{NAME}", name), rate, () => { state.speakingIdx = -1; renderSpeaking(); });
         };
       });
-
       document.getElementById("btnReadAll").onclick = () => {
         const rate = Number(document.getElementById("speechRate").value);
         const playAt = (i) => {
           if (i >= topic.sentences.length) { state.speakingIdx = -1; renderSpeaking(); return; }
-          state.speakingIdx = i;
-          renderSpeaking();
-          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
-          speakText(line, rate, () => playAt(i + 1));
+          state.speakingIdx = i; renderSpeaking();
+          speakText(topic.sentences[i].en.replaceAll("{NAME}", name), rate, () => playAt(i + 1));
         };
         playAt(0);
       };
@@ -883,14 +852,12 @@ html_content = r'''<!DOCTYPE html>
       btn.onclick = () => {
         document.querySelectorAll("#subjectTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        state.sub = btn.dataset.sub;
-        state.index = 0;
+        state.sub = btn.dataset.sub; state.index = 0;
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
       };
     });
-
     document.querySelectorAll("#modeTabs button[data-mode]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#modeTabs button[data-mode]").forEach(b => b.classList.remove("active"));
@@ -902,23 +869,18 @@ html_content = r'''<!DOCTYPE html>
         renderQuiz(); renderGrid();
       };
     });
-
     document.querySelectorAll("#groupTabs button").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("#groupTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        state.group = btn.dataset.group;
-        state.speakingIdx = -1;
-        renderSpeaking();
+        state.group = btn.dataset.group; state.speakingIdx = -1; renderSpeaking();
       };
     });
-
     document.getElementById("btnSpeakingTab").onclick = () => {
       document.getElementById("quizSection").classList.add("hidden");
       document.getElementById("speakingSection").classList.remove("hidden");
       renderSpeaking();
     };
-
     document.getElementById("btnSound").onclick = (e) => {
       state.sound = !state.sound;
       e.target.textContent = `🔊 Âm thanh: ${state.sound ? "Bật" : "Tắt"}`;
@@ -926,12 +888,10 @@ html_content = r'''<!DOCTYPE html>
     document.getElementById("btnWrongOnly").onclick = (e) => {
       state.wrongOnly = !state.wrongOnly;
       e.target.classList.toggle("active", state.wrongOnly);
-      state.index = 0;
-      updateStats(); renderQuiz(); renderGrid();
+      state.index = 0; updateStats(); renderQuiz(); renderGrid();
     };
     document.getElementById("btnReset").onclick = () => {
-      state.answers = {}; state.wrongIds = []; state.index = 0;
-      saveProgress();
+      state.answers = {}; state.wrongIds = []; state.index = 0; saveProgress();
       document.getElementById("examSummary").style.display = "none";
       updateStats(); renderQuiz(); renderGrid();
     };
@@ -943,16 +903,7 @@ html_content = r'''<!DOCTYPE html>
       state.speakingIdx = -1; renderSpeaking();
     };
 
-    updateStats();
-    renderQuiz();
-    renderGrid();
+    updateStats(); renderQuiz(); renderGrid();
   </script>
 </body>
 </html>
-'''
-
-filename = "on_tap_lop_5-v2.html"
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved:", filename, "size:", len(html_content))
