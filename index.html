@@ -306,40 +306,67 @@
     ];
 
     const TOPICS = [
-      {
-        id: "t1",
-        title: "1. Your friends' free-time activities",
-        sentences: [
-          { en: "Hello everyone. Today I would like to talk about my best friend's free-time activities.", vi: "Xin chào mọi người. Hôm nay mình muốn nói về các hoạt động lúc rảnh rỗi của bạn thân mình.", cloze: ["best friend's free-time activities"] },
-          { en: "Her name is {NAME}.", vi: "Bạn ấy tên là {NAME}.", cloze: ["{NAME}"] },
-          { en: "In her free time, she likes reading comic books and riding her bike in the park.", vi: "Vào thời gian rảnh, bạn ấy thích đọc truyện tranh và đạp xe ở công viên.", cloze: ["reading comic books", "riding her bike"] },
-          { en: "She usually reads books after finishing her homework, and she often rides her bike at the weekend.", vi: "Bạn ấy thường đọc sách sau khi làm xong bài tập về nhà và thường đạp xe vào cuối tuần.", cloze: ["usually", "often"] },
-          { en: "Her favourite activity is reading comic books because it is very interesting.", vi: "Hoạt động yêu thích nhất của bạn ấy là đọc truyện tranh vì nó rất thú vị.", cloze: ["favourite activity", "interesting"] }
-        ]
-      },
-      {
-        id: "t2",
-        title: "2. Your friends' future jobs",
-        sentences: [
-          { en: "Hello everyone. Now I will talk about my friend's future job.", vi: "Xin chào mọi người. Bây giờ mình sẽ nói về nghề nghiệp tương lai của bạn mình.", cloze: ["future job"] },
-          { en: "My friend's name is {NAME}.", vi: "Bạn mình tên là {NAME}.", cloze: ["{NAME}"] },
-          { en: "In the future, he would like to be a doctor.", vi: "Trong tương lai, bạn ấy muốn trở thành một bác sĩ.", cloze: ["would like to be a doctor"] },
-          { en: "A doctor works in a hospital and takes care of sick people.", vi: "Bác sĩ làm việc ở bệnh viện và chăm sóc người bệnh.", cloze: ["hospital", "takes care of sick people"] },
-          { en: "He wants to be a doctor because he likes helping people and wants everyone to be healthy.", vi: "Bạn ấy muốn làm bác sĩ vì bạn ấy thích giúp đỡ mọi người và muốn ai cũng được khỏe mạnh.", cloze: ["helping people", "healthy"] }
-        ]
-      },
-      {
-        id: "t3",
-        title: "3. Your classmates' favourite school activities",
-        sentences: [
-          { en: "Hello everyone. Today I will tell you about my classmate's favourite school activities.", vi: "Xin chào mọi người. Hôm nay mình sẽ kể cho các bạn nghe về các hoạt động ở trường yêu thích của bạn cùng lớp.", cloze: ["favourite school activities"] },
-          { en: "My classmate is {NAME}.", vi: "Bạn cùng lớp mình là {NAME}.", cloze: ["{NAME}"] },
-          { en: "At school, she likes doing projects and playing badminton with her friends, but she doesn't like solving maths problems.", vi: "Ở trường, bạn ấy thích làm dự án và chơi cầu lông, nhưng không thích giải toán.", cloze: ["doing projects", "playing badminton", "solving maths problems"] },
-          { en: "Her favourite school activity is doing projects.", vi: "Hoạt động ở trường yêu thích nhất của bạn ấy là làm dự án.", cloze: ["doing projects"] },
-          { en: "She likes it because she thinks it is fun and good for group work.", vi: "Bạn ấy thích vì nó vui và tốt cho việc làm việc nhóm.", cloze: ["fun", "group work"] }
-        ]
-      }
-    ];
+  {
+    id: "t1a",
+    title: "1A. Free time (Minh – Football)",
+    sentences: [
+      { en: "Hello everyone, I'd like to talk about my friend {NAME} and his free time.", vi: "Xin chào mọi người, mình muốn nói về bạn {NAME} và thời gian rảnh.", cloze: ["{NAME}", "free time"] },
+      { en: "He likes playing football and listening to music after school.", vi: "Bạn ấy thích chơi bóng đá và nghe nhạc sau giờ học.", cloze: ["playing football", "listening to music"] },
+      { en: "He usually plays football three times a week and listens to music every evening.", vi: "Bạn ấy thường chơi bóng đá 3 lần/tuần và nghe nhạc mỗi tối.", cloze: ["usually", "three times a week"] },
+      { en: "His favourite free-time activity is playing football because it keeps him active and happy.", vi: "Hoạt động yêu thích nhất là bóng đá vì giúp năng động và vui vẻ.", cloze: ["favourite", "active and happy"] }
+    ]
+  },
+  {
+    id: "t1b",
+    title: "1B. Free time (Linh – Drawing)",
+    sentences: [
+      { en: "Hi everyone, today I will share about my best friend {NAME}.", vi: "Chào mọi người, hôm nay mình chia sẻ về bạn thân {NAME}.", cloze: ["{NAME}", "best friend"] },
+      { en: "In her free time, she enjoys drawing pictures and helping her mum cook.", vi: "Lúc rảnh, bạn ấy thích vẽ tranh và phụ mẹ nấu ăn.", cloze: ["drawing pictures", "helping her mum cook"] },
+      { en: "She sometimes draws at home and always helps cook on Sundays.", vi: "Bạn ấy thỉnh thoảng vẽ ở nhà và luôn phụ nấu ăn Chủ nhật.", cloze: ["sometimes", "always"] },
+      { en: "Her favourite activity is drawing pictures because she can use bright colours.", vi: "Hoạt động yêu thích nhất là vẽ tranh vì dùng được màu tươi sáng.", cloze: ["bright colours"] }
+    ]
+  },
+  {
+    id: "t2a",
+    title: "2A. Future jobs (Huy – Teacher)",
+    sentences: [
+      { en: "Hello everyone, let me tell you about my friend {NAME}'s future job.", vi: "Xin chào mọi người, mình kể về nghề tương lai của bạn {NAME}.", cloze: ["{NAME}", "future job"] },
+      { en: "He would like to be a teacher when he grows up.", vi: "Khi lớn lên, bạn ấy muốn làm giáo viên.", cloze: ["teacher", "grows up"] },
+      { en: "A teacher works at a school and helps students learn new things.", vi: "Giáo viên làm ở trường và giúp học sinh học điều mới.", cloze: ["school", "learn new things"] },
+      { en: "He wants this job because he loves children and enjoys explaining lessons.", vi: "Bạn ấy muốn nghề này vì yêu trẻ và thích giảng bài.", cloze: ["loves children", "explaining lessons"] }
+    ]
+  },
+  {
+    id: "t2b",
+    title: "2B. Future jobs (An – Architect)",
+    sentences: [
+      { en: "Hi everyone, today I will talk about {NAME}'s dream job.", vi: "Chào mọi người, hôm nay mình nói về nghề mơ ước của {NAME}.", cloze: ["{NAME}", "dream job"] },
+      { en: "She hopes to become an architect in the future.", vi: "Bạn ấy hy vọng trở thành kiến trúc sư trong tương lai.", cloze: ["architect", "in the future"] },
+      { en: "An architect designs houses and buildings for people to live in.", vi: "Kiến trúc sư thiết kế nhà cửa và tòa nhà.", cloze: ["designs houses", "buildings"] },
+      { en: "She chooses this job because she likes drawing and building creative spaces.", vi: "Bạn ấy chọn vì thích vẽ và tạo không gian sáng tạo.", cloze: ["creative spaces"] }
+    ]
+  },
+  {
+    id: "t3a",
+    title: "3A. School activities (Khoa – Library)",
+    sentences: [
+      { en: "Hello everyone, I want to talk about my classmate {NAME}.", vi: "Xin chào mọi người, mình muốn nói về bạn cùng lớp {NAME}.", cloze: ["{NAME}", "classmate"] },
+      { en: "At school, he likes reading in the library and doing PE, but he doesn't like singing in front of the class.", vi: "Ở trường, bạn ấy thích đọc ở thư viện và thể dục, nhưng không thích hát trước lớp.", cloze: ["reading in the library", "doing PE", "doesn't like singing"] },
+      { en: "His favourite school activity is reading in the library.", vi: "Hoạt động yêu thích nhất là đọc sách ở thư viện.", cloze: ["favourite school activity"] },
+      { en: "He likes it because he finds quiet stories relaxing and helpful.", vi: "Bạn ấy thích vì thấy truyện yên tĩnh thư giãn và có ích.", cloze: ["relaxing and helpful"] }
+    ]
+  },
+  {
+    id: "t3b",
+    title: "3B. School activities (Vy – Experiments)",
+    sentences: [
+      { en: "Hi everyone, today I will tell you about my classmate {NAME}.", vi: "Chào mọi người, hôm nay mình kể về bạn cùng lớp {NAME}.", cloze: ["{NAME}", "classmate"] },
+      { en: "She enjoys doing science experiments and playing the keyboard, but she doesn't like running long distances.", vi: "Bạn ấy thích làm thí nghiệm và chơi đàn phím, nhưng không thích chạy đường dài.", cloze: ["science experiments", "playing the keyboard", "running long distances"] },
+      { en: "Her favourite activity at school is doing science experiments.", vi: "Hoạt động yêu thích nhất ở trường là làm thí nghiệm.", cloze: ["science experiments"] },
+      { en: "She loves it because discovering new facts is exciting.", vi: "Bạn ấy thích vì khám phá điều mới rất thú vị.", cloze: ["discovering new facts", "exciting"] }
+    ]
+  }
+];
 
     const state = {
       sub: "all",
