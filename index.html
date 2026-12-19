@@ -1,2092 +1,640 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trắc Nghiệm Ôn Tập Cuối Kì I – Lớp 5</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Nunito & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Cuối Kì I – Lớp 5</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #17253a;
+      --muted: #5a6b82;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --border: #dbe3ef;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .subtitle { font-size: 0.88rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.35); }
+    button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    main { max-width: 980px; margin: 20px auto 48px; padding: 0 16px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .tabs, .modes { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stats {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    .q-text { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+    .explain {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      font-size: 0.96rem;
+    }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .grid-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .grid-picker button { padding: 6px 0; font-size: 0.85rem; }
+    .grid-picker button.done { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .grid-picker button.wrong-pick { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Nunito', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        body {
-            background-color: #f0f7ff;
-            background-image: radial-gradient(#bfdbfe 1px, transparent 1px);
-            background-size: 22px 22px;
-        }
-        .card-shadow {
-            box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.08), 0 8px 10px -6px rgba(30, 58, 138, 0.04);
-        }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .option-btn:active:not(:disabled) {
-            transform: scale(0.99);
-        }
-    </style>
+    /* Speaking section */
+    .speak-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .speak-controls input, .speak-controls select {
+      font: inherit;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .sentence-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .sentence-box.speaking {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+    }
+    .sentence-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .en-text { font-size: 1.05rem; font-weight: 600; }
+    .vi-text { color: var(--muted); font-size: 0.93rem; margin-top: 4px; }
+    .blank {
+      display: inline-block;
+      min-width: 78px;
+      padding: 0 6px;
+      border-bottom: 2px solid var(--primary);
+      color: transparent;
+      background: #dbeafe;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .blank.revealed { color: var(--primary); background: transparent; font-weight: 700; }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
+        <div class="subtitle">Lịch sử &amp; Địa lí • Khoa học • Tiếng Anh 5 (Global Success)</div>
+      </div>
+      <div class="header-actions">
+        <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
+        <button class="ghost" id="btnWrongOnly">Ôn câu sai (0)</button>
+        <button class="ghost" id="btnReset">Đặt lại</button>
+      </div>
+    </div>
+  </header>
 
-    <!-- HEADER BANNER -->
-    <header class="bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-amber-400 text-blue-950 flex items-center justify-center text-xl font-black shadow-md shrink-0">
-                    <i class="fa-solid fa-star"></i>
-                </div>
-                <div>
-                    <h1 class="font-display font-black text-lg sm:text-xl tracking-tight leading-tight">
-                        TRẮC NGHIỆM CUỐI KÌ I – LỚP 5
-                    </h1>
-                    <p class="text-xs sm:text-sm text-blue-100 font-medium">
-                        Lịch sử & Địa lí (22) • Khoa học (15) • Tiếng Anh (28)
-                    </p>
-                </div>
-            </div>
-
-            <!-- Điều khiển âm thanh & Thống kê -->
-            <div class="flex items-center gap-2">
-                <button onclick="openSpeakingModal()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-blue-950 px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-extrabold transition shadow-sm" title="Xem bài nói mẫu Tiếng Anh 3 chủ đề">
-                    <i class="fa-solid fa-microphone-lines"></i>
-                    <span class="hidden md:inline">Bài Nói mẫu (3 chủ đề)</span>
-                    <span class="md:hidden">Nói mẫu</span>
-                </button>
-                <button id="sound-toggle-btn" onclick="toggleSound()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-white/20" title="Bật/tắt âm thanh">
-                    <i id="sound-icon" class="fa-solid fa-volume-high text-amber-300"></i>
-                    <span class="hidden sm:inline" id="sound-label">Âm thanh: Bật</span>
-                </button>
-                <button onclick="confirmResetWrong()" class="bg-white/15 hover:bg-white/25 p-2 rounded-xl text-xs sm:text-sm font-bold transition border border-white/20" title="Xóa lịch sử câu sai">
-                    <i class="fa-solid fa-rotate-right"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- MAIN CONTENT -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 sm:py-6 space-y-4">
-
-        <!-- THANH ĐIỀU KHIỂN: BỘ LỌC MÔN HỌC & CHẾ ĐỘ THI -->
-        <section class="bg-white rounded-3xl p-4 sm:p-5 card-shadow border border-blue-100 space-y-3.5">
-            <!-- Hàng 1: Chọn môn học -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-                <button onclick="setSubject('all')" data-subject="all" class="subject-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2">
-                    <i class="fa-solid fa-layer-group"></i>
-                    <span>Tất cả (65 câu)</span>
-                </button>
-                <button onclick="setSubject('lsdl')" data-subject="lsdl" class="subject-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2">
-                    <i class="fa-solid fa-earth-asia"></i>
-                    <span>Lịch sử & Địa lí (22)</span>
-                </button>
-                <button onclick="setSubject('khoahoc')" data-subject="khoahoc" class="subject-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2">
-                    <i class="fa-solid fa-flask"></i>
-                    <span>Khoa học (15)</span>
-                </button>
-                <button onclick="setSubject('english')" data-subject="english" class="subject-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2">
-                    <i class="fa-solid fa-language"></i>
-                    <span>Tiếng Anh (28)</span>
-                </button>
-                <button onclick="setSubject('wrong')" data-subject="wrong" class="subject-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2">
-                    <i class="fa-solid fa-bookmark text-amber-500"></i>
-                    <span>Làm lại câu sai (<span id="wrong-count-badge">0</span>)</span>
-                </button>
-            </div>
-
-            <!-- Hàng 2: Chọn chế độ làm bài & Nút Xáo trộn -->
-            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="setQuizMode('instant')" data-mode="instant" class="mode-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>Từng câu một (Chấm ngay)</span>
-                    </button>
-                    <button onclick="setQuizMode('exam')" data-mode="exam" class="mode-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition">
-                        <i class="fa-solid fa-file-signature"></i>
-                        <span>Đề thi tổng hợp (Nộp bài cuối giờ)</span>
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 self-end sm:self-auto">
-                    <button onclick="openSpeakingModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-display font-extrabold text-xs sm:text-sm transition border border-purple-300">
-                        <i class="fa-solid fa-comments text-purple-600"></i>
-                        <span>Gợi ý Nói Tiếng Anh</span>
-                    </button>
-                    <button onclick="restartAndShuffle()" class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-extrabold text-xs sm:text-sm transition border border-amber-300">
-                        <i class="fa-solid fa-shuffle text-amber-600"></i>
-                        <span>Xáo trộn đề mới</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- KHU VỰC LÀM BÀI TRẮC NGHIỆM -->
-        <div id="quiz-workspace"></div>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-white border-t border-slate-200 py-3.5 mt-6">
-        <div class="max-w-5xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500 font-medium">
-            Bấm chọn đáp án A, B, C hoặc D • Với môn Tiếng Anh, em có thể bấm nút loa 🔊 để luyện nghe phát âm chuẩn! 🌟
-        </div>
-    </footer>
-
-    <!-- MODAL BÀI NÓI MẪU TIẾNG ANH (3 CHỦ ĐỀ) -->
-    <div id="speaking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-purple-100 fade-in overflow-hidden">
-            <!-- Header Modal -->
-            <div class="bg-gradient-to-r from-purple-700 to-indigo-600 text-white px-5 py-4 flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-400 text-purple-950 flex items-center justify-center text-lg font-black">
-                        <i class="fa-solid fa-microphone-lines"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-black text-base sm:text-lg leading-tight">
-                            ÔN TẬP KIỂM TRA NÓI TIẾNG ANH 5 (GLOBAL SUCCESS)
-                        </h3>
-                        <p class="text-xs text-purple-100">Nói thành đoạn (4–5 câu) theo 3 chủ đề trọng tâm Học kì I</p>
-                    </div>
-                </div>
-                <button onclick="closeSpeakingModal()" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Nội dung cuộn được -->
-            <div id="speaking-modal-body" class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50/70"></div>
-
-            <!-- Footer Modal -->
-            <div class="bg-white px-5 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
-                <span class="text-xs text-slate-500 font-medium">Bấm vào từng câu hoặc nút loa để nghe phát âm mẫu!</span>
-                <button onclick="closeSpeakingModal()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-display font-extrabold text-sm transition">
-                    Đóng lại
-                </button>
-            </div>
-        </div>
+  <main>
+    <div class="toolbar">
+      <div class="tabs" id="subjectTabs">
+        <button class="active" data-sub="all">Tất cả</button>
+        <button data-sub="history">Sử &amp; Địa (22)</button>
+        <button data-sub="science">Khoa học (15)</button>
+        <button data-sub="english">Tiếng Anh (28 + Nói)</button>
+      </div>
+      <div class="modes" id="modeTabs">
+        <button class="active" data-mode="instant">Từng câu (Chấm ngay)</button>
+        <button data-mode="exam">Đề thi tổng hợp</button>
+        <button class="ghost" id="btnSpeakingTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Luyện Nói (3 chủ đề)</button>
+      </div>
     </div>
 
-    <!-- CUSTOM MODAL XÁC NHẬN -->
-    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-3">
-                <i class="fa-solid fa-circle-question"></i>
-            </div>
-            <h3 id="modal-title" class="font-display font-black text-lg text-slate-900 mb-2">Xác nhận</h3>
-            <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
-            <div class="flex items-center justify-end gap-3">
-                <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition">
-                    Hủy bỏ
-                </button>
-                <button id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl font-display font-extrabold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-                    Đồng ý
-                </button>
-            </div>
+    <div class="stats">
+      <div>Tiến độ: <strong id="statProgress">0/0</strong></div>
+      <div>Đúng: <strong id="statCorrect" style="color:var(--ok)">0</strong></div>
+      <div>Sai: <strong id="statWrong" style="color:var(--bad)">0</strong></div>
+    </div>
+
+    <section id="quizSection">
+      <div class="card" id="quizCard"></div>
+      <div class="card" id="examSummary" class="hidden" style="display:none;"></div>
+      <div class="card">
+        <strong>Bảng câu hỏi nhanh</strong>
+        <div class="grid-picker" id="gridPicker"></div>
+      </div>
+    </section>
+
+    <section id="speakingSection" class="card hidden">
+      <h2 style="margin-top:0;">Tự luyện đọc 3 chủ đề Nói (4–5 câu/chủ đề)</h2>
+      <div class="speak-controls">
+        <label>Tên bạn thân: <input type="text" id="friendName" value="Mai" maxlength="20" /></label>
+        <label>Tốc độ:
+          <select id="speechRate">
+            <option value="0.75">Chậm (0.75x)</option>
+            <option value="0.95" selected>Vừa (0.95x)</option>
+            <option value="1.1">Tự nhiên (1.1x)</option>
+          </select>
+        </label>
+        <button id="btnToggleVi">Ẩn/Hiện dịch Việt</button>
+        <button id="btnToggleCloze">Che từ khóa (Luyện thuộc)</button>
+        <button id="btnStopSpeak">⏹ Dừng đọc</button>
+      </div>
+      <div class="tabs" id="topicTabs" style="margin-bottom:14px;"></div>
+      <div id="topicContent"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "on_tap_lop_5_state_v1";
+    const safeStorage = (() => {
+      const mem = {};
+      return {
+        get(k) {
+          try { return localStorage.getItem(k); } catch (_) { return mem[k] || null; }
+        },
+        set(k, v) {
+          try { localStorage.setItem(k, v); } catch (_) { mem[k] = v; }
+        }
+      };
+    })();
+
+    const QUESTIONS = [
+      // Lịch sử & Địa lí (tiêu biểu + đủ 22 câu)
+      { id: "h1", sub: "history", label: "Sử & Địa • Câu 1", q: "Việt Nam nằm ở khu vực nào của châu Á?", opts: ["Đông Nam Á", "Đông Á", "Nam Á", "Tây Á"], ans: 0, note: "Đông Nam Á." },
+      { id: "h2", sub: "history", label: "Sử & Địa • Câu 2", q: "Phần đất liền của lãnh thổ Việt Nam có hình dạng như thế nào?", opts: ["Hình chữ S", "Hình tam giác", "Hình chữ nhật", "Hình tròn"], ans: 0, note: "Hình chữ S." },
+      { id: "h3", sub: "history", label: "Sử & Địa • Câu 3", q: "Hai quần đảo lớn của Việt Nam ở Biển Đông là gì?", opts: ["Hoàng Sa và Trường Sa", "Phú Quốc và Côn Đảo", "Cát Bà và Cô Tô", "Lý Sơn và Phú Quý"], ans: 0, note: "Vùng biển VN thuộc Biển Đông; hai quần đảo lớn là Hoàng Sa và Trường Sa." },
+      { id: "h4", sub: "history", label: "Sử & Địa • Câu 4", q: "Lãnh thổ Việt Nam bao gồm các bộ phận nào?", opts: ["Vùng đất, vùng biển, vùng trời", "Vùng núi và đồng bằng", "Đất liền và hải đảo", "Biển và thềm lục địa"], ans: 0, note: "Vùng đất, vùng biển, vùng trời." },
+      { id: "h5", sub: "history", label: "Sử & Địa • Câu 5", q: "Phần đất liền nước ta giáp với những nước nào?", opts: ["Lào, Trung Quốc, Cam-pu-chia", "Thái Lan, Lào, Trung Quốc", "Campuchia, Thái Lan, Lào", "Trung Quốc, Myanmar, Lào"], ans: 0, note: "Lào, Trung Quốc, Cam-pu-chia." },
+      { id: "h6", sub: "history", label: "Sử & Địa • Câu 6", q: "Nước ta có khí hậu gì?", opts: ["Nhiệt đới ẩm gió mùa", "Ôn đới lục địa", "Hàn đới", "Cận nhiệt khô hạn"], ans: 0, note: "Nhiệt đới ẩm gió mùa." },
+      { id: "h7", sub: "history", label: "Sử & Địa • Câu 7", q: "Đặc điểm địa hình nước ta là gì?", opts: ["Nhiều đồi núi nhưng chủ yếu là đồi núi thấp", "Chủ yếu là đồng bằng rộng lớn", "Toàn núi cao hiểm trở", "Ít đồi núi"], ans: 0, note: "Nhiều đồi núi nhưng chủ yếu là đồi núi thấp." },
+      { id: "h8", sub: "history", label: "Sử & Địa • Câu 8", q: "Vùng biển nước ta thuộc biển nào?", opts: ["Biển Đông", "Biển Nhật Bản", "Biển Hoa Đông", "Biển Đỏ"], ans: 0, note: "Biển Đông." },
+      { id: "h9", sub: "history", label: "Sử & Địa • Câu 9", q: "Việt Nam có bao nhiêu dân tộc và dân tộc nào đông nhất?", opts: ["54 dân tộc; Kinh", "53 dân tộc; Tày", "54 dân tộc; Mường", "55 dân tộc; Kinh"], ans: 0, note: "54 dân tộc; đông nhất là Kinh." },
+      { id: "h10", sub: "history", label: "Sử & Địa • Câu 10", q: "Thời Hậu Lê, Lê Lợi đóng đô ở đâu và thời kì thịnh đạt nhất dưới vua nào?", opts: ["Đông Kinh – Lê Thánh Tông", "Thăng Long – Lý Công Uẩn", "Hoa Lư – Đinh Bộ Lĩnh", "Phú Xuân – Quang Trung"], ans: 0, note: "Lê Lợi đóng đô ở Đông Kinh, tên nước Đại Việt; thịnh đạt nhất dưới vua Lê Thánh Tông." },
+      { id: "h11", sub: "history", label: "Sử & Địa • Câu 11", q: "Địa bàn cư trú chủ yếu của cư dân Phù Nam thuộc khu vực nào?", opts: ["Nam Bộ", "Bắc Bộ", "Bắc Trung Bộ", "Tây Nguyên"], ans: 0, note: "Nam Bộ." },
+      { id: "h12", sub: "history", label: "Sử & Địa • Câu 12", q: "Thánh địa Mỹ Sơn gắn với vương quốc cổ nào?", opts: ["Chăm-pa", "Văn Lang", "Âu Lạc", "Phù Nam"], ans: 0, note: "Chăm-pa." },
+      { id: "h15", sub: "history", label: "Sử & Địa • Câu 15", q: "Dưới thời Trần, quân Mông – Nguyên xâm lược Đại Việt mấy lần?", opts: ["3 lần", "1 lần", "2 lần", "4 lần"], ans: 0, note: "3 lần." },
+
+      // Khoa học Lớp 5
+      { id: "s1", sub: "science", label: "Khoa học • Câu 1", q: "Thành phần chính có trong đất gồm những gì?", opts: ["Chất khoáng, mùn, nước, không khí", "Cát, sỏi, đá vôi", "Mùn và vi khuẩn", "Nước và muối khoáng"], ans: 0, note: "Chất khoáng, mùn, nước, không khí." },
+      { id: "s2", sub: "science", label: "Khoa học • Câu 2", q: "Đất có vai trò gì đối với cây trồng?", opts: ["Cung cấp dinh dưỡng, nước, không khí và giúp cây đứng vững", "Chỉ giúp giữ ẩm cho lá", "Chỉ làm đẹp cảnh quan", "Ngăn cây quang hợp"], ans: 0, note: "Cung cấp chất dinh dưỡng, không khí, nước; giúp cây đứng vững." },
+      { id: "s4a", sub: "science", label: "Khoa học • Câu 4a", q: "Hỗn hợp là gì?", opts: ["Hai hay nhiều chất trộn lẫn, tính chất không thay đổi", "Chất tinh khiết không đổi màu", "Chất rắn tan hoàn toàn trong nước", "Khí nén ở áp suất cao"], ans: 0, note: "VD: gạo và đậu xanh, cát và nước." },
+      { id: "s4b", sub: "science", label: "Khoa học • Câu 4b", q: "Dung dịch là gì?", opts: ["Hỗn hợp hòa tan và phân bố đều vào nhau", "Hỗn hợp cát và sỏi", "Dầu ăn nổi trên nước", "Đá vôi trong nước"], ans: 0, note: "VD: nước muối, nước đường." },
+      { id: "s5", sub: "science", label: "Khoa học • Câu 5", q: "Sự biến đổi hóa học là gì?", opts: ["Biến đổi từ chất này thành chất khác", "Đổi hình dạng nhưng giữ nguyên chất", "Đông đặc của nước", "Nghiền nhỏ viên phấn"], ans: 0, note: "VD: đinh bị gỉ, than hoặc giấy bị cháy." },
+      { id: "s6", sub: "science", label: "Khoa học • Câu 6", q: "Mạch điện thắp sáng đơn giản gồm bộ phận nào?", opts: ["Nguồn điện, bóng đèn, dây dẫn điện, công tắc", "Pin và bóng đèn", "Công tắc và cầu chì", "Ổ cắm và phích cắm"], ans: 0, note: "Nguồn điện, bóng đèn, dây dẫn điện và công tắc." },
+      { id: "s7", sub: "science", label: "Khoa học • Câu 7", q: "Nhóm nào sau đây đều là vật cách điện?", opts: ["Nhựa, cao su, thủy tinh", "Đồng, nhôm, sắt", "Sắt, vàng, đồng", "Nhôm, bạc, chì"], ans: 0, note: "Vật cách điện không cho dòng điện chạy qua." },
+      { id: "s11", sub: "science", label: "Khoa học • Câu 11", q: "Vì sao không nên đun nấu bằng bếp than/gas trong phòng kín?", opts: ["Tiêu thụ hết ô-xi, sinh khí độc gây ngạt thở, nguy hiểm", "Làm hỏng sơn tường", "Tốn nhiều nhiên liệu", "Làm thức ăn nguội nhanh"], ans: 0, note: "Sinh khí độc như CO, CO₂ và thiếu ô-xi." },
+      { id: "s13a", sub: "science", label: "Khoa học • Câu 13a", q: "Cây mọc lên từ hạt trải qua giai đoạn nào?", opts: ["Nảy mầm → Cây con → Cây trưởng thành", "Nảy chồi → Ra hoa → Kết quả", "Hạt → Rễ → Lá", "Cây con → Hạt → Nảy mầm"], ans: 0, note: "Nảy mầm → Cây con → Cây trưởng thành." },
+      { id: "s13b", sub: "science", label: "Khoa học • Câu 13b", q: "Cây mọc lên từ rễ, thân lá trải qua giai đoạn nào?", opts: ["Nảy chồi → Cây con → Cây trưởng thành", "Nảy mầm → Cây con → Cây trưởng thành", "Thụ phấn → Tạo hạt", "Rụng lá → Ngủ đông"], ans: 0, note: "Nảy chồi → Cây con → Cây trưởng thành." },
+
+      // Tiếng Anh 5 (Global Success Unit 1-9 & Nói)
+      { id: "e1", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What ____ your friend do in his free time?", opts: ["does", "do", "is", "are"], ans: 0, note: "Chủ ngữ số ít (your friend) dùng 'does'." },
+      { id: "e2", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "She ____ to be a doctor in the future.", opts: ["would like", "like", "wanting", "are"], ans: 0, note: "Would like to be + nghề nghiệp: muốn trở thành..." },
+      { id: "e3", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "A doctor ____ sick people in a hospital.", opts: ["takes care of", "teaches", "drives", "draws"], ans: 0, note: "Take care of: chăm sóc." },
+      { id: "e4", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What is your classmate's ____ school activity?", opts: ["favourite", "favourites", "favor", "favouring"], ans: 0, note: "Favourite school activity: hoạt động yêu thích ở trường." },
+      { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." }
+    ];
+
+    const TOPICS = [
+      {
+        id: "t1",
+        title: "1. Your friends' free-time activities",
+        sentences: [
+          { en: "Hello everyone. Today I would like to talk about my best friend's free-time activities.", vi: "Xin chào mọi người. Hôm nay mình muốn nói về các hoạt động lúc rảnh rỗi của bạn thân mình.", cloze: ["best friend's free-time activities"] },
+          { en: "Her name is {NAME}.", vi: "Bạn ấy tên là {NAME}.", cloze: ["{NAME}"] },
+          { en: "In her free time, she likes reading comic books and riding her bike in the park.", vi: "Vào thời gian rảnh, bạn ấy thích đọc truyện tranh và đạp xe ở công viên.", cloze: ["reading comic books", "riding her bike"] },
+          { en: "She usually reads books after finishing her homework, and she often rides her bike at the weekend.", vi: "Bạn ấy thường đọc sách sau khi làm xong bài tập về nhà và thường đạp xe vào cuối tuần.", cloze: ["usually", "often"] },
+          { en: "Her favourite activity is reading comic books because it is very interesting.", vi: "Hoạt động yêu thích nhất của bạn ấy là đọc truyện tranh vì nó rất thú vị.", cloze: ["favourite activity", "interesting"] }
+        ]
+      },
+      {
+        id: "t2",
+        title: "2. Your friends' future jobs",
+        sentences: [
+          { en: "Hello everyone. Now I will talk about my friend's future job.", vi: "Xin chào mọi người. Bây giờ mình sẽ nói về nghề nghiệp tương lai của bạn mình.", cloze: ["future job"] },
+          { en: "My friend's name is {NAME}.", vi: "Bạn mình tên là {NAME}.", cloze: ["{NAME}"] },
+          { en: "In the future, he would like to be a doctor.", vi: "Trong tương lai, bạn ấy muốn trở thành một bác sĩ.", cloze: ["would like to be a doctor"] },
+          { en: "A doctor works in a hospital and takes care of sick people.", vi: "Bác sĩ làm việc ở bệnh viện và chăm sóc người bệnh.", cloze: ["hospital", "takes care of sick people"] },
+          { en: "He wants to be a doctor because he likes helping people and wants everyone to be healthy.", vi: "Bạn ấy muốn làm bác sĩ vì bạn ấy thích giúp đỡ mọi người và muốn ai cũng được khỏe mạnh.", cloze: ["helping people", "healthy"] }
+        ]
+      },
+      {
+        id: "t3",
+        title: "3. Your classmates' favourite school activities",
+        sentences: [
+          { en: "Hello everyone. Today I will tell you about my classmate's favourite school activities.", vi: "Xin chào mọi người. Hôm nay mình sẽ kể cho các bạn nghe về các hoạt động ở trường yêu thích của bạn cùng lớp.", cloze: ["favourite school activities"] },
+          { en: "My classmate is {NAME}.", vi: "Bạn cùng lớp mình là {NAME}.", cloze: ["{NAME}"] },
+          { en: "At school, she likes doing projects and playing badminton with her friends, but she doesn't like solving maths problems.", vi: "Ở trường, bạn ấy thích làm dự án và chơi cầu lông, nhưng không thích giải toán.", cloze: ["doing projects", "playing badminton", "solving maths problems"] },
+          { en: "Her favourite school activity is doing projects.", vi: "Hoạt động ở trường yêu thích nhất của bạn ấy là làm dự án.", cloze: ["doing projects"] },
+          { en: "She likes it because she thinks it is fun and good for group work.", vi: "Bạn ấy thích vì nó vui và tốt cho việc làm việc nhóm.", cloze: ["fun", "group work"] }
+        ]
+      }
+    ];
+
+    const state = {
+      sub: "all",
+      mode: "instant",
+      wrongOnly: false,
+      sound: true,
+      index: 0,
+      answers: {},
+      wrongIds: [],
+      speakingOpen: false,
+      topicId: "t1",
+      showVi: true,
+      cloze: false,
+      speakingIdx: -1
+    };
+
+    try {
+      const saved = JSON.parse(safeStorage.get(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state.answers = saved.answers || {};
+        state.wrongIds = Array.isArray(saved.wrongIds) ? saved.wrongIds : [];
+      }
+    } catch (_) {}
+
+    function saveProgress() {
+      safeStorage.set(STORAGE_KEY, JSON.stringify({ answers: state.answers, wrongIds: state.wrongIds }));
+    }
+
+    function beep(ok) {
+      if (!state.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ok ? "triangle" : "sawtooth";
+        osc.frequency.value = ok ? 660 : 220;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (_) {}
+    }
+
+    function getPool() {
+      let pool = QUESTIONS;
+      if (state.sub !== "all") pool = pool.filter(q => q.sub === state.sub);
+      if (state.wrongOnly) pool = pool.filter(q => state.wrongIds.includes(q.id));
+      return pool.length ? pool : QUESTIONS;
+    }
+
+    function updateStats() {
+      const pool = getPool();
+      let ok = 0, bad = 0;
+      pool.forEach(q => {
+        if (state.answers[q.id] === undefined) return;
+        if (state.answers[q.id] === q.ans) ok++; else bad++;
+      });
+      document.getElementById("statProgress").textContent = `${ok + bad}/${pool.length}`;
+      document.getElementById("statCorrect").textContent = ok;
+      document.getElementById("statWrong").textContent = bad;
+      document.getElementById("btnWrongOnly").textContent = `Ôn câu sai (${state.wrongIds.length})`;
+    }
+
+    function renderQuiz() {
+      const pool = getPool();
+      if (state.index >= pool.length) state.index = 0;
+      const item = pool[state.index];
+      const picked = state.answers[item.id];
+      const card = document.getElementById("quizCard");
+
+      const optsHtml = item.opts.map((opt, idx) => {
+        let cls = "opt";
+        if (state.mode === "instant" && picked !== undefined) {
+          if (idx === item.ans) cls += " correct";
+          else if (idx === picked) cls += " wrong";
+        } else if (state.mode === "exam" && picked === idx) {
+          cls += " active";
+        }
+        const letter = ["A", "B", "C", "D"][idx];
+        return `<button class="${cls}" data-pick="${idx}">${letter}. ${opt}</button>`;
+      }).join("");
+
+      const speakBtn = item.sub === "english"
+        ? `<button type="button" id="btnSpeakQ">🔊 Nghe câu hỏi</button>`
+        : "";
+
+      const noteHtml = (state.mode === "instant" && picked !== undefined)
+        ? `<div class="explain"><strong>Gợi ý / Đáp án:</strong> ${item.note}</div>`
+        : "";
+
+      card.innerHTML = `
+        <div class="q-meta">
+          <span>${item.label}</span>
+          <span>Câu ${state.index + 1} / ${pool.length}</span>
         </div>
-    </div>
+        <div class="q-text">${item.q}</div>
+        <div class="options">${optsHtml}</div>
+        ${noteHtml}
+        <div class="nav-row">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnPrev">← Câu trước</button>
+            <button type="button" class="primary" id="btnNext">Câu tiếp →</button>
+            ${speakBtn}
+          </div>
+          ${state.mode === "exam" ? `<button type="button" class="primary" id="btnSubmitExam">Nộp bài</button>` : ""}
+        </div>
+      `;
 
-    <!-- TOAST THÔNG BÁO -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center gap-2.5 translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
-        <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400"></i>
-        <span id="toast-text">Thông báo</span>
-    </div>
+      card.querySelectorAll("[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.pick);
+          state.answers[item.id] = idx;
+          if (idx === item.ans) {
+            state.wrongIds = state.wrongIds.filter(id => id !== item.id);
+            beep(true);
+          } else {
+            if (!state.wrongIds.includes(item.id)) state.wrongIds.push(item.id);
+            beep(false);
+          }
+          saveProgress();
+          updateStats();
+          renderQuiz();
+          renderGrid();
+        });
+      });
 
-    <script>
-        // =========================================================================
-        // 1. HIỆU ỨNG ÂM THANH VUI NHỘN (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
-        // =========================================================================
-        let soundEnabled = true;
-        let audioCtx = null;
-
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
-        function playSound(type) {
-            if (!soundEnabled) return;
-            try {
-                initAudio();
-                if (!audioCtx) return;
-
-                const now = audioCtx.currentTime;
-                if (type === 'correct') {
-                    // Giai điệu vui tươi C5 -> E5 -> G5
-                    [523.25, 659.25, 783.99].forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
-                        gain.gain.setValueAtTime(0.18, now + i * 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.08);
-                        osc.stop(now + i * 0.08 + 0.26);
-                    });
-                } else if (type === 'wrong') {
-                    // Âm thanh trầm nhẹ báo sai
-                    [260, 210].forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.14);
-                        gain.gain.setValueAtTime(0.12, now + i * 0.14);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.22);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.14);
-                        osc.stop(now + i * 0.14 + 0.24);
-                    });
-                } else if (type === 'finish') {
-                    // Nhạc chúc mừng hoàn thành bài
-                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
-                        gain.gain.setValueAtTime(0.2, now + i * 0.1);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.1);
-                        osc.stop(now + i * 0.1 + 0.42);
-                    });
-                }
-            } catch (e) {
-                // Bỏ qua nếu trình duyệt chặn audio
-            }
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('sound-icon');
-            const label = document.getElementById('sound-label');
-            if (soundEnabled) {
-                icon.className = 'fa-solid fa-volume-high text-amber-300';
-                label.textContent = 'Âm thanh: Bật';
-                playSound('correct');
-            } else {
-                icon.className = 'fa-solid fa-volume-xmark text-slate-300';
-                label.textContent = 'Âm thanh: Tắt';
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            }
-        }
-
-        // Phát âm Tiếng Anh chuẩn bằng Web Speech API (Text-to-Speech)
-        function speakEnglish(text, btnEl = null) {
-            if (!('speechSynthesis' in window)) {
-                showToast('Trình duyệt của bạn chưa hỗ trợ đọc giọng nói!', 'fa-circle-exclamation');
-                return;
-            }
-            window.speechSynthesis.cancel();
-
-            // Làm sạch phần tiếng Việt trong ngoặc nếu có để đọc chuẩn tiếng Anh
-            const cleanText = text
-                .replace(/\(.*?\)/g, '')
-                .replace(/_{2,}/g, ' blank ')
-                .replace(/\s+/g, ' ')
-                .trim();
-
-            const utter = new SpeechSynthesisUtterance(cleanText);
-            utter.lang = 'en-US';
-            utter.rate = 0.88; // Tốc độ vừa phải cho học sinh lớp 5 dễ nghe
-
-            const voices = window.speechSynthesis.getVoices();
-            const preferredVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')))
-                || voices.find(v => v.lang.startsWith('en'));
-            if (preferredVoice) utter.voice = preferredVoice;
-
-            if (btnEl) {
-                btnEl.classList.add('ring-2', 'ring-purple-400', 'bg-purple-100');
-                utter.onend = () => btnEl.classList.remove('ring-2', 'ring-purple-400', 'bg-purple-100');
-                utter.onerror = () => btnEl.classList.remove('ring-2', 'ring-purple-400', 'bg-purple-100');
-            }
-
-            window.speechSynthesis.speak(utter);
-        }
-
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-        }
-
-        // =========================================================================
-        // 2. CƠ SỞ DỮ LIỆU ĐẦY ĐỦ 65 CÂU TRẮC NGHIỆM
-        // (22 LỊCH SỬ & ĐỊA LÍ + 15 KHOA HỌC + 28 TIẾNG ANH GLOBAL SUCCESS)
-        // =========================================================================
-        const QUESTIONS_DB = [
-            // --- MÔN LỊCH SỬ & ĐỊA LÍ (22 CÂU) ---
-            {
-                id: 'lsdl_1',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 1',
-                question: 'Việt Nam nằm ở khu vực nào của châu Á?',
-                options: ['Đông Nam Á.', 'Đông Bắc Á.', 'Nam Á.', 'Tây Nam Á.'],
-                correctIndex: 0,
-                explanation: 'Việt Nam nằm ở khu vực Đông Nam Á, thuộc châu Á.'
-            },
-            {
-                id: 'lsdl_2',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 2',
-                question: 'Phần đất liền của lãnh thổ Việt Nam có hình dạng như thế nào?',
-                options: ['Hình chữ S.', 'Hình tròn.', 'Hình tam giác.', 'Hình chữ V.'],
-                correctIndex: 0,
-                explanation: 'Phần đất liền của nước ta có hình dạng chữ S, hẹp ngang và kéo dài theo chiều Bắc – Nam.'
-            },
-            {
-                id: 'lsdl_3',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 3',
-                question: 'Chọn nhóm từ đúng để điền vào chỗ trống:\n"Vùng biển Việt Nam thuộc (...). Vùng biển Việt Nam có hàng nghìn đảo, (...); trong đó có hai quần đảo lớn là quần đảo (...) và quần đảo (...)."',
-                options: [
-                    'Biển Đông; quần đảo; Hoàng Sa; Trường Sa.',
-                    'Biển Đông; bán đảo; Phú Quốc; Côn Đảo.',
-                    'Thái Bình Dương; quần đảo; Hoàng Sa; Cát Bà.',
-                    'Biển Đông; quần đảo; Trường Sa; Phú Quốc.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đoạn hoàn chỉnh: Vùng biển Việt Nam thuộc Biển Đông. Vùng biển Việt Nam có hàng nghìn đảo, quần đảo; trong đó có hai quần đảo lớn là quần đảo Hoàng Sa và quần đảo Trường Sa.'
-            },
-            {
-                id: 'lsdl_4',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 4',
-                question: 'Lãnh thổ Việt Nam là một khối thống nhất và toàn vẹn, bao gồm các bộ phận nào?',
-                options: [
-                    'Vùng đất, vùng biển, vùng trời.',
-                    'Đất liền, hải đảo, sông ngòi.',
-                    'Đồng bằng, đồi núi, cao nguyên.',
-                    'Vùng đất, vùng biển, thềm lục địa.'
-                ],
-                correctIndex: 0,
-                explanation: 'Lãnh thổ Việt Nam là một khối thống nhất và toàn vẹn, bao gồm: vùng đất, vùng biển và vùng trời.'
-            },
-            {
-                id: 'lsdl_5',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 5',
-                question: 'Phần đất liền nước ta giáp với những nước nào?',
-                options: [
-                    'Lào, Trung Quốc, Cam-pu-chia.',
-                    'Lào, Thái Lan, Cam-pu-chia.',
-                    'Trung Quốc, Thái Lan, Mi-an-ma.',
-                    'Lào, Trung Quốc, Ma-lai-xi-a.'
-                ],
-                correctIndex: 0,
-                explanation: 'Phần đất liền nước ta tiếp giáp với 3 quốc gia: Trung Quốc (phía Bắc), Lào và Cam-pu-chia (phía Tây).'
-            },
-            {
-                id: 'lsdl_6',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 6',
-                question: 'Nước ta có khí hậu gì?',
-                options: [
-                    'Nhiệt đới ẩm gió mùa.',
-                    'Ôn đới hải dương.',
-                    'Hàn đới quanh năm lạnh giá.',
-                    'Nhiệt đới khô hạn.'
-                ],
-                correctIndex: 0,
-                explanation: 'Nước ta có khí hậu nhiệt đới ẩm gió mùa (nhiệt độ cao, độ ẩm lớn, gió và mưa thay đổi theo mùa).'
-            },
-            {
-                id: 'lsdl_7',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 7',
-                question: 'Nội dung nào sau đây nêu đúng về đặc điểm địa hình nước ta?',
-                options: [
-                    'Nhiều đồi núi nhưng chủ yếu là đồi núi thấp.',
-                    'Chủ yếu là đồng bằng rộng lớn, ít đồi núi.',
-                    'Đa số là núi cao hiểm trở trên 2000m.',
-                    'Địa hình bằng phẳng, không có cao nguyên.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đặc điểm địa hình nước ta: Phần lớn diện tích là đồi núi nhưng chủ yếu là đồi núi thấp.'
-            },
-            {
-                id: 'lsdl_8',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 8',
-                question: 'Vùng biển nước ta thuộc biển nào?',
-                options: ['Biển Đông.', 'Biển Đỏ.', 'Biển Hoa Đông.', 'Biển Nhật Bản.'],
-                correctIndex: 0,
-                explanation: 'Vùng biển nước ta là một bộ phận của Biển Đông.'
-            },
-            {
-                id: 'lsdl_9',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 9',
-                question: 'Việt Nam có bao nhiêu dân tộc cùng sinh sống? Dân tộc nào có số dân đông nhất ở nước ta?',
-                options: [
-                    '54 dân tộc; dân tộc Kinh.',
-                    '54 dân tộc; dân tộc Tày.',
-                    '52 dân tộc; dân tộc Kinh.',
-                    '63 dân tộc; dân tộc Thái.'
-                ],
-                correctIndex: 0,
-                explanation: 'Việt Nam có 54 dân tộc cùng sinh sống, trong đó dân tộc Kinh có số dân đông nhất.'
-            },
-            {
-                id: 'lsdl_10',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 10',
-                question: 'Chọn các từ đúng để hoàn thành đoạn thông tin về nước Đại Việt thời Hậu Lê:\n"Sau thắng lợi của khởi nghĩa Lam Sơn, (...) lên ngôi vua, đóng đô ở (...), lấy tên nước là (...). Thời Hậu Lê, đất nước thịnh đạt nhất dưới thời trị vì của vua (...)."',
-                options: [
-                    'Lê Lợi – Đông Kinh – Đại Việt – Lê Thánh Tông.',
-                    'Lê Lợi – Thăng Long – Đại Cồ Việt – Lê Thái Tổ.',
-                    'Lý Công Uẩn – Thăng Long – Đại Việt – Lý Thánh Tông.',
-                    'Trần Cảnh – Đông Kinh – Đại Ngu – Trần Nhân Tông.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đoạn hoàn chỉnh: Sau thắng lợi của khởi nghĩa Lam Sơn, Lê Lợi lên ngôi vua, đóng đô ở Đông Kinh, lấy tên nước là Đại Việt. Thời hậu Lê, đất nước thịnh đạt nhất dưới thời trị vì của vua Lê Thánh Tông.'
-            },
-            {
-                id: 'lsdl_11',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 11',
-                question: 'Địa bàn cư trú chủ yếu của cư dân Phù Nam thuộc khu vực nào của Việt Nam ngày nay?',
-                options: ['Nam Bộ.', 'Bắc Bộ.', 'Bắc Trung Bộ.', 'Tây Nguyên.'],
-                correctIndex: 0,
-                explanation: 'Vương quốc Phù Nam ra đời khoảng thế kỉ I, địa bàn cư trú chủ yếu ở khu vực Nam Bộ ngày nay.'
-            },
-            {
-                id: 'lsdl_12',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 12',
-                question: 'Di tích Thánh địa Mỹ Sơn gắn với vương quốc cổ nào?',
-                options: ['Chăm-pa.', 'Phù Nam.', 'Văn Lang.', 'Âu Lạc.'],
-                correctIndex: 0,
-                explanation: 'Di tích Thánh địa Mỹ Sơn (Quảng Nam) là công trình kiến trúc đền tháp tiêu biểu gắn với vương quốc cổ Chăm-pa.'
-            },
-            {
-                id: 'lsdl_13',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 13',
-                question: 'Nhân vật lịch sử nào lãnh đạo chiến thắng Bạch Đằng năm 938, chấm dứt thời kì Bắc thuộc?',
-                options: ['Ngô Quyền.', 'Hai Bà Trưng.', 'Lý Thường Kiệt.', 'Trần Quốc Tuấn.'],
-                correctIndex: 0,
-                explanation: '4 nhân vật lịch sử tiêu biểu trong đề cương:\n• Hai Bà Trưng: Lãnh đạo cuộc khởi nghĩa năm 40 chống ách đô hộ của nhà Hán.\n• Ngô Quyền: Lãnh đạo chiến thắng Bạch Đằng năm 938, chấm dứt thời kì Bắc thuộc.\n• Lý Thường Kiệt: Chỉ huy cuộc kháng chiến chống quân Tống (1075–1077).\n• Trần Quốc Tuấn: Lãnh đạo quân dân đánh thắng quân Mông – Nguyên ở Bạch Đằng năm 1288.'
-            },
-            {
-                id: 'lsdl_14',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 14',
-                question: 'Nhóm truyền thuyết lịch sử nào mô tả đời sống, kinh tế và công cuộc đấu tranh bảo vệ đất nước Văn Lang, Âu Lạc?',
-                options: [
-                    'Sơn Tinh Thuỷ Tinh; Bánh chưng, bánh giầy; Thánh Gióng; Sự tích nỏ thần.',
-                    'Sự tích Hồ Gươm; Thánh Gióng; Sơn Tinh Thuỷ Tinh.',
-                    'Con Rồng cháu Tiên; Cây tre trăm đốt; Tấm Cám.',
-                    'Bánh chưng, bánh giầy; Sọ Dừa; Thạch Sanh.'
-                ],
-                correctIndex: 0,
-                explanation: 'Các truyền thuyết gắn với thời kì Văn Lang, Âu Lạc gồm: Sơn Tinh Thuỷ Tinh; Bánh chưng, bánh giầy; Mai An Tiêm; Trầu cau; Thánh Gióng; Sự tích nỏ thần,...'
-            },
-            {
-                id: 'lsdl_15',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 15',
-                question: 'Dưới thời Trần, quân Mông – Nguyên đã mấy lần đưa quân sang xâm lược Đại Việt?',
-                options: ['3 lần.', '2 lần.', '4 lần.', '1 lần.'],
-                correctIndex: 0,
-                explanation: 'Dưới thời Trần, quân Mông – Nguyên đã 3 lần đưa quân sang xâm lược Đại Việt (vào các năm 1258, 1285 và 1287–1288) và cả 3 lần đều bị đánh bại.'
-            },
-            {
-                id: 'lsdl_16',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 16',
-                question: 'Phương án nào nối đúng Đất nước và biểu tượng Việt Nam?\n(1. Quốc kì | 2. Quốc huy | 3. Quốc ca | 4. Lãnh thổ phần đất liền)',
-                options: [
-                    '1 – Nền đỏ sao vàng; 2 – Hình tròn có sao vàng, bông lúa...; 3 – Tiến quân ca; 4 – Hình chữ S.',
-                    '1 – Tiến quân ca; 2 – Nền đỏ sao vàng; 3 – Quốc huy; 4 – Hình chữ S.',
-                    '1 – Nền đỏ sao vàng; 2 – Hình chữ S; 3 – Tiến quân ca; 4 – Hình tròn có bông lúa.',
-                    '1 – Hình tròn có sao vàng; 2 – Nền đỏ sao vàng; 3 – Tiến quân ca; 4 – Hình chữ S.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đáp án nối chuẩn:\n• 1. Quốc kì: Nền đỏ, ở giữa có ngôi sao vàng năm cánh.\n• 2. Quốc huy: Hình tròn có ngôi sao vàng, bông lúa, nửa bánh xe răng cưa và dải lụa đỏ mang dòng chữ “Cộng hòa xã hội chủ nghĩa Việt Nam”.\n• 3. Quốc ca: Bài hát Tiến quân ca.\n• 4. Lãnh thổ phần đất liền: Có hình dạng chữ S, hẹp ngang và kéo dài theo chiều bắc - nam.'
-            },
-            {
-                id: 'lsdl_17',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 17',
-                question: 'Phương án nào nối đúng những quốc gia đầu tiên trên lãnh thổ Việt Nam?\n(1. Văn Lang | 2. Âu Lạc | 3. Phù Nam | 4. Chăm-pa)',
-                options: [
-                    '1 – Phong Châu; 2 – Cổ Loa; 3 – Nam Bộ; 4 – Bắc Trung Bộ và Nam Trung Bộ.',
-                    '1 – Cổ Loa; 2 – Phong Châu; 3 – Nam Bộ; 4 – Bắc Trung Bộ và Nam Trung Bộ.',
-                    '1 – Phong Châu; 2 – Nam Bộ; 3 – Cổ Loa; 4 – Bắc Trung Bộ và Nam Trung Bộ.',
-                    '1 – Bắc Trung Bộ; 2 – Cổ Loa; 3 – Nam Bộ; 4 – Phong Châu.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đáp án nối chuẩn:\n• 1. Văn Lang: Nhà nước ra đời khoảng thế kỉ VII trước Công nguyên, kinh đô ở Phong Châu.\n• 2. Âu Lạc: Nhà nước do An Dương Vương lập, kinh đô ở Cổ Loa.\n• 3. Phù Nam: Vương quốc ra đời khoảng thế kỉ I, địa bàn chủ yếu ở Nam Bộ.\n• 4. Chăm-pa: Vương quốc cổ có nhiều đền tháp ở Bắc Trung Bộ và Nam Trung Bộ.'
-            },
-            {
-                id: 'lsdl_18',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 18',
-                question: 'Hai quần đảo lớn Hoàng Sa và Trường Sa của Việt Nam lần lượt thuộc tỉnh/thành phố nào?',
-                options: [
-                    'Thành phố Đà Nẵng và tỉnh Khánh Hòa.',
-                    'Tỉnh Khánh Hòa và thành phố Đà Nẵng.',
-                    'Tỉnh Quảng Ngãi và tỉnh Kiên Giang.',
-                    'Thành phố Hải Phòng và tỉnh Bà Rịa – Vũng Tàu.'
-                ],
-                correctIndex: 0,
-                explanation: '• Quần đảo Hoàng Sa thuộc thành phố Đà Nẵng; quần đảo Trường Sa thuộc tỉnh Khánh Hòa.\n• Cần bảo vệ chủ quyền biển, đảo vì: Vùng biển và hải đảo là phần lãnh thổ thiêng liêng không thể tách rời của Tổ quốc; có nguồn tài nguyên phong phú và giữ vị trí đặc biệt quan trọng về kinh tế, quốc phòng, an ninh.'
-            },
-            {
-                id: 'lsdl_19',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 19',
-                question: 'Việc làm nào sau đây thể hiện sự tôn trọng sự đa dạng văn hóa của các dân tộc?',
-                options: [
-                    'Hòa đồng, đoàn kết, không kì thị trang phục, tiếng nói, phong tục của dân tộc khác.',
-                    'Chỉ kết bạn và chơi chung với các bạn cùng dân tộc với mình.',
-                    'Chê bai khi thấy trang phục truyền thống của dân tộc khác khác lạ.',
-                    'Yêu cầu mọi dân tộc phải từ bỏ tiếng nói và lễ hội riêng của mình.'
-                ],
-                correctIndex: 0,
-                explanation: 'Để tôn trọng sự đa dạng văn hóa các dân tộc: Em luôn hòa đồng, đoàn kết, không kì thị hay chê bai trang phục, tiếng nói, phong tục tập quán của các bạn thuộc dân tộc khác; tích cực tìm hiểu, giữ gìn nét đẹp văn hóa các dân tộc Việt Nam.'
-            },
-            {
-                id: 'lsdl_20',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 20',
-                question: 'Năm 1010, vua Lý Công Uẩn dời đô từ Hoa Lư ra Đại La và đổi tên thành gì?',
-                options: ['Thăng Long.', 'Đông Kinh.', 'Cổ Loa.', 'Phú Xuân.'],
-                correctIndex: 0,
-                explanation: 'Các nét chính thời Lý:\n• Năm 1010, vua Lý Công Uẩn dời đô từ Hoa Lư ra Đại La, đổi tên thành Thăng Long.\n• Xây dựng bộ máy chính quyền, ban hành bộ luật Hình thư.\n• Phát triển nông nghiệp, thủ công nghiệp, thương nghiệp; xây dựng Văn Miếu, mở Quốc Tử Giám.\n• Chống quân Tống xâm lược (1075–1077), tiêu biểu là cuộc chiến đấu trên phòng tuyến sông Như Nguyệt.'
-            },
-            {
-                id: 'lsdl_21',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 21',
-                question: 'Việc làm nào sau đây giúp bảo vệ rừng?',
-                options: [
-                    'Trồng cây gây rừng, không chặt phá rừng, không săn bắt động vật hoang dã.',
-                    'Đốt lửa tùy tiện khi đi cắm trại trong rừng.',
-                    'Chặt phá cây rừng trái phép để lấy gỗ bán.',
-                    'Vứt rác thải nhựa bừa bãi trong khu vực rừng.'
-                ],
-                correctIndex: 0,
-                explanation: 'Các việc cần làm để bảo vệ rừng: Trồng cây, gây rừng và chăm sóc cây rừng; không chặt phá, khai thác rừng trái phép; không săn bắt động vật hoang dã; phòng chống cháy rừng; tuyên truyền mọi người cùng bảo vệ rừng; không xả rác làm ô nhiễm rừng.'
-            },
-            {
-                id: 'lsdl_22',
-                subject: 'lsdl',
-                subjectName: 'Lịch sử & Địa lí',
-                num: 'Câu 22',
-                question: 'Quan sát biểu đồ số dân Việt Nam giai đoạn 1989–2021 dưới đây, nhận xét nào sau đây là ĐÚNG?',
-                visualType: 'chart_22',
-                options: [
-                    'Dân số tăng nhanh (trung bình mỗi năm tăng khoảng 1 triệu người), hiện nay tốc độ tăng đã giảm hơn trước.',
-                    'Dân số Việt Nam giảm liên tục từ năm 1989 đến năm 2021.',
-                    'Dân số tăng nhanh giúp giảm áp lực về việc làm, nhà ở và môi trường.',
-                    'Số dân Việt Nam năm 2021 thấp hơn số dân năm 2009.'
-                ],
-                correctIndex: 0,
-                explanation: 'a) Nhận xét: Dân số tăng nhanh, trung bình mỗi năm tăng thêm khoảng 1 triệu người; hiện nay tốc độ tăng dân số đã giảm hơn so với trước.\nb) Hậu quả: Gây sức ép về việc làm, nhà ở, giáo dục, chăm sóc sức khỏe; tăng nhu cầu lương thực, nước sạch; gây áp lực lên hạ tầng, giao thông và gia tăng ô nhiễm môi trường.'
-            },
-
-            // --- MÔN KHOA HỌC LỚP 5 (15 CÂU) ---
-            {
-                id: 'kh_1',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 1',
-                question: 'Thành phần chính có trong đất gồm những gì?',
-                options: [
-                    'Chất khoáng, mùn, nước, không khí.',
-                    'Đá vôi, cát, nhựa, không khí.',
-                    'Chất khoáng, kim loại, dầu mỏ, nước.',
-                    'Mùn, phân hóa học, cát, sỏi.'
-                ],
-                correctIndex: 0,
-                explanation: 'Những thành phần chính có trong đất gồm: chất khoáng, mùn, nước và không khí.'
-            },
-            {
-                id: 'kh_2',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 2',
-                question: 'Đất có vai trò gì đối với cây trồng?',
-                options: [
-                    'Cung cấp chất dinh dưỡng, không khí, nước và giúp cây đứng vững.',
-                    'Chỉ giúp cây đứng vững, không cung cấp nước hay chất dinh dưỡng.',
-                    'Cung cấp ánh sáng mặt trời giúp lá cây quang hợp.',
-                    'Ngăn không cho rễ cây hút nước từ môi trường.'
-                ],
-                correctIndex: 0,
-                explanation: 'Vai trò của đất đối với cây trồng:\n• Cung cấp chất dinh dưỡng (chất khoáng, mùn), không khí, nước cho cây.\n• Giúp cây đứng vững.'
-            },
-            {
-                id: 'kh_3',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 3',
-                question: 'Nguyên nhân nào do con người gây ra làm đất bị ô nhiễm, xói mòn?',
-                options: [
-                    'Không xử lí chất thải trước khi xả ra môi trường, dùng phân bón hóa học lâu ngày.',
-                    'Trồng nhiều cây xanh và che phủ đất bằng thảm thực vật.',
-                    'Bón phân hữu cơ vi sinh đúng liều lượng cho cây trồng.',
-                    'Xây dựng hệ thống tưới tiêu nước sạch hợp lí.'
-                ],
-                correctIndex: 0,
-                explanation: 'Ô nhiễm đất có thể do con người gây ra như không xử lí chất thải trước khi xả ra môi trường, sử dụng phân bón hóa học trong thời gian dài,... hoặc do tự nhiên như núi lửa phun trào, xâm nhập mặn, nhiễm phèn,...'
-            },
-            {
-                id: 'kh_4',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 4',
-                question: 'Hỗn hợp là gì?',
-                options: [
-                    'Hai hay nhiều chất trộn lẫn với nhau, sau khi trộn tính chất các chất không thay đổi.',
-                    'Một chất duy nhất tự biến đổi thành chất mới hoàn toàn khác ban đầu.',
-                    'Chất rắn hòa tan hoàn toàn vào chất lỏng và phân bố đều (gọi là dung dịch).',
-                    'Hai chất trộn với nhau làm mất hẳn tính chất ban đầu của từng chất.'
-                ],
-                correctIndex: 0,
-                explanation: '• Hỗn hợp được tạo thành từ hai hay nhiều chất trộn lẫn với nhau. Sau khi trộn, tính chất của các chất không thay đổi (VD: gạo và đậu xanh, cát và nước).\n• Dung dịch là hỗn hợp chất rắn với chất lỏng hoặc chất lỏng với chất lỏng hòa tan và phân bố đều vào nhau (VD: nước muối, nước đường).'
-            },
-            {
-                id: 'kh_5',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 5',
-                question: 'Hiện tượng nào sau đây là sự biến đổi hóa học?',
-                options: [
-                    'Đinh bị gỉ, than hoặc giấy bị cháy.',
-                    'Xé một tờ giấy thành nhiều mảnh nhỏ.',
-                    'Nước lỏng bay hơi thành hơi nước khi đun sôi.',
-                    'Hòa tan đường vào cốc nước lọc.'
-                ],
-                correctIndex: 0,
-                explanation: 'Sự biến đổi từ chất này thành chất khác gọi là sự biến đổi hóa học. Ví dụ: đinh bị gỉ, than hoặc giấy bị cháy.'
-            },
-            {
-                id: 'kh_6',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 6',
-                question: 'Mạch điện thắp sáng đơn giản gồm các bộ phận nào?',
-                options: [
-                    'Nguồn điện, bóng đèn, dây dẫn điện và công tắc.',
-                    'Nguồn điện, quạt điện, vỏ nhựa và băng dính.',
-                    'Bóng đèn, dây cao su, nam châm và pin.',
-                    'Chỉ cần bóng đèn và công tắc nối với nhau.'
-                ],
-                correctIndex: 0,
-                explanation: 'Mạch điện thắp sáng đơn giản gồm 4 bộ phận: nguồn điện, bóng đèn, dây dẫn điện và công tắc.'
-            },
-            {
-                id: 'kh_7',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 7',
-                question: 'Nhóm vật nào sau đây đều là vật dẫn điện?',
-                options: [
-                    'Đồng, nhôm, sắt.',
-                    'Nhựa, cao su, thủy tinh.',
-                    'Gỗ khô, sứ, cao su.',
-                    'Đồng, nhựa, thủy tinh.'
-                ],
-                correctIndex: 0,
-                explanation: '• Vật dẫn điện là vật cho dòng điện chạy qua (VD: đồng, nhôm, sắt,...).\n• Vật cách điện là vật không cho dòng điện chạy qua (VD: nhựa, cao su, thủy tinh,...).'
-            },
-            {
-                id: 'kh_8',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 8',
-                question: 'Vì sao vỏ bọc bên ngoài dây dẫn điện thường làm bằng nhựa hoặc cao su?',
-                options: [
-                    'Vì đây là vật cách điện, ngăn dòng điện rò rỉ ra ngoài để bảo vệ người dùng.',
-                    'Vì nhựa và cao su dẫn điện tốt hơn đồng và nhôm.',
-                    'Vì nhựa và cao su giúp dòng điện truyền đi nhanh hơn.',
-                    'Vì vỏ nhựa giúp tăng nhiệt độ của dây dẫn điện.'
-                ],
-                correctIndex: 0,
-                explanation: '• Lõi dây dẫn điện làm bằng đồng (hoặc nhôm) vì đây là vật dẫn điện tốt, giúp dòng điện truyền qua dễ dàng.\n• Vỏ bọc bên ngoài làm bằng nhựa (hoặc cao su) vì đây là vật cách điện, giúp ngăn dòng điện rò rỉ ra ngoài, bảo vệ an toàn cho người sử dụng không bị điện giật.'
-            },
-            {
-                id: 'kh_9',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 9',
-                question: 'Việc làm nào sau đây là sử dụng điện AN TOÀN?',
-                options: [
-                    'Ngắt nguồn điện trước khi sửa chữa dụng cụ dùng điện.',
-                    'Dùng kéo cắt dây điện khi dây điện đang được nối với ổ điện.',
-                    'Phơi áo quần ướt lên dây dẫn điện.',
-                    'Vừa cắm sạc vừa sử dụng điện thoại.'
-                ],
-                correctIndex: 0,
-                explanation: '• Nên làm: Ngắt nguồn điện trước khi sửa chữa dụng cụ dùng điện; báo cho người lớn khi thấy dây điện bị hở hoặc có sự cố; không té nước vào dây điện đang bốc cháy.\n• Không nên làm: Cắt dây điện đang có điện; dùng tay/kim loại chọc ổ điện; phơi áo quần trên dây điện; vừa sạc vừa dùng điện thoại.'
-            },
-            {
-                id: 'kh_10',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 10',
-                question: 'Việc làm nào giúp sử dụng gas an toàn, phòng chống cháy nổ?',
-                options: [
-                    'Khóa van bình gas sau khi đun nấu, dùng bếp ở nơi thông thoáng.',
-                    'Đặt bình gas ngay sát bếp than đang cháy.',
-                    'Đóng kín tất cả cửa phòng khi đun nấu bằng bếp gas.',
-                    'Không bao giờ kiểm tra dây dẫn gas.'
-                ],
-                correctIndex: 0,
-                explanation: 'Để sử dụng gas an toàn, phòng chống cháy nổ: Khóa van bình gas sau khi đun nấu; thường xuyên kiểm tra dây dẫn gas; không đặt bình gas gần nguồn nhiệt cao; sử dụng bếp gas ở nơi thông thoáng.'
-            },
-            {
-                id: 'kh_11',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 11',
-                question: 'Vì sao không nên đun nấu bằng bếp than hoặc bếp gas trong phòng kín?',
-                options: [
-                    'Vì sự cháy tiêu thụ hết khí ô-xi và sinh ra khí độc (CO, CO₂) gây ngạt thở, ngộ độc.',
-                    'Vì trong phòng kín thức ăn sẽ không thể chín được.',
-                    'Vì bếp than và bếp gas tỏa ra quá nhiều khí ô-xi.',
-                    'Vì lửa bếp gas sẽ làm đóng băng không khí trong phòng.'
-                ],
-                correctIndex: 0,
-                explanation: 'Khi đun nấu bằng bếp than hoặc bếp gas trong phòng kín, sự cháy sẽ tiêu thụ hết khí ô-xi và sinh ra khí độc (như CO, CO₂). Trong không gian thiếu khí ô-xi, con người dễ bị ngạt thở, ngộ độc khí dẫn đến hôn mê hoặc nguy hiểm tính mạng.'
-            },
-            {
-                id: 'kh_12',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 12',
-                question: 'Cơ quan sinh sản của thực vật có hoa là bộ phận nào?',
-                options: [
-                    'Hoa (gồm đài, cánh, nhị, nhụy).',
-                    'Rễ cây và lông hút.',
-                    'Thân cây và cành cây.',
-                    'Lá cây và cuống lá.'
-                ],
-                correctIndex: 0,
-                explanation: '• Hoa là cơ quan sinh sản của thực vật có hoa (gồm: đài, cánh, nhị, nhụy).\n• Nhị hoa chứa tế bào sinh dục đực; nhụy hoa chứa tế bào sinh dục cái.\n• Hoa đơn tính chỉ có nhị hoặc nhụy (hoa bí, hoa mướp); hoa lưỡng tính có cả nhị và nhụy trên cùng một hoa (hoa cải, hoa dâm bụt).'
-            },
-            {
-                id: 'kh_13',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 13',
-                question: 'Cây mọc lên từ hạt trải qua các giai đoạn phát triển chính theo thứ tự nào?',
-                options: [
-                    'Nảy mầm → Cây con → Cây trưởng thành.',
-                    'Nảy chồi → Cây con → Cây trưởng thành.',
-                    'Cây trưởng thành → Nảy mầm → Cây con.',
-                    'Cây con → Nảy mầm → Cây trưởng thành.'
-                ],
-                correctIndex: 0,
-                explanation: '• Cây mọc lên từ hạt: Nảy mầm → Cây con → Cây trưởng thành.\n• Cây mọc lên từ rễ, thân, lá: Nảy chồi → Cây con → Cây trưởng thành.'
-            },
-            {
-                id: 'kh_14',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 14',
-                question: 'Trong quá trình sinh sản của động vật, trứng kết hợp với tinh trùng tạo thành gì?',
-                options: [
-                    'Hợp tử (sau đó phát triển thành phôi rồi thành con non).',
-                    'Con non ngay lập tức.',
-                    'Tế bào sinh dục đực.',
-                    'Hạt phấn và noãn.'
-                ],
-                correctIndex: 0,
-                explanation: 'Đa số động vật khi trưởng thành, cơ quan sinh dục của con đực tạo ra tinh trùng, cơ quan sinh dục của con cái tạo ra trứng. Trứng kết hợp với tinh trùng trong quá trình thụ tinh tạo thành hợp tử. Hợp tử phát triển thành phôi, phôi phát triển qua các giai đoạn thành con non.'
-            },
-            {
-                id: 'kh_15',
-                subject: 'khoahoc',
-                subjectName: 'Khoa học lớp 5',
-                num: 'Câu 15',
-                question: 'Nhóm động vật nào sau đây đều là động vật đẻ trứng?',
-                options: [
-                    'Gà, vịt, rùa, ếch, cá sấu.',
-                    'Chó, mèo, trâu, bò, lợn.',
-                    'Gà, vịt, chó, mèo.',
-                    'Rùa, ếch, trâu, bò.'
-                ],
-                correctIndex: 0,
-                explanation: '• Động vật đẻ trứng: gà, vịt, rùa, ếch, cá sấu,...\n• Động vật đẻ con: chó, mèo, trâu, bò, lợn,...'
-            },
-
-            // --- MÔN TIẾNG ANH LỚP 5 – GLOBAL SUCCESS (UNIT 1–9 & 3 CHỦ ĐỀ NÓI: 28 CÂU) ---
-            // Unit 1: All about me!
-            {
-                id: 'en_1',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 1 • Câu 1',
-                speakText: 'Can you tell me about yourself? My name is Minh. I am in Class 5A. I live in the city.',
-                question: 'Chọn câu trả lời phù hợp nhất cho câu hỏi:\n"Can you tell me about yourself?"',
-                options: [
-                    'My name is Minh. I’m in Class 5A. I live in the city.',
-                    'It’s 65 Le Loi Street, Hue City.',
-                    'I’d like to be a firefighter in the future.',
-                    'Yes, we were at the campsite yesterday.'
-                ],
-                correctIndex: 0,
-                explanation: '• Câu hỏi: "Can you tell me about yourself?" (Bạn có thể kể cho mình nghe về bản thân bạn không?)\n• Mẫu câu giới thiệu bản thân (Unit 1): Tên (My name is...), Lớp (I’m in Class 5...), Nơi sống (I live in the city / countryside).'
-            },
-            {
-                id: 'en_2',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 1 • Câu 2',
-                speakText: 'What is your favourite sport? My favourite sport is table tennis.',
-                question: 'Hoàn thành đoạn hội thoại sau (Unit 1):\nA: "What’s your favourite sport?"\nB: "___________________________"',
-                options: [
-                    'My favourite sport is table tennis.',
-                    'My favourite food is sandwich.',
-                    'My favourite colour is yellow.',
-                    'My favourite animal is a dolphin.'
-                ],
-                correctIndex: 0,
-                explanation: '• "What’s your favourite sport?" hỏi về môn thể thao yêu thích.\n• Đáp án đúng: "My favourite sport is table tennis." (Môn thể thao yêu thích của mình là bóng bàn).'
-            },
-            // Unit 2: Our homes
-            {
-                id: 'en_3',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 2 • Câu 3',
-                speakText: 'What is your address? It is 65 Le Loi Street.',
-                question: 'Chọn câu trả lời đúng (Unit 2):\nA: "What’s your address?"\nB: "___________________________"',
-                options: [
-                    'It’s 65 Le Loi Street.',
-                    'Yes, I do. I live in that flat.',
-                    'I live with my grandparents.',
-                    'It’s on the second floor.'
-                ],
-                correctIndex: 0,
-                explanation: '• "What’s your address?" (Địa chỉ của bạn là gì?)\n• Cách trả lời: "It’s + số nhà + tên đường/phố." (VD: It’s 65 Le Loi Street / 18 Quang Trung Road).'
-            },
-            {
-                id: 'en_4',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 2 • Câu 4',
-                speakText: 'Do you live in this flat? No, I do not. I live in that house.',
-                question: 'Điền vào chỗ trống (Unit 2):\nA: "Do you live in this flat?"\nB: "No, I don’t. I live in _________."',
-                options: [
-                    'that house',
-                    'Australian',
-                    'the art room',
-                    'a gardener'
-                ],
-                correctIndex: 0,
-                explanation: '• Câu hỏi "Do you live in this house/flat?" (Bạn sống ở ngôi nhà/căn hộ này phải không?)\n• Trả lời phủ định: "No, I don’t. I live in that house/building/tower."'
-            },
-            // Unit 3: My foreign friends
-            {
-                id: 'en_5',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 3 • Câu 5',
-                speakText: 'What nationality is she? She is Australian.',
-                question: 'Chọn câu trả lời đúng cho câu hỏi về quốc tịch (Unit 3):\nA: "What nationality is she?"\nB: "___________________________"',
-                options: [
-                    'She’s Australian.',
-                    'She’s from Australia.',
-                    'She’s very friendly and helpful.',
-                    'She likes watering the flowers.'
-                ],
-                correctIndex: 0,
-                explanation: '• Phân biệt 2 mẫu câu Unit 3:\n  - "Where is she from?" → "She’s from Australia." (Tên nước)\n  - "What nationality is she?" → "She’s Australian / Malaysian / Japanese / American." (Quốc tịch)'
-            },
-            {
-                id: 'en_6',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 3 • Câu 6',
-                speakText: 'What is he like? He is friendly and helpful.',
-                question: 'Câu hỏi "What’s he like?" dùng để hỏi về điều gì của người bạn (Unit 3)?',
-                options: [
-                    'Tính cách của bạn ấy (VD: He’s friendly and helpful).',
-                    'Hoạt động lúc rảnh rỗi của bạn ấy.',
-                    'Nghề nghiệp mơ ước của bạn ấy.',
-                    'Địa chỉ nhà của bạn ấy.'
-                ],
-                correctIndex: 0,
-                explanation: '• "What’s he/she like?" hỏi về tính cách: "He’s/She’s friendly (thân thiện), helpful (hay giúp đỡ), clever (thông minh), active (năng động)."'
-            },
-            // Unit 4: Our free-time activities
-            {
-                id: 'en_7',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 4 • Câu 7',
-                speakText: 'What do you like doing in your free time? I like surfing the internet.',
-                question: 'Chọn câu trả lời đúng (Unit 4):\nA: "What do you like doing in your free time?"\nB: "___________________________"',
-                options: [
-                    'I like surfing the internet.',
-                    'I’d like to be a writer.',
-                    'I was at the aquarium yesterday.',
-                    'Go past the library and turn left.'
-                ],
-                correctIndex: 0,
-                explanation: '• Sau "like" dùng động từ thêm "-ing" (V-ing): I like surfing the internet (lướt mạng), going for a walk (đi dạo), watering the flowers (tưới hoa), playing the violin (chơi đàn vi-ô-lông).'
-            },
-            {
-                id: 'en_8',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 4 • Câu 8',
-                speakText: 'What do you do at the weekend? I usually read stories.',
-                question: 'Chọn câu trả lời phù hợp nhất với câu hỏi chỉ tần suất (Unit 4):\nA: "What do you do at the weekend?"\nB: "___________________________"',
-                options: [
-                    'I usually read stories and ride my bike.',
-                    'Because I like helping people.',
-                    'They’re beside the pencil sharpeners.',
-                    'It’s on the third floor.'
-                ],
-                correctIndex: 0,
-                explanation: '• Trả lời câu hỏi "What do you do at the weekend?", ta dùng các trạng từ chỉ tần suất: always (luôn luôn), usually (thường xuyên), often (thường), sometimes (thỉnh thoảng), rarely (hiếm khi).'
-            },
-            // Unit 5: My future job
-            {
-                id: 'en_9',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 5 • Câu 9',
-                speakText: 'What would you like to be in the future? I would like to be a firefighter.',
-                question: 'Hoàn thành hội thoại về nghề nghiệp mơ ước (Unit 5):\nA: "What would you like to be in the future?"\nB: "___________________________"',
-                options: [
-                    'I’d like to be a firefighter.',
-                    'I like playing table tennis.',
-                    'I’m Malaysian.',
-                    'It’s Mai’s crayon.'
-                ],
-                correctIndex: 0,
-                explanation: '• Mẫu câu hỏi nghề nghiệp tương lai (Unit 5):\n  - Hỏi: "What would you like to be in the future?"\n  - Đáp: "I’d like to be a firefighter (lính cứu hỏa) / reporter (phóng viên) / gardener (người làm vườn) / writer (nhà văn)."'
-            },
-            {
-                id: 'en_10',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 5 • Câu 10',
-                speakText: 'Why would you like to be a teacher? Because I would like to teach children.',
-                question: 'Chọn lí do phù hợp nhất cho câu hỏi (Unit 5):\nA: "Why would you like to be a teacher?"\nB: "___________________________"',
-                options: [
-                    'Because I’d like to teach children.',
-                    'Because I’d like to write stories.',
-                    'Because I’d like to plant trees and flowers.',
-                    'Because I’d like to report the news.'
-                ],
-                correctIndex: 0,
-                explanation: '• Hỏi lí do dùng "Why...?", trả lời bắt đầu bằng "Because...":\n  - teacher → teach children (dạy học cho trẻ em)\n  - writer → write stories (viết truyện)\n  - gardener → plant trees and flowers (trồng cây và hoa)\n  - reporter → report the news (đưa tin tức)'
-            },
-            // Unit 6: Our school rooms
-            {
-                id: 'en_11',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 6 • Câu 11',
-                speakText: 'Where is the computer room? It is on the second floor.',
-                question: 'Chọn câu trả lời đúng về vị trí phòng học (Unit 6):\nA: "Where’s the computer room?"\nB: "___________________________"',
-                options: [
-                    'It’s on the second floor.',
-                    'It’s under the desk.',
-                    'I’d like to be a doctor.',
-                    'We danced around the campfire.'
-                ],
-                correctIndex: 0,
-                explanation: '• Hỏi vị trí phòng học ở tầng mấy: "Where’s the art room / computer room / music room / library?"\n• Trả lời: "It’s on the ground / first / second / third floor." (Lưu ý dùng giới từ "on").'
-            },
-            {
-                id: 'en_12',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 6 • Câu 12',
-                speakText: 'Could you tell me the way to the art room, please? Go upstairs and turn right.',
-                question: 'Khi bạn hỏi đường: "Could you tell me the way to the art room, please?", câu trả lời nào đúng (Unit 6)?',
-                options: [
-                    'Go upstairs and turn right.',
-                    'Yes, I was at the funfair.',
-                    'She’s very active and clever.',
-                    'My favourite activity is reading books.'
-                ],
-                correctIndex: 0,
-                explanation: '• Mẫu câu chỉ đường trong trường (Unit 6): "Go upstairs (đi lên cầu thang) / Go downstairs (đi xuống cầu thang) / Go past the library (đi qua thư viện) and turn left / turn right (rẽ trái / rẽ phải)."'
-            },
-            // Unit 7: Our favourite school activities
-            {
-                id: 'en_13',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 7 • Câu 13',
-                speakText: 'What school activity does she like? She likes doing projects.',
-                question: 'Chọn câu trả lời đúng ngữ pháp (Unit 7):\nA: "What school activity does she like?"\nB: "___________________________"',
-                options: [
-                    'She likes doing projects.',
-                    'She like do projects.',
-                    'She would like to be a nurse.',
-                    'She’s from Japan.'
-                ],
-                correctIndex: 0,
-                explanation: '• Với chủ ngữ số ít "he/she", động từ "like" thêm "s" thành "likes", theo sau là V-ing: "She likes doing projects (làm dự án) / reading books (đọc sách) / solving maths problems (giải toán)."'
-            },
-            {
-                id: 'en_14',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 7 • Câu 14',
-                speakText: 'Why does he like doing projects? Because he thinks it is good for group work.',
-                question: 'Hoàn thành câu trả lời về lí do thích hoạt động ở trường (Unit 7):\nA: "Why does he like doing projects?"\nB: "Because he thinks it’s _____________."',
-                options: [
-                    'good for group work',
-                    'on the first floor',
-                    '65 Le Loi Street',
-                    'in front of the board'
-                ],
-                correctIndex: 0,
-                explanation: '• Các tính từ/cụm từ nêu lí do thích hoạt động ở trường (Unit 7): "Because he/she thinks it’s fun (vui), useful (hữu ích), interesting (thú vị), good for group work (tốt cho làm việc nhóm)."'
-            },
-            // Unit 8: In our classroom
-            {
-                id: 'en_15',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 8 • Câu 15',
-                speakText: 'Where are the crayons? They are beside the pencil case.',
-                question: 'Chọn câu trả lời đúng cho danh từ số nhiều (Unit 8):\nA: "Where are the crayons?"\nB: "___________________________"',
-                options: [
-                    'They’re beside the pencil case.',
-                    'It’s on the third floor.',
-                    'He’s American.',
-                    'I usually watch cartoons.'
-                ],
-                correctIndex: 0,
-                explanation: '• Với danh từ số nhiều ("the crayons", "the pencil sharpeners", "the glue sticks", "the set squares"), câu trả lời phải bắt đầu bằng "They’re + giới từ chỉ vị trí (beside / under / above / in front of...)."'
-            },
-            {
-                id: 'en_16',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 8 • Câu 16',
-                speakText: 'Whose set square is this? It is Linhs.',
-                question: 'Chọn câu trả lời đúng cho câu hỏi sở hữu (Unit 8):\nA: "Whose set square is this?"\nB: "___________________________"',
-                options: [
-                    'It’s Linh’s.',
-                    'They’re under the desk.',
-                    'Yes, she is.',
-                    'Go past the computer room.'
-                ],
-                correctIndex: 0,
-                explanation: '• Câu hỏi "Whose + đồ vật + is this?" hỏi đồ vật này của ai.\n• Trả lời dùng sở hữu cách: "It’s + Tên người + ’s." (VD: It’s Linh’s / It’s Nam’s).'
-            },
-            // Unit 9: Our outdoor activities
-            {
-                id: 'en_17',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 9 • Câu 17',
-                speakText: 'Were you at the aquarium yesterday? Yes, we were.',
-                question: 'Chọn câu trả lời đúng thì quá khứ đơn (Unit 9):\nA: "Were you at the aquarium yesterday?"\nB: "___________________________"',
-                options: [
-                    'Yes, we were.',
-                    'Yes, I do.',
-                    'It’s on the first floor.',
-                    'I’d like to be a pilot.'
-                ],
-                correctIndex: 0,
-                explanation: '• Câu hỏi quá khứ với "Were you at the... yesterday?" (Hôm qua các bạn có ở... không?)\n• Trả lời: "Yes, we were." hoặc "No, we weren’t."'
-            },
-            {
-                id: 'en_18',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5',
-                num: 'Unit 9 • Câu 18',
-                speakText: 'What did you do at the campsite yesterday? We danced around the campfire.',
-                question: 'Chọn câu trả lời đúng về hoạt động đã làm hôm qua (Unit 9):\nA: "What did you do at the campsite yesterday?"\nB: "___________________________"',
-                options: [
-                    'We danced around the campfire.',
-                    'We dance around the campfire every day.',
-                    'We are dancing around the campfire.',
-                    'We’d like to dance around the campfire.'
-                ],
-                correctIndex: 0,
-                explanation: '• Câu hỏi có "did" và "yesterday" (hôm qua) nên động từ ở câu trả lời phải chia ở quá khứ đơn: "We danced around the campfire (nhảy múa quanh lửa trại) / watched the fish (ngắm cá) / listened to music (nghe nhạc)."'
-            },
-
-            // --- PHẦN 2: LUYỆN NÓI THÀNH ĐOẠN (4–5 CÂU) THEO 3 CHỦ ĐỀ TRONG THÔNG BÁO (10 CÂU) ---
-            // Chủ đề 1: Your friends' free-time activities
-            {
-                id: 'en_19',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 1',
-                num: 'Chủ đề Nói 1 • Câu 19',
-                speakText: 'My best friend is Lan. In her free time, she likes reading books and watering the flowers.',
-                question: 'Chủ đề Nói 1 (Your friends’ free-time activities): Chọn từ đúng điền vào chỗ trống:\n"My best friend is Lan. In her free time, she likes _______ books and watering the flowers."',
-                options: [
-                    'reading',
-                    'read',
-                    'reads',
-                    'to reading'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 1 & 2 của Chủ đề Nói 1 (Tên bạn + Hoạt động yêu thích): Sau "she likes" ta dùng động từ đuôi "-ing" (reading books, surfing the internet, playing badminton...).'
-            },
-            {
-                id: 'en_20',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 1',
-                num: 'Chủ đề Nói 1 • Câu 20',
-                speakText: 'She usually waters the flowers at the weekend, and she sometimes plays badminton with me.',
-                question: 'Chủ đề Nói 1 (Tần suất hoạt động): Câu nào diễn đạt đúng tần suất hoạt động lúc rảnh rỗi của bạn?',
-                options: [
-                    'She usually waters the flowers at the weekend, and she sometimes plays badminton with me.',
-                    'She is usually water the flowers at the weekend.',
-                    'She waters usually flowers at weekend.',
-                    'She would like to be a gardener in the future.'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 3 của Chủ đề Nói 1 (Tần suất): Trạng từ chỉ tần suất (always, usually, often, sometimes) đứng trước động từ thường (waters, plays).'
-            },
-            {
-                id: 'en_21',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 1',
-                num: 'Chủ đề Nói 1 • Câu 21',
-                speakText: 'Her favourite free-time activity is reading books because it is very interesting.',
-                question: 'Chủ đề Nói 1 (Hoạt động thích nhất): Chọn câu kết đoạn chuẩn cho bài nói về hoạt động rảnh rỗi của bạn:',
-                options: [
-                    'Her favourite free-time activity is reading books because it is very interesting.',
-                    'Her favourite school subject is English.',
-                    'His future job is a firefighter.',
-                    'We were at the theatre yesterday.'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 4 của Chủ đề Nói 1 (Hoạt động thích nhất): "His/Her favourite free-time activity is + V-ing + because it is fun/interesting."'
-            },
-            // Chủ đề 2: Your friends' future jobs
-            {
-                id: 'en_22',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 2',
-                num: 'Chủ đề Nói 2 • Câu 22',
-                speakText: 'My friend Nam would like to be a firefighter in the future.',
-                question: 'Chủ đề Nói 2 (Your friends’ future jobs): Chọn cấu trúc đúng để nói về nghề mơ ước của bạn Nam:',
-                options: [
-                    'My friend Nam would like to be a firefighter in the future.',
-                    'My friend Nam would like be a firefighter in the future.',
-                    'My friend Nam like to be a firefighter.',
-                    'My friend Nam is a firefighter yesterday.'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 1 & 2 của Chủ đề Nói 2 (Tên bạn + Nghề mơ ước): "[Tên bạn] would like to be a/an + [nghề nghiệp] + in the future."'
-            },
-            {
-                id: 'en_23',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 2',
-                num: 'Chủ đề Nói 2 • Câu 23',
-                speakText: 'A firefighter puts out fires and saves people.',
-                question: 'Chủ đề Nói 2 (Công việc của nghề đó): Câu nào mô tả đúng công việc của nghề "firefighter" (lính cứu hỏa)?',
-                options: [
-                    'A firefighter puts out fires and saves people.',
-                    'A firefighter plants trees and flowers in the garden.',
-                    'A firefighter writes news stories for a newspaper.',
-                    'A firefighter teaches English to primary students.'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 3 của Chủ đề Nói 2 (Công việc của nghề đó):\n  - Firefighter: puts out fires and saves people (dập lửa và cứu người).\n  - Reporter: writes news stories / reports the news (viết tin bài / đưa tin).\n  - Gardener: plants trees and flowers (trồng cây và hoa).'
-            },
-            {
-                id: 'en_24',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 2',
-                num: 'Chủ đề Nói 2 • Câu 24',
-                speakText: 'He would like to be a firefighter because he wants to help people and keep everyone safe.',
-                question: 'Chủ đề Nói 2 (Lí do chọn nghề): Hoàn thành câu nói về lí do bạn chọn nghề lính cứu hỏa:\n"He would like to be a firefighter ______________________."',
-                options: [
-                    'because he wants to help people and keep everyone safe',
-                    'because it is on the second floor',
-                    'because they are beside the glue sticks',
-                    'because he is from Malaysia'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 4 của Chủ đề Nói 2 (Lí do chọn nghề): Dùng "because he/she wants to..." (vì bạn ấy muốn giúp đỡ mọi người / viết những câu chuyện hay / chăm sóc cây xanh...).'
-            },
-            {
-                id: 'en_25',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 2',
-                num: 'Chủ đề Nói 2 • Câu 25',
-                speakText: 'My friend Mai would like to be a reporter in the future. A reporter writes news stories. She chooses this job because she likes meeting people.',
-                question: 'Đâu là thứ tự 4 ý chuẩn khi nói đoạn văn về Chủ đề 2 (Your friends’ future jobs)?',
-                options: [
-                    'Tên bạn → Nghề mơ ước → Công việc của nghề đó → Lí do chọn.',
-                    'Địa chỉ nhà → Quốc tịch → Vị trí đồ dùng → Hoạt động hôm qua.',
-                    'Tên bạn → Vị trí phòng học → Chỉ đường → Tần suất.',
-                    'Nghề mơ ước → Hoạt động ở trường → Món ăn yêu thích.'
-                ],
-                correctIndex: 0,
-                explanation: '• Theo thông báo ôn tập kiểm tra Nói, Chủ đề 2 gồm 4 ý theo đúng trình tự:\n  1. Tên bạn (My friend is Mai.)\n  2. Nghề mơ ước (She would like to be a reporter.)\n  3. Công việc của nghề đó (A reporter writes news stories.)\n  4. Lí do chọn (She likes this job because she wants to meet people and travel.)'
-            },
-            // Chủ đề 3: Your classmates' favourite school activities
-            {
-                id: 'en_26',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 3',
-                num: 'Chủ đề Nói 3 • Câu 26',
-                speakText: 'My classmate is Minh. At school, he likes solving maths problems, but he does not like singing.',
-                question: 'Chủ đề Nói 3 (Your classmates’ favourite school activities): Chọn câu đúng diễn đạt hoạt động thích và không thích ở trường của bạn:',
-                options: [
-                    'At school, he likes solving maths problems, but he doesn’t like singing.',
-                    'At school, he like solve maths problems, but he don’t like sing.',
-                    'At school, he would like to be a pilot.',
-                    'At school, he was at the campsite.'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 1 & 2 của Chủ đề Nói 3 (Tên bạn + Hoạt động thích / không thích ở trường): Dùng "he/she likes + V-ing, but he/she doesn’t like + V-ing."'
-            },
-            {
-                id: 'en_27',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 3',
-                num: 'Chủ đề Nói 3 • Câu 27',
-                speakText: 'He likes solving maths problems because he thinks it is useful and interesting.',
-                question: 'Chủ đề Nói 3 (Lí do thích hoạt động ở trường): Hoàn thành câu:\n"He likes solving maths problems ______________________."',
-                options: [
-                    'because he thinks it is useful and interesting',
-                    'because it is 65 Le Loi Street',
-                    'because they are on the desk',
-                    'because she is Australian'
-                ],
-                correctIndex: 0,
-                explanation: '• Ý 3 của Chủ đề Nói 3 (Lí do): "He/She likes + [hoạt động] + because he/she thinks it is fun / useful / interesting / good for group work."'
-            },
-            {
-                id: 'en_28',
-                subject: 'english',
-                subjectName: 'Tiếng Anh 5 • Speaking 3',
-                num: 'Chủ đề Nói 3 • Câu 28',
-                speakText: 'My classmate is Hoa. At school, she likes doing projects, but she does not like playing games. She likes doing projects because she thinks it is good for group work.',
-                question: 'Đọc đoạn nói mẫu Chủ đề 3:\n"My classmate is Hoa. At school, she likes doing projects, but she doesn’t like playing games. She likes doing projects because it’s good for group work."\nĐoạn nói trên đã đủ các ý yêu cầu chưa?',
-                options: [
-                    'Đủ cả 3 ý: Tên bạn (Hoa) – Hoạt động thích/không thích (doing projects / playing games) – Lí do (good for group work).',
-                    'Chưa đủ vì thiếu tên bạn cùng lớp.',
-                    'Chưa đủ vì thiếu lí do thích hoạt động đó.',
-                    'Chưa đủ vì thiếu hoạt động không thích ở trường.'
-                ],
-                correctIndex: 0,
-                explanation: '• Đoạn nói mẫu đã đảm bảo trọn vẹn 3 gạch đầu dòng của Chủ đề 3 trong thông báo:\n  1. Tên bạn: My classmate is Hoa.\n  2. Hoạt động thích/không thích ở trường: She likes doing projects, but she doesn’t like playing games.\n  3. Và lí do: Because she thinks it’s good for group work.'
-            }
-        ];
-
-        // Dữ liệu 3 Bài Nói mẫu (4-5 câu) bám sát thông báo Kiểm tra Nói Tiếng Anh 5
-        const SPEAKING_TOPICS = [
-            {
-                num: 'Chủ đề 1',
-                title: "Your friends' free-time activities",
-                subtitle: 'Hoạt động lúc rảnh rỗi của bạn em',
-                color: 'emerald',
-                checklist: ['Tên bạn', 'Hoạt động yêu thích', 'Tần suất', 'Hoạt động thích nhất'],
-                sentences: [
-                    {
-                        en: 'Hello everyone. Today I would like to talk about my best friend’s free-time activities.',
-                        vi: 'Xin chào mọi người. Hôm nay mình muốn nói về các hoạt động lúc rảnh rỗi của bạn thân mình.'
-                    },
-                    {
-                        en: 'My best friend is Lan. In her free time, she likes reading books and watering the flowers.',
-                        vi: 'Bạn thân của mình là Lan. Lúc rảnh rỗi, bạn ấy thích đọc sách và tưới hoa.'
-                    },
-                    {
-                        en: 'She usually waters the flowers at the weekend, and she sometimes plays badminton with me.',
-                        vi: 'Bạn ấy thường tưới hoa vào cuối tuần, và thỉnh thoảng chơi cầu lông cùng mình.'
-                    },
-                    {
-                        en: 'Her favourite free-time activity is reading books because it is very interesting.',
-                        vi: 'Hoạt động lúc rảnh rỗi bạn ấy thích nhất là đọc sách vì nó rất thú vị.'
-                    }
-                ]
-            },
-            {
-                num: 'Chủ đề 2',
-                title: "Your friends' future jobs",
-                subtitle: 'Nghề nghiệp mơ ước của bạn em',
-                color: 'purple',
-                checklist: ['Tên bạn', 'Nghề mơ ước', 'Công việc của nghề đó', 'Lí do chọn'],
-                sentences: [
-                    {
-                        en: 'Hello everyone. Now I am going to tell you about my friend’s future job.',
-                        vi: 'Xin chào mọi người. Bây giờ mình sẽ kể cho các bạn nghe về nghề nghiệp tương lai của bạn mình.'
-                    },
-                    {
-                        en: 'My friend is Nam. He would like to be a firefighter in the future.',
-                        vi: 'Bạn của mình là Nam. Bạn ấy muốn trở thành một lính cứu hỏa trong tương lai.'
-                    },
-                    {
-                        en: 'A firefighter puts out fires and saves people.',
-                        vi: 'Một người lính cứu hỏa dập tắt các đám cháy và cứu mọi người.'
-                    },
-                    {
-                        en: 'He would like to be a firefighter because he wants to help people and keep everyone safe.',
-                        vi: 'Bạn ấy muốn làm lính cứu hỏa vì bạn ấy muốn giúp đỡ mọi người và giữ an toàn cho tất cả mọi người.'
-                    }
-                ]
-            },
-            {
-                num: 'Chủ đề 3',
-                title: "Your classmates' favourite school activities",
-                subtitle: 'Hoạt động ở trường yêu thích của bạn cùng lớp',
-                color: 'blue',
-                checklist: ['Tên bạn', 'Hoạt động thích / không thích ở trường', 'Và lí do'],
-                sentences: [
-                    {
-                        en: 'Hello everyone. I would like to talk about my classmate’s favourite school activities.',
-                        vi: 'Xin chào mọi người. Mình muốn nói về các hoạt động ở trường yêu thích của bạn cùng lớp mình.'
-                    },
-                    {
-                        en: 'My classmate is Hoa. At school, she likes doing projects and solving maths problems.',
-                        vi: 'Bạn cùng lớp của mình là Hoa. Ở trường, bạn ấy thích làm các dự án học tập và giải toán.'
-                    },
-                    {
-                        en: 'However, she doesn’t like singing or dancing.',
-                        vi: 'Tuy nhiên, bạn ấy không thích hát hay nhảy múa.'
-                    },
-                    {
-                        en: 'She likes doing projects best because she thinks it is fun and good for group work.',
-                        vi: 'Bạn ấy thích làm dự án nhất vì bạn ấy nghĩ nó vui và rất tốt cho việc làm việc nhóm.'
-                    }
-                ]
-            }
-        ];
-
-        function openSpeakingModal() {
-            const body = document.getElementById('speaking-modal-body');
-            body.innerHTML = SPEAKING_TOPICS.map((topic, tIdx) => {
-                const fullParagraph = topic.sentences.map(s => s.en).join(' ');
-                const headerBg = topic.color === 'emerald'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : topic.color === 'purple'
-                        ? 'bg-purple-50 border-purple-200 text-purple-900'
-                        : 'bg-blue-50 border-blue-200 text-blue-900';
-                const badgeBg = topic.color === 'emerald'
-                    ? 'bg-emerald-600'
-                    : topic.color === 'purple'
-                        ? 'bg-purple-600'
-                        : 'bg-blue-600';
-
-                return `
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-                        <div class="p-4 border-b ${headerBg} flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2.5 py-0.5 rounded-lg text-white text-xs font-display font-extrabold ${badgeBg}">
-                                        ${topic.num}
-                                    </span>
-                                    <h4 class="font-display font-black text-base sm:text-lg">${topic.title}</h4>
-                                </div>
-                                <p class="text-xs sm:text-sm opacity-80 font-medium mt-0.5">${topic.subtitle}</p>
-                            </div>
-                            <button onclick="speakEnglish(\`${fullParagraph.replace(/`/g, "'")}\`, this)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-display font-extrabold text-xs flex items-center gap-1.5 shadow-2xs transition">
-                                <i class="fa-solid fa-volume-high text-purple-600"></i>
-                                <span>Nghe cả đoạn</span>
-                            </button>
-                        </div>
-
-                        <div class="p-4 space-y-3">
-                            <!-- Dàn ý 4 gạch đầu dòng theo thông báo -->
-                            <div class="flex flex-wrap gap-1.5">
-                                ${topic.checklist.map(item => `
-                                    <span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
-                                        ✓ ${item}
-                                    </span>
-                                `).join('')}
-                            </div>
-
-                            <!-- Từng câu kèm nút nghe & dịch nghĩa -->
-                            <div class="space-y-2">
-                                ${topic.sentences.map(s => `
-                                    <div onclick="speakEnglish(\`${s.en.replace(/`/g, "'")}\`, this)" class="p-2.5 sm:p-3 rounded-xl bg-slate-50 hover:bg-purple-50/70 border border-slate-200/80 cursor-pointer transition flex items-start gap-2.5">
-                                        <span class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-purple-600 flex items-center justify-center shrink-0 mt-0.5 text-xs">
-                                            <i class="fa-solid fa-volume-high"></i>
-                                        </span>
-                                        <div>
-                                            <p class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${s.en}</p>
-                                            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${s.vi}</p>
-                                        </div>
-                                    </div>
-                                `).join('')}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const modal = document.getElementById('speaking-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSpeakingModal() {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            const modal = document.getElementById('speaking-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // =========================================================================
-        // 3. BIỂU ĐỒ SVG CÂU 22 (SỐ DÂN VIỆT NAM 1989 - 2021)
-        // =========================================================================
-        function renderChart22() {
-            const data = [
-                { year: '1989', val: 64376, label: '64 376' },
-                { year: '1999', val: 76596, label: '76 596' },
-                { year: '2009', val: 86025, label: '86 025' },
-                { year: '2019', val: 96484, label: '96 484' },
-                { year: '2021', val: 98504, label: '98 504' }
-            ];
-            const maxVal = 110000;
-            const chartHeight = 175;
-            const chartWidth = 460;
-            const leftPad = 65;
-            const bottomPad = 30;
-            const topPad = 24;
-            const plotH = chartHeight - bottomPad - topPad;
-            const barWidth = 42;
-            const gap = 32;
-
-            let gridLines = '';
-            [0, 20000, 40000, 60000, 80000, 100000].forEach(tick => {
-                const y = topPad + plotH - (tick / maxVal) * plotH;
-                const formattedTick = tick === 0 ? '0' : tick.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-                gridLines += `
-                    <line x1="${leftPad}" y1="${y}" x2="${chartWidth - 15}" y2="${y}" stroke="${tick === 0 ? '#334155' : '#cbd5e1'}" stroke-width="${tick === 0 ? '1.5' : '1'}" ${tick > 0 ? 'stroke-dasharray="4 4"' : ''} />
-                    <text x="${leftPad - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#475569" font-family="Inter, sans-serif">${formattedTick}</text>
-                `;
-            });
-
-            let bars = '';
-            data.forEach((d, idx) => {
-                const x = leftPad + 22 + idx * (barWidth + gap);
-                const barH = (d.val / maxVal) * plotH;
-                const y = topPad + plotH - barH;
-                bars += `
-                    <rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="4" fill="#1d4ed8" />
-                    <text x="${x + barWidth / 2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a" font-family="Inter, sans-serif">${d.label}</text>
-                    <text x="${x + barWidth / 2}" y="${topPad + plotH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b" font-family="Inter, sans-serif">${d.year}</text>
-                `;
-            });
-
-            return `
-            <div class="my-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col items-center">
-                <div class="w-full max-w-md overflow-x-auto">
-                    <svg viewBox="0 0 ${chartWidth} ${chartHeight + 10}" class="w-full h-auto">
-                        <text x="12" y="14" font-size="11" font-style="italic" font-weight="600" fill="#334155">Nghìn người</text>
-                        <line x1="${leftPad}" y1="${topPad - 8}" x2="${leftPad}" y2="${topPad + plotH}" stroke="#334155" stroke-width="1.5" />
-                        ${gridLines}
-                        ${bars}
-                        <text x="${chartWidth - 10}" y="${topPad + plotH + 18}" text-anchor="end" font-size="11" font-style="italic" font-weight="600" fill="#334155">Năm</text>
-                    </svg>
-                </div>
-                <p class="font-bold text-xs sm:text-sm text-slate-800 mt-1 text-center">Biểu đồ số dân Việt Nam qua các năm</p>
-                <p class="text-xs italic text-slate-500 text-center">(Nguồn: Tổng cục Thống kê Việt Nam)</p>
-            </div>`;
-        }
-
-        // =========================================================================
-        // 4. QUẢN LÝ TRẠNG THÁI (STATE) & LOCALSTORAGE
-        // =========================================================================
-        const WRONG_STORAGE_KEY = 'lop5_quiz_wrong_ids_v1';
-
-        let state = {
-            subject: 'all',     // 'all' | 'lsdl' | 'khoahoc' | 'wrong'
-            quizMode: 'instant', // 'instant' (Chấm ngay) | 'exam' (Nộp bài cuối giờ)
-            wrongIds: new Set(JSON.parse(localStorage.getItem(WRONG_STORAGE_KEY) || '[]')),
-            deck: [],           // Danh sách câu hỏi đã chuẩn bị (kèm đáp án đã xáo trộn)
-            currentIndex: 0,
-            userAnswers: {},    // { questionId: selectedOptionIndex }
-            isFinished: false
+      document.getElementById("btnPrev").onclick = () => { state.index = (state.index - 1 + pool.length) % pool.length; renderQuiz(); renderGrid(); };
+      document.getElementById("btnNext").onclick = () => { state.index = (state.index + 1) % pool.length; renderQuiz(); renderGrid(); };
+      if (document.getElementById("btnSpeakQ")) {
+        document.getElementById("btnSpeakQ").onclick = () => speakText(item.q, 0.95);
+      }
+      if (document.getElementById("btnSubmitExam")) {
+        document.getElementById("btnSubmitExam").onclick = () => {
+          let ok = 0;
+          pool.forEach(q => { if (state.answers[q.id] === q.ans) ok++; });
+          const box = document.getElementById("examSummary");
+          box.style.display = "block";
+          box.innerHTML = `<strong>Kết quả bài làm:</strong> Đúng ${ok}/${pool.length} câu (${Math.round(ok / pool.length * 100)}%).`;
         };
+      }
+    }
 
-        function saveWrongIds() {
-            localStorage.setItem(WRONG_STORAGE_KEY, JSON.stringify([...state.wrongIds]));
-            document.getElementById('wrong-count-badge').textContent = state.wrongIds.size;
-        }
+    function renderGrid() {
+      const pool = getPool();
+      const grid = document.getElementById("gridPicker");
+      grid.innerHTML = pool.map((q, i) => {
+        const picked = state.answers[q.id];
+        let cls = i === state.index ? "active" : "";
+        if (picked !== undefined) cls += picked === q.ans ? " done" : " wrong-pick";
+        return `<button class="${cls}" data-go="${i}">${i + 1}</button>`;
+      }).join("");
+      grid.querySelectorAll("[data-go]").forEach(btn => {
+        btn.onclick = () => { state.index = Number(btn.dataset.go); renderQuiz(); renderGrid(); };
+      });
+    }
 
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
+    function speakText(text, rate, onEnd) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      if (onEnd) u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
 
-        function buildQuizDeck(shouldShuffleQuestions = true) {
-            let filtered = QUESTIONS_DB.filter(q => {
-                if (state.subject === 'lsdl') return q.subject === 'lsdl';
-                if (state.subject === 'khoahoc') return q.subject === 'khoahoc';
-                if (state.subject === 'english') return q.subject === 'english';
-                if (state.subject === 'wrong') return state.wrongIds.has(q.id);
-                return true;
-            });
+    function formatCloze(text, clozeList) {
+      const name = (document.getElementById("friendName").value || "Mai").trim();
+      let out = text.replaceAll("{NAME}", name);
+      if (!state.cloze) return out;
+      clozeList.forEach(token => {
+        const val = token.replaceAll("{NAME}", name);
+        out = out.replace(val, `<span class="blank" onclick="this.classList.toggle('revealed')">${val}</span>`);
+      });
+      return out;
+    }
 
-            if (shouldShuffleQuestions) {
-                filtered = shuffleArray(filtered);
-            }
+    function renderSpeaking() {
+      const name = (document.getElementById("friendName").value || "Mai").trim();
+      const tabs = document.getElementById("topicTabs");
+      tabs.innerHTML = TOPICS.map(t =>
+        `<button class="${t.id === state.topicId ? "active" : ""}" data-topic="${t.id}">${t.title}</button>`
+      ).join("");
+      tabs.querySelectorAll("[data-topic]").forEach(b => {
+        b.onclick = () => { state.topicId = b.dataset.topic; state.speakingIdx = -1; renderSpeaking(); };
+      });
 
-            // Xáo trộn 4 phương án A, B, C, D cho từng câu
-            state.deck = filtered.map(q => {
-                const mappedOpts = q.options.map((text, idx) => ({
-                    text,
-                    isCorrect: idx === q.correctIndex
-                }));
-                return {
-                    ...q,
-                    shuffledOptions: shuffleArray(mappedOpts)
-                };
-            });
+      const topic = TOPICS.find(t => t.id === state.topicId) || TOPICS[0];
+      const box = document.getElementById("topicContent");
+      const sentencesHtml = topic.sentences.map((s, i) => {
+        const activeCls = state.speakingIdx === i ? "speaking" : "";
+        const vi = state.showVi ? `<div class="vi-text">${s.vi.replaceAll("{NAME}", name)}</div>` : "";
+        return `
+          <div class="sentence-box ${activeCls}">
+            <div class="sentence-top">
+              <div class="en-text">${i + 1}. ${formatCloze(s.en, s.cloze)}</div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" data-read="${i}" data-rate="0.95">🔊 Đọc</button>
+                <button type="button" data-read="${i}" data-rate="0.72">🐢 Chậm</button>
+              </div>
+            </div>
+            ${vi}
+          </div>
+        `;
+      }).join("");
 
-            state.currentIndex = 0;
-            state.userAnswers = {};
-            state.isFinished = false;
-        }
+      box.innerHTML = `<div style="margin-bottom:10px;"><button type="button" class="primary" id="btnReadAll">🔊 Nghe đọc cả đoạn</button></div>` + sentencesHtml;
 
-        // =========================================================================
-        // 5. ĐIỀU HƯỚNG BỘ LỌC & CHẾ ĐỘ LÀM BÀI
-        // =========================================================================
-        function setSubject(subj) {
-            state.subject = subj;
-            document.querySelectorAll('.subject-btn').forEach(btn => {
-                const isActive = btn.dataset.subject === subj;
-                const extraColSpan = btn.dataset.subject === 'wrong' ? 'col-span-2 sm:col-span-1 ' : '';
-                if (isActive) {
-                    btn.className = `subject-btn ${extraColSpan}flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2 bg-blue-600 text-white border-blue-600 shadow-sm`;
-                } else {
-                    btn.className = `subject-btn ${extraColSpan}flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition border-2 bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/60`;
-                }
-            });
-            buildQuizDeck(true);
-            renderQuiz();
-        }
-
-        function setQuizMode(mode) {
-            state.quizMode = mode;
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-                const isActive = btn.dataset.mode === mode;
-                if (isActive) {
-                    btn.className = 'mode-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition bg-emerald-600 text-white shadow-sm';
-                } else {
-                    btn.className = 'mode-btn flex items-center gap-2 px-4 py-2 rounded-2xl font-display font-extrabold text-xs sm:text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200/70';
-                }
-            });
-            buildQuizDeck(true);
-            renderQuiz();
-        }
-
-        function restartAndShuffle() {
-            buildQuizDeck(true);
-            renderQuiz();
-            showToast('Đã xáo trộn thứ tự câu hỏi và đáp án A, B, C, D!', 'fa-shuffle');
-        }
-
-        // =========================================================================
-        // 6. HIỂN THỊ GIAO DIỆN LÀM BÀI TRẮC NGHIỆM & KẾT QUẢ
-        // =========================================================================
-        function renderQuiz() {
-            const workspace = document.getElementById('quiz-workspace');
-
-            // Trường hợp mục "Làm lại câu sai" trống
-            if (state.deck.length === 0) {
-                workspace.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 sm:p-12 card-shadow border border-slate-200 text-center max-w-lg mx-auto fade-in">
-                        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
-                            <i class="fa-solid fa-face-laugh-beam"></i>
-                        </div>
-                        <h3 class="font-display font-black text-xl text-slate-900 mb-2">
-                            Tuyệt vời! Không còn câu sai nào!
-                        </h3>
-                        <p class="text-slate-600 text-sm mb-6 leading-relaxed">
-                            Em đã làm đúng hết hoặc chưa có câu nào bị sai trong danh sách ôn lại. Hãy tiếp tục luyện tập tất cả 65 câu hỏi nhé!
-                        </p>
-                        <button onclick="setSubject('all')" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-extrabold text-sm shadow-md transition">
-                            Làm đề Tất cả (65 câu)
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            // Màn hình tổng kết điểm số
-            if (state.isFinished) {
-                renderResultScreen(workspace);
-                return;
-            }
-
-            const q = state.deck[state.currentIndex];
-            const total = state.deck.length;
-            const answeredCount = Object.keys(state.userAnswers).length;
-            const selectedIdx = state.userAnswers[q.id];
-            const hasAnsweredCurrent = selectedIdx !== undefined;
-            const letters = ['A', 'B', 'C', 'D'];
-
-            // Tính điểm hiện tại (chỉ hiển thị ở chế độ chấm ngay)
-            let currentScore = 0;
-            state.deck.forEach(item => {
-                const ans = state.userAnswers[item.id];
-                if (ans !== undefined && item.shuffledOptions[ans].isCorrect) {
-                    currentScore++;
-                }
-            });
-
-            const progressPercent = Math.round(((state.currentIndex + 1) / total) * 100);
-            const badgeStyle = q.subject === 'lsdl'
-                ? 'bg-blue-100 text-blue-800 border-blue-200'
-                : q.subject === 'khoahoc'
-                    ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                    : 'bg-purple-100 text-purple-800 border-purple-200';
-
-            workspace.innerHTML = `
-                <div class="space-y-4 fade-in">
-                    <!-- Thanh tiến độ & Điểm số -->
-                    <div class="bg-white rounded-2xl p-3.5 px-4 card-shadow border border-blue-100 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 flex-1 min-w-[200px]">
-                            <span class="font-display font-black text-sm sm:text-base text-blue-900 whitespace-nowrap">
-                                Câu ${state.currentIndex + 1} / ${total}
-                            </span>
-                            <div class="flex-1 h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
-                                <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${progressPercent}%"></div>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            ${state.quizMode === 'instant' ? `
-                                <span class="px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-display font-extrabold text-xs sm:text-sm">
-                                    <i class="fa-solid fa-check-circle mr-1"></i>Đúng: ${currentScore}/${answeredCount}
-                                </span>
-                            ` : `
-                                <span class="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-display font-extrabold text-xs sm:text-sm">
-                                    Đã chọn: ${answeredCount}/${total} câu
-                                </span>
-                                <button onclick="confirmSubmitExam()" class="px-3.5 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-display font-extrabold text-xs sm:text-sm shadow-sm transition">
-                                    Nộp bài
-                                </button>
-                            `}
-                        </div>
-                    </div>
-
-                    <!-- Bảng chọn nhanh số câu (dành cho chế độ Đề thi tổng hợp) -->
-                    ${state.quizMode === 'exam' ? `
-                        <div class="bg-white rounded-2xl p-3 card-shadow border border-slate-200/80">
-                            <div class="flex flex-wrap gap-1.5">
-                                ${state.deck.map((item, idx) => {
-                                    const isCurrent = idx === state.currentIndex;
-                                    const isDone = state.userAnswers[item.id] !== undefined;
-                                    let pillClass = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
-                                    if (isDone) pillClass = 'bg-blue-600 text-white border-blue-600';
-                                    if (isCurrent) pillClass += ' ring-2 ring-amber-400 ring-offset-1';
-                                    return `
-                                        <button onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-xl text-xs font-display font-extrabold border transition ${pillClass}">
-                                            ${idx + 1}
-                                        </button>
-                                    `;
-                                }).join('')}
-                            </div>
-                        </div>
-                    ` : ''}
-
-                    <!-- Khung Câu hỏi & 4 Phương án A, B, C, D -->
-                    <div class="bg-white rounded-3xl p-5 sm:p-7 card-shadow border border-blue-100">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${badgeStyle}">
-                                    ${q.subjectName}
-                                </span>
-                                <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">
-                                    ${q.num}
-                                </span>
-                            </div>
-
-                            ${q.subject === 'english' && q.speakText ? `
-                                <button onclick="speakEnglish(\`${q.speakText.replace(/`/g, "'")}\`, this)" class="px-3.5 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 font-display font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition">
-                                    <i class="fa-solid fa-volume-high text-purple-600"></i>
-                                    <span>Nghe phát âm mẫu</span>
-                                </button>
-                            ` : ''}
-                        </div>
-
-                        <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 leading-relaxed whitespace-pre-line mb-4">
-                            ${q.question}
-                        </h2>
-
-                        ${q.visualType === 'chart_22' ? renderChart22() : ''}
-
-                        <!-- Danh sách 4 đáp án A, B, C, D -->
-                        <div class="grid grid-cols-1 gap-3 mt-4">
-                            ${q.shuffledOptions.map((opt, idx) => {
-                                let cardClass = 'bg-slate-50 hover:bg-blue-50/80 border-slate-200 text-slate-800 hover:border-blue-400';
-                                let badgeClass = 'bg-white border-slate-300 text-blue-900';
-                                let statusIcon = '';
-
-                                if (state.quizMode === 'instant' && hasAnsweredCurrent) {
-                                    if (opt.isCorrect) {
-                                        cardClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/20';
-                                        badgeClass = 'bg-emerald-600 border-emerald-600 text-white';
-                                        statusIcon = '<i class="fa-solid fa-circle-check text-emerald-600 text-xl ml-auto shrink-0"></i>';
-                                    } else if (idx === selectedIdx) {
-                                        cardClass = 'bg-rose-50 border-rose-500 text-rose-950';
-                                        badgeClass = 'bg-rose-600 border-rose-600 text-white';
-                                        statusIcon = '<i class="fa-solid fa-circle-xmark text-rose-600 text-xl ml-auto shrink-0"></i>';
-                                    } else {
-                                        cardClass = 'bg-slate-50/50 border-slate-200 text-slate-400 opacity-65';
-                                    }
-                                } else if (state.quizMode === 'exam' && idx === selectedIdx) {
-                                    cardClass = 'bg-blue-50 border-blue-600 text-blue-950 ring-2 ring-blue-500/20';
-                                    badgeClass = 'bg-blue-600 border-blue-600 text-white';
-                                }
-
-                                const isDisabled = state.quizMode === 'instant' && hasAnsweredCurrent;
-
-                                return `
-                                    <button onclick="handleSelectOption(${idx})" ${isDisabled ? 'disabled' : ''} class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition flex items-center gap-3.5 ${cardClass}">
-                                        <span class="w-9 h-9 rounded-xl border-2 font-display font-black text-base flex items-center justify-center shrink-0 transition ${badgeClass}">
-                                            ${letters[idx]}
-                                        </span>
-                                        <span class="font-semibold text-sm sm:text-base leading-snug">
-                                            ${opt.text}
-                                        </span>
-                                        ${statusIcon}
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-
-                        <!-- Hộp giải thích chi tiết (hiện ngay ở chế độ Chấm ngay sau khi chọn) -->
-                        ${state.quizMode === 'instant' && hasAnsweredCurrent ? `
-                            <div class="mt-6 pt-5 border-t border-slate-100 fade-in">
-                                <div class="rounded-2xl p-4 sm:p-5 border-2 ${q.shuffledOptions[selectedIdx].isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50/80 border-amber-200'}">
-                                    <div class="font-display font-black text-sm sm:text-base mb-1.5 flex items-center gap-2 ${q.shuffledOptions[selectedIdx].isCorrect ? 'text-emerald-800' : 'text-amber-900'}">
-                                        ${q.shuffledOptions[selectedIdx].isCorrect
-                                            ? '<i class="fa-solid fa-star text-amber-500"></i> Chính xác! Kiến thức cần nhớ:'
-                                            : '<i class="fa-solid fa-lightbulb text-amber-500"></i> Chưa đúng rồi! Em ghi nhớ kiến thức sau nhé:'}
-                                    </div>
-                                    <div class="text-slate-700 text-sm sm:text-base leading-relaxed whitespace-pre-line font-medium">
-                                        ${q.explanation}
-                                    </div>
-                                </div>
-                            </div>
-                        ` : ''}
-                    </div>
-
-                    <!-- Thanh điều hướng Câu trước / Câu tiếp theo -->
-                    <div class="flex items-center justify-between gap-3">
-                        <button onclick="goPrev()" ${state.currentIndex === 0 ? 'disabled' : ''} class="px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-display font-extrabold text-sm card-shadow border border-slate-200 transition flex items-center gap-2">
-                            <i class="fa-solid fa-arrow-left"></i>
-                            <span>Câu trước</span>
-                        </button>
-
-                        ${state.currentIndex < total - 1 ? `
-                            <button onclick="goNext()" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                                <span>Câu tiếp theo</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
-                        ` : `
-                            <button onclick="finishQuiz()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                                <i class="fa-solid fa-flag-checkered"></i>
-                                <span>${state.quizMode === 'exam' ? 'Nộp bài & Xem điểm' : 'Hoàn thành & Xem điểm'}</span>
-                            </button>
-                        `}
-                    </div>
-                </div>
-            `;
-        }
-
-        function handleSelectOption(optIdx) {
-            const q = state.deck[state.currentIndex];
-            if (state.quizMode === 'instant' && state.userAnswers[q.id] !== undefined) return;
-
-            state.userAnswers[q.id] = optIdx;
-            const chosen = q.shuffledOptions[optIdx];
-
-            if (state.quizMode === 'instant') {
-                if (chosen.isCorrect) {
-                    playSound('correct');
-                    state.wrongIds.delete(q.id);
-                    if (typeof confetti === 'function') {
-                        confetti({ particleCount: 35, spread: 55, origin: { y: 0.75 } });
-                    }
-                } else {
-                    playSound('wrong');
-                    state.wrongIds.add(q.id);
-                    showToast('Đã lưu câu này vào mục "Làm lại câu sai"!', 'fa-bookmark');
-                }
-                saveWrongIds();
-            }
-
-            renderQuiz();
-        }
-
-        function goPrev() {
-            if (state.currentIndex > 0) {
-                state.currentIndex--;
-                renderQuiz();
-            }
-        }
-
-        function goNext() {
-            if (state.currentIndex < state.deck.length - 1) {
-                state.currentIndex++;
-                renderQuiz();
-            }
-        }
-
-        function jumpToQuestion(idx) {
-            state.currentIndex = idx;
-            renderQuiz();
-        }
-
-        function confirmSubmitExam() {
-            const total = state.deck.length;
-            const answered = Object.keys(state.userAnswers).length;
-            if (answered < total) {
-                openModal(
-                    'Nộp bài thi?',
-                    `Em mới làm ${answered}/${total} câu hỏi. Vẫn còn ${total - answered} câu chưa chọn đáp án. Em có chắc muốn nộp bài ngay không?`,
-                    () => {
-                        closeModal();
-                        finishQuiz();
-                    }
-                );
-            } else {
-                finishQuiz();
-            }
-        }
-
-        function finishQuiz() {
-            // Chấm điểm toàn bộ và cập nhật danh sách câu sai
-            state.deck.forEach(q => {
-                const ans = state.userAnswers[q.id];
-                if (ans !== undefined && q.shuffledOptions[ans].isCorrect) {
-                    state.wrongIds.delete(q.id);
-                } else {
-                    state.wrongIds.add(q.id);
-                }
-            });
-            saveWrongIds();
-            state.isFinished = true;
-            playSound('finish');
-            renderQuiz();
-        }
-
-        // =========================================================================
-        // 7. MÀN HÌNH TỔNG KẾT ĐIỂM SỐ & XEM LẠI BÀI LÀM
-        // =========================================================================
-        function renderResultScreen(workspace) {
-            const total = state.deck.length;
-            let score = 0;
-            state.deck.forEach(q => {
-                const ans = state.userAnswers[q.id];
-                if (ans !== undefined && q.shuffledOptions[ans].isCorrect) score++;
-            });
-
-            const percent = Math.round((score / total) * 100);
-            const score10 = ((score / total) * 10).toFixed(1).replace('.0', '');
-
-            let badgeTitle = 'Cố gắng hơn nhé!';
-            let badgeDesc = 'Em hãy bấm "Làm lại câu sai" để ôn kỹ những câu chưa thuộc nhé!';
-            if (percent >= 90) {
-                badgeTitle = 'Xuất sắc! Đạt điểm 10! 🏆';
-                badgeDesc = 'Chúc mừng em! Em đã thuộc làu kiến thức cả hai môn rồi!';
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 } });
-                }
-            } else if (percent >= 70) {
-                badgeTitle = 'Giỏi lắm! Làm bài rất tốt! 🌟';
-                badgeDesc = 'Em đã nắm vững phần lớn kiến thức, chỉ cần xem lại vài câu sai nữa thôi!';
-            } else if (percent >= 50) {
-                badgeTitle = 'Khá tốt! Tiếp tục cố gắng nhé! 👍';
-                badgeDesc = 'Em hãy đọc kĩ phần giải thích bên dưới và luyện lại các câu sai nhé!';
-            }
-
-            workspace.innerHTML = `
-                <div class="space-y-5 fade-in">
-                    <!-- Thẻ tổng kết -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-blue-100 text-center">
-                        <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl mx-auto mb-3 shadow-inner">
-                            <i class="fa-solid fa-trophy"></i>
-                        </div>
-                        <h2 class="font-display font-black text-2xl text-slate-900 mb-1">${badgeTitle}</h2>
-                        <p class="text-slate-600 text-sm mb-6">${badgeDesc}</p>
-
-                        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
-                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
-                                <div class="text-xs font-bold text-emerald-700 uppercase">Số câu đúng</div>
-                                <div class="font-display font-black text-2xl sm:text-3xl text-emerald-600 mt-1">${score}/${total}</div>
-                            </div>
-                            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
-                                <div class="text-xs font-bold text-blue-700 uppercase">Điểm số</div>
-                                <div class="font-display font-black text-2xl sm:text-3xl text-blue-600 mt-1">${score10} đ</div>
-                            </div>
-                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
-                                <div class="text-xs font-bold text-amber-700 uppercase">Tỉ lệ đúng</div>
-                                <div class="font-display font-black text-2xl sm:text-3xl text-amber-600 mt-1">${percent}%</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-center gap-3">
-                            <button onclick="restartAndShuffle()" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                                <i class="fa-solid fa-rotate-right"></i>
-                                <span>Làm lại đề này</span>
-                            </button>
-                            ${state.wrongIds.size > 0 ? `
-                                <button onclick="setSubject('wrong')" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-display font-extrabold text-sm shadow-md transition flex items-center gap-2">
-                                    <i class="fa-solid fa-bookmark"></i>
-                                    <span>Làm lại ${state.wrongIds.size} câu sai</span>
-                                </button>
-                            ` : ''}
-                        </div>
-                    </div>
-
-                    <!-- Chi tiết từng câu đã làm -->
-                    <div class="space-y-3">
-                        <h3 class="font-display font-black text-lg text-slate-800 px-1">
-                            <i class="fa-solid fa-list-check text-blue-600 mr-1.5"></i>Xem lại chi tiết đáp án & giải thích:
-                        </h3>
-                        ${state.deck.map((q, idx) => {
-                            const ans = state.userAnswers[q.id];
-                            const isCorrect = ans !== undefined && q.shuffledOptions[ans].isCorrect;
-                            const correctOpt = q.shuffledOptions.find(o => o.isCorrect);
-                            const userOptText = ans !== undefined ? q.shuffledOptions[ans].text : '(Chưa chọn đáp án)';
-
-                            return `
-                                <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'} border border-slate-200">
-                                    <div class="flex items-center justify-between gap-2 mb-2">
-                                        <span class="font-display font-extrabold text-xs sm:text-sm text-slate-500">
-                                            Câu ${idx + 1} • ${q.subjectName} (${q.num})
-                                        </span>
-                                        ${isCorrect
-                                            ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-extrabold"><i class="fa-solid fa-check mr-1"></i>Đúng</span>'
-                                            : '<span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-extrabold"><i class="fa-solid fa-xmark mr-1"></i>Sai</span>'}
-                                    </div>
-                                    <p class="font-display font-bold text-slate-900 text-sm sm:text-base mb-2.5 whitespace-pre-line">${q.question}</p>
-                                    <div class="text-xs sm:text-sm space-y-1 mb-2.5">
-                                        <div class="${isCorrect ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-semibold'}">
-                                            • Em đã chọn: ${userOptText}
-                                        </div>
-                                        ${!isCorrect ? `
-                                            <div class="text-emerald-700 font-bold">
-                                                • Đáp án đúng: ${correctOpt.text}
-                                            </div>
-                                        ` : ''}
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">
-                                        <strong class="text-blue-900">Ghi nhớ: </strong>${q.explanation}
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        // =========================================================================
-        // 8. MODAL & TOAST TIỆN ÍCH
-        // =========================================================================
-        function confirmResetWrong() {
-            openModal(
-                'Xóa danh sách câu sai?',
-                'Em có chắc muốn đặt lại toàn bộ lịch sử các câu làm sai về 0 không?',
-                () => {
-                    state.wrongIds.clear();
-                    saveWrongIds();
-                    if (state.subject === 'wrong') {
-                        setSubject('all');
-                    }
-                    closeModal();
-                    showToast('Đã xóa lịch sử câu làm sai!', 'fa-rotate-right');
-                }
-            );
-        }
-
-        function openModal(title, msg, onConfirm) {
-            document.getElementById('modal-title').textContent = title;
-            document.getElementById('modal-message').textContent = msg;
-            document.getElementById('modal-confirm-btn').onclick = onConfirm;
-            const modal = document.getElementById('custom-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('custom-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        let toastTimer = null;
-        function showToast(msg, iconClass = 'fa-circle-info') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-text').textContent = msg;
-            document.getElementById('toast-icon').className = `fa-solid ${iconClass} text-amber-400`;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2500);
-        }
-
-        // Khởi chạy thẳng vào màn hình làm bài trắc nghiệm
-        window.onload = function () {
-            saveWrongIds();
-            setQuizMode('instant');
-            setSubject('all');
+      box.querySelectorAll("[data-read]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.read);
+          const rate = Number(btn.dataset.rate);
+          state.speakingIdx = i;
+          renderSpeaking();
+          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
+          speakText(line, rate, () => { state.speakingIdx = -1; renderSpeaking(); });
         };
-    </script>
+      });
+
+      document.getElementById("btnReadAll").onclick = () => {
+        const rate = Number(document.getElementById("speechRate").value);
+        const playAt = (i) => {
+          if (i >= topic.sentences.length) { state.speakingIdx = -1; renderSpeaking(); return; }
+          state.speakingIdx = i;
+          renderSpeaking();
+          const line = topic.sentences[i].en.replaceAll("{NAME}", name);
+          speakText(line, rate, () => playAt(i + 1));
+        };
+        playAt(0);
+      };
+    }
+
+    document.querySelectorAll("#subjectTabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#subjectTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.sub = btn.dataset.sub;
+        state.index = 0;
+        state.speakingOpen = false;
+        document.getElementById("quizSection").classList.remove("hidden");
+        document.getElementById("speakingSection").classList.add("hidden");
+        updateStats(); renderQuiz(); renderGrid();
+      };
+    });
+
+    document.querySelectorAll("#modeTabs button[data-mode]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#modeTabs button[data-mode]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        state.speakingOpen = false;
+        document.getElementById("examSummary").style.display = "none";
+        document.getElementById("quizSection").classList.remove("hidden");
+        document.getElementById("speakingSection").classList.add("hidden");
+        renderQuiz(); renderGrid();
+      };
+    });
+
+    document.getElementById("btnSpeakingTab").onclick = () => {
+      state.speakingOpen = true;
+      document.getElementById("quizSection").classList.add("hidden");
+      document.getElementById("speakingSection").classList.remove("hidden");
+      renderSpeaking();
+    };
+
+    document.getElementById("btnSound").onclick = (e) => {
+      state.sound = !state.sound;
+      e.target.textContent = `🔊 Âm thanh: ${state.sound ? "Bật" : "Tắt"}`;
+    };
+    document.getElementById("btnWrongOnly").onclick = (e) => {
+      state.wrongOnly = !state.wrongOnly;
+      e.target.classList.toggle("active", state.wrongOnly);
+      state.index = 0;
+      updateStats(); renderQuiz(); renderGrid();
+    };
+    document.getElementById("btnReset").onclick = () => {
+      state.answers = {}; state.wrongIds = []; state.index = 0;
+      saveProgress();
+      document.getElementById("examSummary").style.display = "none";
+      updateStats(); renderQuiz(); renderGrid();
+    };
+    document.getElementById("friendName").oninput = () => renderSpeaking();
+    document.getElementById("btnToggleVi").onclick = () => { state.showVi = !state.showVi; renderSpeaking(); };
+    document.getElementById("btnToggleCloze").onclick = () => { state.cloze = !state.cloze; renderSpeaking(); };
+    document.getElementById("btnStopSpeak").onclick = () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.speakingIdx = -1; renderSpeaking();
+    };
+
+    updateStats();
+    renderQuiz();
+    renderGrid();
+  </script>
 </body>
 </html>
