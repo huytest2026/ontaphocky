@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_content = r'''<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
@@ -39,7 +39,7 @@
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
     }
     .header-inner {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -65,7 +65,7 @@
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     button.ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.35); }
     button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    main { max-width: 980px; margin: 20px auto 48px; padding: 0 16px; }
+    main { max-width: 1040px; margin: 20px auto 48px; padding: 0 16px; }
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -156,6 +156,41 @@
       border: 1px solid var(--border);
       background: #fff;
     }
+    .group-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .topic-card-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.92rem;
+    }
+    .topic-card-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .topic-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
     .sentence-box {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -195,7 +230,7 @@
     <div class="header-inner">
       <div>
         <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
-        <div class="subtitle">Lịch sử &amp; Địa lí • Khoa học • Tiếng Anh 5 (Global Success)</div>
+        <div class="subtitle">Lịch sử &amp; Địa lí • Khoa học • Tiếng Anh 5 (Global Success – 18 bài nói 5 câu)</div>
       </div>
       <div class="header-actions">
         <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
@@ -209,14 +244,14 @@
     <div class="toolbar">
       <div class="tabs" id="subjectTabs">
         <button class="active" data-sub="all">Tất cả</button>
-        <button data-sub="history">Sử &amp; Địa (22)</button>
-        <button data-sub="science">Khoa học (15)</button>
-        <button data-sub="english">Tiếng Anh (28 + Nói)</button>
+        <button data-sub="history">Sử &amp; Địa</button>
+        <button data-sub="science">Khoa học</button>
+        <button data-sub="english">Tiếng Anh &amp; Nói</button>
       </div>
       <div class="modes" id="modeTabs">
         <button class="active" data-mode="instant">Từng câu (Chấm ngay)</button>
         <button data-mode="exam">Đề thi tổng hợp</button>
-        <button class="ghost" id="btnSpeakingTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Luyện Nói (3 chủ đề)</button>
+        <button class="ghost" id="btnSpeakingTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Luyện Nói (18 bài)</button>
       </div>
     </div>
 
@@ -224,11 +259,12 @@
       <div>Tiến độ: <strong id="statProgress">0/0</strong></div>
       <div>Đúng: <strong id="statCorrect" style="color:var(--ok)">0</strong></div>
       <div>Sai: <strong id="statWrong" style="color:var(--bad)">0</strong></div>
+      <div>Kho bài nói: <strong>3 chủ đề × 6 bài × 5 câu</strong></div>
     </div>
 
     <section id="quizSection">
       <div class="card" id="quizCard"></div>
-      <div class="card" id="examSummary" class="hidden" style="display:none;"></div>
+      <div class="card" id="examSummary" style="display:none;"></div>
       <div class="card">
         <strong>Bảng câu hỏi nhanh</strong>
         <div class="grid-picker" id="gridPicker"></div>
@@ -236,7 +272,7 @@
     </section>
 
     <section id="speakingSection" class="card hidden">
-      <h2 style="margin-top:0;">Tự luyện đọc 3 chủ đề Nói (4–5 câu/chủ đề)</h2>
+      <h2 style="margin-top:0;">Tự luyện đọc 3 chủ đề Nói (6 bài/chủ đề • 5 câu/bài)</h2>
       <div class="speak-controls">
         <label>Tên bạn thân: <input type="text" id="friendName" value="Mai" maxlength="20" /></label>
         <label>Tốc độ:
@@ -250,13 +286,21 @@
         <button id="btnToggleCloze">Che từ khóa (Luyện thuộc)</button>
         <button id="btnStopSpeak">⏹ Dừng đọc</button>
       </div>
-      <div class="tabs" id="topicTabs" style="margin-bottom:14px;"></div>
+
+      <div class="group-bar" id="groupTabs">
+        <button class="active" data-group="all">Tất cả (18 bài)</button>
+        <button data-group="g1">Chủ đề 1: Free-time (6)</button>
+        <button data-group="g2">Chủ đề 2: Future jobs (6)</button>
+        <button data-group="g3">Chủ đề 3: School activities (6)</button>
+      </div>
+
+      <div class="topic-grid" id="topicGrid"></div>
       <div id="topicContent"></div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "on_tap_lop_5_state_v1";
+    const STORAGE_KEY = "on_tap_lop_5_state_v2";
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -270,7 +314,6 @@
     })();
 
     const QUESTIONS = [
-      // Lịch sử & Địa lí (tiêu biểu + đủ 22 câu)
       { id: "h1", sub: "history", label: "Sử & Địa • Câu 1", q: "Việt Nam nằm ở khu vực nào của châu Á?", opts: ["Đông Nam Á", "Đông Á", "Nam Á", "Tây Á"], ans: 0, note: "Đông Nam Á." },
       { id: "h2", sub: "history", label: "Sử & Địa • Câu 2", q: "Phần đất liền của lãnh thổ Việt Nam có hình dạng như thế nào?", opts: ["Hình chữ S", "Hình tam giác", "Hình chữ nhật", "Hình tròn"], ans: 0, note: "Hình chữ S." },
       { id: "h3", sub: "history", label: "Sử & Địa • Câu 3", q: "Hai quần đảo lớn của Việt Nam ở Biển Đông là gì?", opts: ["Hoàng Sa và Trường Sa", "Phú Quốc và Côn Đảo", "Cát Bà và Cô Tô", "Lý Sơn và Phú Quý"], ans: 0, note: "Vùng biển VN thuộc Biển Đông; hai quần đảo lớn là Hoàng Sa và Trường Sa." },
@@ -285,7 +328,6 @@
       { id: "h12", sub: "history", label: "Sử & Địa • Câu 12", q: "Thánh địa Mỹ Sơn gắn với vương quốc cổ nào?", opts: ["Chăm-pa", "Văn Lang", "Âu Lạc", "Phù Nam"], ans: 0, note: "Chăm-pa." },
       { id: "h15", sub: "history", label: "Sử & Địa • Câu 15", q: "Dưới thời Trần, quân Mông – Nguyên xâm lược Đại Việt mấy lần?", opts: ["3 lần", "1 lần", "2 lần", "4 lần"], ans: 0, note: "3 lần." },
 
-      // Khoa học Lớp 5
       { id: "s1", sub: "science", label: "Khoa học • Câu 1", q: "Thành phần chính có trong đất gồm những gì?", opts: ["Chất khoáng, mùn, nước, không khí", "Cát, sỏi, đá vôi", "Mùn và vi khuẩn", "Nước và muối khoáng"], ans: 0, note: "Chất khoáng, mùn, nước, không khí." },
       { id: "s2", sub: "science", label: "Khoa học • Câu 2", q: "Đất có vai trò gì đối với cây trồng?", opts: ["Cung cấp dinh dưỡng, nước, không khí và giúp cây đứng vững", "Chỉ giúp giữ ẩm cho lá", "Chỉ làm đẹp cảnh quan", "Ngăn cây quang hợp"], ans: 0, note: "Cung cấp chất dinh dưỡng, không khí, nước; giúp cây đứng vững." },
       { id: "s4a", sub: "science", label: "Khoa học • Câu 4a", q: "Hỗn hợp là gì?", opts: ["Hai hay nhiều chất trộn lẫn, tính chất không thay đổi", "Chất tinh khiết không đổi màu", "Chất rắn tan hoàn toàn trong nước", "Khí nén ở áp suất cao"], ans: 0, note: "VD: gạo và đậu xanh, cát và nước." },
@@ -297,7 +339,6 @@
       { id: "s13a", sub: "science", label: "Khoa học • Câu 13a", q: "Cây mọc lên từ hạt trải qua giai đoạn nào?", opts: ["Nảy mầm → Cây con → Cây trưởng thành", "Nảy chồi → Ra hoa → Kết quả", "Hạt → Rễ → Lá", "Cây con → Hạt → Nảy mầm"], ans: 0, note: "Nảy mầm → Cây con → Cây trưởng thành." },
       { id: "s13b", sub: "science", label: "Khoa học • Câu 13b", q: "Cây mọc lên từ rễ, thân lá trải qua giai đoạn nào?", opts: ["Nảy chồi → Cây con → Cây trưởng thành", "Nảy mầm → Cây con → Cây trưởng thành", "Thụ phấn → Tạo hạt", "Rụng lá → Ngủ đông"], ans: 0, note: "Nảy chồi → Cây con → Cây trưởng thành." },
 
-      // Tiếng Anh 5 (Global Success Unit 1-9 & Nói)
       { id: "e1", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What ____ your friend do in his free time?", opts: ["does", "do", "is", "are"], ans: 0, note: "Chủ ngữ số ít (your friend) dùng 'does'." },
       { id: "e2", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "She ____ to be a doctor in the future.", opts: ["would like", "like", "wanting", "are"], ans: 0, note: "Would like to be + nghề nghiệp: muốn trở thành..." },
       { id: "e3", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "A doctor ____ sick people in a hospital.", opts: ["takes care of", "teaches", "drives", "draws"], ans: 0, note: "Take care of: chăm sóc." },
@@ -305,68 +346,282 @@
       { id: "e5", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "He ____ reads comic books after school.", opts: ["usually", "yesterday", "tomorrow", "now"], ans: 0, note: "Trạng từ tần suất đứng trước động từ thường." }
     ];
 
+    function makeTopic(id, group, groupName, title, sampleName, s1, s2, s3, s4, s5, v1, v2, v3, v4, v5, clozeList) {
+      return {
+        id,
+        group,
+        groupName,
+        title,
+        sampleName,
+        sentences: [
+          { en: s1, vi: v1, cloze: clozeList[0] },
+          { en: s2, vi: v2, cloze: clozeList[1] },
+          { en: s3, vi: v3, cloze: clozeList[2] },
+          { en: s4, vi: v4, cloze: clozeList[3] },
+          { en: s5, vi: v5, cloze: clozeList[4] }
+        ]
+      };
+    }
+
     const TOPICS = [
-  {
-    id: "t1a",
-    title: "1A. Free time (Minh – Football)",
-    sentences: [
-      { en: "Hello everyone, I'd like to talk about my friend {NAME} and his free time.", vi: "Xin chào mọi người, mình muốn nói về bạn {NAME} và thời gian rảnh.", cloze: ["{NAME}", "free time"] },
-      { en: "He likes playing football and listening to music after school.", vi: "Bạn ấy thích chơi bóng đá và nghe nhạc sau giờ học.", cloze: ["playing football", "listening to music"] },
-      { en: "He usually plays football three times a week and listens to music every evening.", vi: "Bạn ấy thường chơi bóng đá 3 lần/tuần và nghe nhạc mỗi tối.", cloze: ["usually", "three times a week"] },
-      { en: "His favourite free-time activity is playing football because it keeps him active and happy.", vi: "Hoạt động yêu thích nhất là bóng đá vì giúp năng động và vui vẻ.", cloze: ["favourite", "active and happy"] }
-    ]
-  },
-  {
-    id: "t1b",
-    title: "1B. Free time (Linh – Drawing)",
-    sentences: [
-      { en: "Hi everyone, today I will share about my best friend {NAME}.", vi: "Chào mọi người, hôm nay mình chia sẻ về bạn thân {NAME}.", cloze: ["{NAME}", "best friend"] },
-      { en: "In her free time, she enjoys drawing pictures and helping her mum cook.", vi: "Lúc rảnh, bạn ấy thích vẽ tranh và phụ mẹ nấu ăn.", cloze: ["drawing pictures", "helping her mum cook"] },
-      { en: "She sometimes draws at home and always helps cook on Sundays.", vi: "Bạn ấy thỉnh thoảng vẽ ở nhà và luôn phụ nấu ăn Chủ nhật.", cloze: ["sometimes", "always"] },
-      { en: "Her favourite activity is drawing pictures because she can use bright colours.", vi: "Hoạt động yêu thích nhất là vẽ tranh vì dùng được màu tươi sáng.", cloze: ["bright colours"] }
-    ]
-  },
-  {
-    id: "t2a",
-    title: "2A. Future jobs (Huy – Teacher)",
-    sentences: [
-      { en: "Hello everyone, let me tell you about my friend {NAME}'s future job.", vi: "Xin chào mọi người, mình kể về nghề tương lai của bạn {NAME}.", cloze: ["{NAME}", "future job"] },
-      { en: "He would like to be a teacher when he grows up.", vi: "Khi lớn lên, bạn ấy muốn làm giáo viên.", cloze: ["teacher", "grows up"] },
-      { en: "A teacher works at a school and helps students learn new things.", vi: "Giáo viên làm ở trường và giúp học sinh học điều mới.", cloze: ["school", "learn new things"] },
-      { en: "He wants this job because he loves children and enjoys explaining lessons.", vi: "Bạn ấy muốn nghề này vì yêu trẻ và thích giảng bài.", cloze: ["loves children", "explaining lessons"] }
-    ]
-  },
-  {
-    id: "t2b",
-    title: "2B. Future jobs (An – Architect)",
-    sentences: [
-      { en: "Hi everyone, today I will talk about {NAME}'s dream job.", vi: "Chào mọi người, hôm nay mình nói về nghề mơ ước của {NAME}.", cloze: ["{NAME}", "dream job"] },
-      { en: "She hopes to become an architect in the future.", vi: "Bạn ấy hy vọng trở thành kiến trúc sư trong tương lai.", cloze: ["architect", "in the future"] },
-      { en: "An architect designs houses and buildings for people to live in.", vi: "Kiến trúc sư thiết kế nhà cửa và tòa nhà.", cloze: ["designs houses", "buildings"] },
-      { en: "She chooses this job because she likes drawing and building creative spaces.", vi: "Bạn ấy chọn vì thích vẽ và tạo không gian sáng tạo.", cloze: ["creative spaces"] }
-    ]
-  },
-  {
-    id: "t3a",
-    title: "3A. School activities (Khoa – Library)",
-    sentences: [
-      { en: "Hello everyone, I want to talk about my classmate {NAME}.", vi: "Xin chào mọi người, mình muốn nói về bạn cùng lớp {NAME}.", cloze: ["{NAME}", "classmate"] },
-      { en: "At school, he likes reading in the library and doing PE, but he doesn't like singing in front of the class.", vi: "Ở trường, bạn ấy thích đọc ở thư viện và thể dục, nhưng không thích hát trước lớp.", cloze: ["reading in the library", "doing PE", "doesn't like singing"] },
-      { en: "His favourite school activity is reading in the library.", vi: "Hoạt động yêu thích nhất là đọc sách ở thư viện.", cloze: ["favourite school activity"] },
-      { en: "He likes it because he finds quiet stories relaxing and helpful.", vi: "Bạn ấy thích vì thấy truyện yên tĩnh thư giãn và có ích.", cloze: ["relaxing and helpful"] }
-    ]
-  },
-  {
-    id: "t3b",
-    title: "3B. School activities (Vy – Experiments)",
-    sentences: [
-      { en: "Hi everyone, today I will tell you about my classmate {NAME}.", vi: "Chào mọi người, hôm nay mình kể về bạn cùng lớp {NAME}.", cloze: ["{NAME}", "classmate"] },
-      { en: "She enjoys doing science experiments and playing the keyboard, but she doesn't like running long distances.", vi: "Bạn ấy thích làm thí nghiệm và chơi đàn phím, nhưng không thích chạy đường dài.", cloze: ["science experiments", "playing the keyboard", "running long distances"] },
-      { en: "Her favourite activity at school is doing science experiments.", vi: "Hoạt động yêu thích nhất ở trường là làm thí nghiệm.", cloze: ["science experiments"] },
-      { en: "She loves it because discovering new facts is exciting.", vi: "Bạn ấy thích vì khám phá điều mới rất thú vị.", cloze: ["discovering new facts", "exciting"] }
-    ]
-  }
-];
+      // Chủ đề 1: Free-time activities (6 bài × 5 câu)
+      makeTopic(
+        "1.1", "g1", "Chủ đề 1: Free-time", "1.1 Minh – Bóng đá & nghe nhạc", "Minh",
+        "Hello everyone, today I would like to talk about my friend {NAME}'s free-time activities.",
+        "In his free time, he likes playing football and listening to music after school.",
+        "He usually plays football three times a week and listens to music every evening.",
+        "His favourite activity is playing football because it helps him stay healthy and active.",
+        "He always feels happy when he plays with his teammates.",
+        "Xin chào mọi người, hôm nay mình muốn nói về các hoạt động lúc rảnh của bạn {NAME}.",
+        "Lúc rảnh, bạn ấy thích chơi bóng đá và nghe nhạc sau giờ học.",
+        "Bạn ấy thường chơi bóng đá 3 lần/tuần và nghe nhạc mỗi tối.",
+        "Hoạt động yêu thích nhất là bóng đá vì giúp khỏe mạnh và năng động.",
+        "Bạn ấy luôn vui khi chơi cùng đồng đội.",
+        [["{NAME}", "free-time activities"], ["playing football", "listening to music"], ["usually", "three times a week"], ["favourite activity", "healthy and active"], ["teammates"]]
+      ),
+      makeTopic(
+        "1.2", "g1", "Chủ đề 1: Free-time", "1.2 Linh – Vẽ tranh & nấu ăn", "Linh",
+        "Hi everyone, let me share about my best friend {NAME} and her free time.",
+        "She enjoys drawing pictures and helping her mum cook at home.",
+        "She sometimes draws on weekday afternoons and always cooks with her mum on Sundays.",
+        "Her favourite free-time activity is drawing pictures because she loves bright colours.",
+        "She often gives her paintings to her family as gifts.",
+        "Chào mọi người, mình chia sẻ về bạn thân {NAME} và thời gian rảnh.",
+        "Bạn ấy thích vẽ tranh và phụ mẹ nấu ăn ở nhà.",
+        "Bạn ấy thỉnh thoảng vẽ chiều các ngày trong tuần và luôn nấu cùng mẹ vào Chủ nhật.",
+        "Hoạt động yêu thích nhất là vẽ tranh vì thích màu sắc tươi sáng.",
+        "Bạn ấy thường tặng tranh cho gia đình.",
+        [["{NAME}", "best friend"], ["drawing pictures", "helping her mum cook"], ["sometimes", "always"], ["bright colours"], ["paintings", "gifts"]]
+      ),
+      makeTopic(
+        "1.3", "g1", "Chủ đề 1: Free-time", "1.3 Khoa – Đọc truyện & cờ vua", "Khoa",
+        "Hello everyone, I am going to talk about my friend {NAME}'s free-time activities.",
+        "He likes reading comic books and playing chess with his grandfather.",
+        "He reads comic books every day and plays chess at the weekend.",
+        "His favourite activity is playing chess because it makes him think carefully.",
+        "He sometimes joins chess clubs at the community centre.",
+        "Xin chào mọi người, mình sẽ nói về hoạt động lúc rảnh của bạn {NAME}.",
+        "Bạn ấy thích đọc truyện tranh và chơi cờ vua với ông.",
+        "Bạn ấy đọc truyện mỗi ngày và chơi cờ vào cuối tuần.",
+        "Hoạt động yêu thích nhất là cờ vua vì giúp suy nghĩ cẩn thận.",
+        "Bạn ấy thỉnh thoảng tham gia câu lạc bộ cờ ở khu phố.",
+        [["{NAME}"], ["reading comic books", "playing chess"], ["every day", "at the weekend"], ["think carefully"], ["chess clubs"]]
+      ),
+      makeTopic(
+        "1.4", "g1", "Chủ đề 1: Free-time", "1.4 Vy – Đạp xe & đi bơi", "Vy",
+        "Hi everyone, today I will tell you about my friend {NAME}'s free time.",
+        "She likes riding her bike in the park and swimming in the pool.",
+        "She often rides her bike in the morning and goes swimming twice a week.",
+        "Her favourite free-time activity is swimming because it is cool and relaxing.",
+        "She usually goes with her cousin during summer holidays.",
+        "Chào mọi người, hôm nay mình kể về thời gian rảnh của bạn {NAME}.",
+        "Bạn ấy thích đạp xe ở công viên và bơi ở hồ bơi.",
+        "Bạn ấy thường đạp xe buổi sáng và đi bơi 2 lần/tuần.",
+        "Hoạt động yêu thích nhất là bơi lội vì mát mẻ và thư giãn.",
+        "Bạn ấy thường đi cùng anh/chị/em họ vào dịp hè.",
+        [["{NAME}"], ["riding her bike", "swimming"], ["often", "twice a week"], ["cool and relaxing"], ["cousin", "summer holidays"]]
+      ),
+      makeTopic(
+        "1.5", "g1", "Chủ đề 1: Free-time", "1.5 Nam – Cầu lông & hoạt hình", "Nam",
+        "Hello everyone, I would like to talk about my classmate {NAME}'s free-time activities.",
+        "In his free time, he enjoys playing badminton and watching cartoons.",
+        "He usually plays badminton after school and watches cartoons on Saturday nights.",
+        "His favourite activity is playing badminton because it is fast and fun.",
+        "He always brings his racket when we meet at the playground.",
+        "Xin chào mọi người, mình muốn nói về hoạt động lúc rảnh của bạn cùng lớp {NAME}.",
+        "Lúc rảnh, bạn ấy thích chơi cầu lông và xem hoạt hình.",
+        "Bạn ấy thường chơi cầu lông sau giờ học và xem hoạt hình tối thứ Bảy.",
+        "Hoạt động yêu thích nhất là cầu lông vì nhanh và vui.",
+        "Bạn ấy luôn mang vợt khi bọn mình gặp ở sân chơi.",
+        [["{NAME}", "classmate"], ["playing badminton", "watching cartoons"], ["Saturday nights"], ["fast and fun"], ["racket", "playground"]]
+      ),
+      makeTopic(
+        "1.6", "g1", "Chủ đề 1: Free-time", "1.6 An – Đàn piano & trồng cây", "An",
+        "Hi everyone, let me introduce my friend {NAME}'s free-time activities.",
+        "She likes playing the piano and watering plants on the balcony.",
+        "She practises the piano four times a week and waters plants every morning.",
+        "Her favourite free-time activity is playing the piano because music makes her calm.",
+        "She often plays gentle songs for her parents after dinner.",
+        "Chào mọi người, mình giới thiệu hoạt động lúc rảnh của bạn {NAME}.",
+        "Bạn ấy thích chơi đàn piano và tưới cây ở ban công.",
+        "Bạn ấy tập đàn 4 lần/tuần và tưới cây mỗi sáng.",
+        "Hoạt động yêu thích nhất là piano vì âm nhạc giúp bình tâm.",
+        "Bạn ấy thường đàn những bản nhạc nhẹ cho bố mẹ sau bữa tối.",
+        [["{NAME}"], ["playing the piano", "watering plants"], ["four times a week"], ["music makes her calm"], ["gentle songs"]]
+      ),
+
+      // Chủ đề 2: Future jobs (6 bài × 5 câu)
+      makeTopic(
+        "2.1", "g2", "Chủ đề 2: Future jobs", "2.1 Huy – Giáo viên", "Huy",
+        "Hello everyone, today I will talk about my friend {NAME}'s future job.",
+        "In the future, he would like to be a primary school teacher.",
+        "A teacher works at a school and helps students learn new knowledge.",
+        "He wants this job because he loves children and enjoys explaining lessons.",
+        "He hopes to make every class interesting and friendly.",
+        "Xin chào mọi người, hôm nay mình nói về nghề tương lai của bạn {NAME}.",
+        "Trong tương lai, bạn ấy muốn làm giáo viên tiểu học.",
+        "Giáo viên làm việc ở trường và giúp học sinh học kiến thức mới.",
+        "Bạn ấy muốn nghề này vì yêu trẻ và thích giảng bài.",
+        "Bạn ấy mong lớp học nào cũng thú vị và thân thiện.",
+        [["{NAME}", "future job"], ["primary school teacher"], ["school", "new knowledge"], ["loves children", "explaining lessons"], ["interesting and friendly"]]
+      ),
+      makeTopic(
+        "2.2", "g2", "Chủ đề 2: Future jobs", "2.2 Mai – Bác sĩ", "Mai",
+        "Hi everyone, let me tell you about my friend {NAME}'s dream job.",
+        "She would like to be a doctor when she grows up.",
+        "A doctor works in a hospital and takes care of sick people.",
+        "She chooses this job because she wants to help patients get well soon.",
+        "She is studying hard in science to prepare for her dream.",
+        "Chào mọi người, mình kể về nghề mơ ước của bạn {NAME}.",
+        "Khi lớn lên, bạn ấy muốn làm bác sĩ.",
+        "Bác sĩ làm việc ở bệnh viện và chăm sóc người bệnh.",
+        "Bạn ấy chọn nghề này vì muốn giúp bệnh nhân mau khỏe.",
+        "Bạn ấy đang học chăm môn khoa học để chuẩn bị cho ước mơ.",
+        [["{NAME}", "dream job"], ["doctor", "grows up"], ["hospital", "takes care of sick people"], ["patients"], ["science"]]
+      ),
+      makeTopic(
+        "2.3", "g2", "Chủ đề 2: Future jobs", "2.3 Quân – Lính cứu hỏa", "Quân",
+        "Hello everyone, I want to talk about my friend {NAME}'s future job.",
+        "He hopes to become a firefighter in the future.",
+        "A firefighter puts out fires and rescues people from danger.",
+        "He wants this job because it is brave and protects the community.",
+        "He exercises every day to become strong and quick.",
+        "Xin chào mọi người, mình muốn nói về nghề tương lai của bạn {NAME}.",
+        "Bạn ấy hy vọng trở thành lính cứu hỏa trong tương lai.",
+        "Lính cứu hỏa dập lửa và cứu người khỏi nguy hiểm.",
+        "Bạn ấy muốn nghề này vì dũng cảm và bảo vệ cộng đồng.",
+        "Bạn ấy tập thể dục mỗi ngày để khỏe mạnh và nhanh nhẹn.",
+        [["{NAME}"], ["firefighter"], ["puts out fires", "rescues people"], ["brave", "community"], ["strong and quick"]]
+      ),
+      makeTopic(
+        "2.4", "g2", "Chủ đề 2: Future jobs", "2.4 Lan – Kiến trúc sư", "Lan",
+        "Hi everyone, today I will share about my friend {NAME}'s future job.",
+        "She would like to be an architect when she finishes school.",
+        "An architect designs safe houses, schools, and green buildings.",
+        "She chooses this job because she loves drawing and creative planning.",
+        "She dreams of building eco-friendly homes for everyone.",
+        "Chào mọi người, hôm nay mình chia sẻ về nghề tương lai của bạn {NAME}.",
+        "Sau khi học xong, bạn ấy muốn làm kiến trúc sư.",
+        "Kiến trúc sư thiết kế nhà an toàn, trường học và tòa nhà xanh.",
+        "Bạn ấy chọn vì thích vẽ và lên kế hoạch sáng tạo.",
+        "Bạn ấy mơ xây những ngôi nhà thân thiện môi trường cho mọi người.",
+        [["{NAME}"], ["architect"], ["safe houses", "green buildings"], ["creative planning"], ["eco-friendly homes"]]
+      ),
+      makeTopic(
+        "2.5", "g2", "Chủ đề 2: Future jobs", "2.5 Phúc – Đầu bếp", "Phúc",
+        "Hello everyone, let me talk about my friend {NAME}'s future job.",
+        "He would like to be a chef in a big restaurant.",
+        "A chef cooks delicious dishes and creates healthy menus for guests.",
+        "He wants this job because he enjoys tasting food and sharing joy.",
+        "He often helps his family prepare meals at home.",
+        "Xin chào mọi người, mình kể về nghề tương lai của bạn {NAME}.",
+        "Bạn ấy muốn làm đầu bếp ở một nhà hàng lớn.",
+        "Đầu bếp nấu món ngon và tạo thực đơn lành mạnh cho khách.",
+        "Bạn ấy muốn nghề này vì thích nếm đồ ăn và chia sẻ niềm vui.",
+        "Bạn ấy thường phụ gia đình nấu ăn ở nhà.",
+        [["{NAME}"], ["chef", "restaurant"], ["delicious dishes", "healthy menus"], ["sharing joy"], ["prepare meals"]]
+      ),
+      makeTopic(
+        "2.6", "g2", "Chủ đề 2: Future jobs", "2.6 Hà – Phi công", "Hà",
+        "Hi everyone, today I will talk about my friend {NAME}'s dream job.",
+        "She would like to be a pilot in the future.",
+        "A pilot flies airplanes and takes passengers safely to many countries.",
+        "She chooses this job because she loves travelling and seeing the sky.",
+        "She is practising English so she can talk with people worldwide.",
+        "Chào mọi người, hôm nay mình nói về nghề mơ ước của bạn {NAME}.",
+        "Trong tương lai, bạn ấy muốn làm phi công.",
+        "Phi công lái máy bay và đưa hành khách an toàn tới nhiều nước.",
+        "Bạn ấy chọn vì thích du lịch và ngắm bầu trời.",
+        "Bạn ấy đang luyện tiếng Anh để giao tiếp với mọi người khắp thế giới.",
+        [["{NAME}"], ["pilot"], ["airplanes", "passengers"], ["travelling", "seeing the sky"], ["practising English", "worldwide"]]
+      ),
+
+      // Chủ đề 3: School activities (6 bài × 5 câu)
+      makeTopic(
+        "3.1", "g3", "Chủ đề 3: School activities", "3.1 Khoa – Đọc sách thư viện", "Khoa",
+        "Hello everyone, today I will talk about my classmate {NAME}'s school activities.",
+        "At school, he likes reading in the library and doing PE, but he does not like singing in front of the class.",
+        "His favourite school activity is reading books in the library.",
+        "He likes it because quiet stories help him relax and learn new words.",
+        "He borrows a new book almost every Friday.",
+        "Xin chào mọi người, hôm nay mình nói về hoạt động ở trường của bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích đọc ở thư viện và thể dục, nhưng không thích hát trước lớp.",
+        "Hoạt động yêu thích nhất là đọc sách ở thư viện.",
+        "Bạn ấy thích vì truyện yên tĩnh giúp thư giãn và học từ mới.",
+        "Bạn ấy mượn sách mới gần như mỗi thứ Sáu.",
+        [["{NAME}"], ["reading in the library", "doing PE", "singing"], ["favourite school activity"], ["relax", "learn new words"], ["borrows a new book"]]
+      ),
+      makeTopic(
+        "3.2", "g3", "Chủ đề 3: School activities", "3.2 Vy – Thí nghiệm khoa học", "Vy",
+        "Hi everyone, let me tell you about my classmate {NAME}'s favourite school activities.",
+        "At school, she likes doing science experiments and art, but she does not like running long races.",
+        "Her favourite school activity is doing science experiments.",
+        "She likes it because testing ideas and seeing results is very exciting.",
+        "She always writes careful notes in her notebook.",
+        "Chào mọi người, mình kể về hoạt động yêu thích ở trường của bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích làm thí nghiệm khoa học và mỹ thuật, nhưng không thích chạy đường dài.",
+        "Hoạt động yêu thích nhất là làm thí nghiệm khoa học.",
+        "Bạn ấy thích vì thử ý tưởng và xem kết quả rất thú vị.",
+        "Bạn ấy luôn ghi chép cẩn thận vào vở.",
+        [["{NAME}"], ["science experiments", "art", "running long races"], ["doing science experiments"], ["testing ideas", "exciting"], ["careful notes"]]
+      ),
+      makeTopic(
+        "3.3", "g3", "Chủ đề 3: School activities", "3.3 Bảo – Dự án nhóm", "Bảo",
+        "Hello everyone, I would like to share about my classmate {NAME}.",
+        "At school, he enjoys doing group projects and music, but he does not like spelling tests.",
+        "His favourite school activity is doing group projects.",
+        "He likes it because working with friends builds teamwork and confidence.",
+        "He is usually good at making posters for the group.",
+        "Xin chào mọi người, mình chia sẻ về bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích làm dự án nhóm và âm nhạc, nhưng không thích kiểm tra chính tả.",
+        "Hoạt động yêu thích nhất là làm dự án nhóm.",
+        "Bạn ấy thích vì làm việc cùng bạn bè rèn tinh thần đồng đội và tự tin.",
+        "Bạn ấy thường làm áp phích đẹp cho nhóm.",
+        [["{NAME}"], ["group projects", "music", "spelling tests"], ["doing group projects"], ["teamwork", "confidence"], ["posters"]]
+      ),
+      makeTopic(
+        "3.4", "g3", "Chủ đề 3: School activities", "3.4 Trang – Trò chơi dân gian", "Trang",
+        "Hi everyone, today I will talk about my classmate {NAME}'s school activities.",
+        "At school, she likes playing folk games and English games, but she does not like sitting still for too long.",
+        "Her favourite school activity is playing folk games at break time.",
+        "She likes it because everyone laughs together and forgets tiredness.",
+        "She often teaches her friends skipping rope games.",
+        "Chào mọi người, hôm nay mình nói về hoạt động ở trường của bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích chơi trò chơi dân gian và trò chơi tiếng Anh, nhưng không thích ngồi yên quá lâu.",
+        "Hoạt động yêu thích nhất là chơi trò chơi dân gian giờ ra chơi.",
+        "Bạn ấy thích vì mọi người cùng cười và hết mệt.",
+        "Bạn ấy thường dạy bạn bè nhảy dây.",
+        [["{NAME}"], ["folk games", "English games", "sitting still"], ["break time"], ["laughs together"], ["skipping rope"]]
+      ),
+      makeTopic(
+        "3.5", "g3", "Chủ đề 3: School activities", "3.5 Đạt – Học Tin học", "Đạt",
+        "Hello everyone, let me tell you about my classmate {NAME}.",
+        "At school, he likes learning IT and maths puzzles, but he does not like drawing portraits.",
+        "His favourite school activity is learning IT in the computer room.",
+        "He likes it because making simple slides and games is creative.",
+        "He helps classmates save their files neatly.",
+        "Xin chào mọi người, mình kể về bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích học Tin học và đố vui toán, nhưng không thích vẽ chân dung.",
+        "Hoạt động yêu thích nhất là học Tin học ở phòng máy.",
+        "Bạn ấy thích vì làm trang trình chiếu và trò chơi đơn giản rất sáng tạo.",
+        "Bạn ấy giúp các bạn lưu tệp gọn gàng.",
+        [["{NAME}"], ["learning IT", "maths puzzles", "drawing portraits"], ["computer room"], ["simple slides", "creative"], ["save their files"]]
+      ),
+      makeTopic(
+        "3.6", "g3", "Chủ đề 3: School activities", "3.6 Nhung – Tập kịch & kể chuyện", "Nhung",
+        "Hi everyone, today I will talk about my classmate {NAME}'s school activities.",
+        "At school, she likes acting in plays and reading aloud, but she does not like hard mental maths.",
+        "Her favourite school activity is acting in English plays.",
+        "She likes it because speaking English on stage helps her feel brave.",
+        "She always helps her team remember their lines.",
+        "Chào mọi người, hôm nay mình nói về hoạt động ở trường của bạn cùng lớp {NAME}.",
+        "Ở trường, bạn ấy thích diễn kịch và đọc to, nhưng không thích nhẩm toán khó.",
+        "Hoạt động yêu thích nhất là diễn kịch tiếng Anh.",
+        "Bạn ấy thích vì nói tiếng Anh trên sân khấu giúp dạn dĩ.",
+        "Bạn ấy luôn giúp nhóm nhớ lời thoại.",
+        [["{NAME}"], ["acting in plays", "reading aloud", "mental maths"], ["English plays"], ["on stage", "brave"], ["remember their lines"]]
+      )
+    ];
 
     const state = {
       sub: "all",
@@ -376,8 +631,8 @@
       index: 0,
       answers: {},
       wrongIds: [],
-      speakingOpen: false,
-      topicId: "t1",
+      group: "all",
+      topicId: "1.1",
       showVi: true,
       cloze: false,
       speakingIdx: -1
@@ -452,10 +707,7 @@
         return `<button class="${cls}" data-pick="${idx}">${letter}. ${opt}</button>`;
       }).join("");
 
-      const speakBtn = item.sub === "english"
-        ? `<button type="button" id="btnSpeakQ">🔊 Nghe câu hỏi</button>`
-        : "";
-
+      const speakBtn = item.sub === "english" ? `<button type="button" id="btnSpeakQ">🔊 Nghe câu hỏi</button>` : "";
       const noteHtml = (state.mode === "instant" && picked !== undefined)
         ? `<div class="explain"><strong>Gợi ý / Đáp án:</strong> ${item.note}</div>`
         : "";
@@ -536,10 +788,9 @@
       window.speechSynthesis.speak(u);
     }
 
-    function formatCloze(text, clozeList) {
-      const name = (document.getElementById("friendName").value || "Mai").trim();
+    function formatCloze(text, clozeList, name) {
       let out = text.replaceAll("{NAME}", name);
-      if (!state.cloze) return out;
+      if (!state.cloze || !Array.isArray(clozeList)) return out;
       clozeList.forEach(token => {
         const val = token.replaceAll("{NAME}", name);
         out = out.replace(val, `<span class="blank" onclick="this.classList.toggle('revealed')">${val}</span>`);
@@ -549,11 +800,20 @@
 
     function renderSpeaking() {
       const name = (document.getElementById("friendName").value || "Mai").trim();
-      const tabs = document.getElementById("topicTabs");
-      tabs.innerHTML = TOPICS.map(t =>
-        `<button class="${t.id === state.topicId ? "active" : ""}" data-topic="${t.id}">${t.title}</button>`
-      ).join("");
-      tabs.querySelectorAll("[data-topic]").forEach(b => {
+      const filtered = state.group === "all" ? TOPICS : TOPICS.filter(t => t.group === state.group);
+      if (!filtered.some(t => t.id === state.topicId)) {
+        state.topicId = filtered[0].id;
+      }
+
+      const grid = document.getElementById("topicGrid");
+      grid.innerHTML = filtered.map(t => `
+        <button type="button" class="topic-card-btn ${t.id === state.topicId ? "active" : ""}" data-topic="${t.id}">
+          <div style="font-size:0.78rem;opacity:0.8;">${t.groupName}</div>
+          <strong>${t.title}</strong>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("[data-topic]").forEach(b => {
         b.onclick = () => { state.topicId = b.dataset.topic; state.speakingIdx = -1; renderSpeaking(); };
       });
 
@@ -565,7 +825,7 @@
         return `
           <div class="sentence-box ${activeCls}">
             <div class="sentence-top">
-              <div class="en-text">${i + 1}. ${formatCloze(s.en, s.cloze)}</div>
+              <div class="en-text">${i + 1}. ${formatCloze(s.en, s.cloze, name)}</div>
               <div style="display:flex;gap:6px;flex-shrink:0;">
                 <button type="button" data-read="${i}" data-rate="0.95">🔊 Đọc</button>
                 <button type="button" data-read="${i}" data-rate="0.72">🐢 Chậm</button>
@@ -576,7 +836,24 @@
         `;
       }).join("");
 
-      box.innerHTML = `<div style="margin-bottom:10px;"><button type="button" class="primary" id="btnReadAll">🔊 Nghe đọc cả đoạn</button></div>` + sentencesHtml;
+      box.innerHTML = `
+        <div class="topic-header">
+          <div>
+            <strong>${topic.title}</strong>
+            <span style="color:var(--muted);font-size:0.9rem;"> • ${topic.sentences.length} câu mẫu</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btnUseSampleName">Dùng tên mẫu (${topic.sampleName})</button>
+            <button type="button" class="primary" id="btnReadAll">🔊 Nghe đọc cả đoạn (5 câu)</button>
+          </div>
+        </div>
+        ${sentencesHtml}
+      `;
+
+      document.getElementById("btnUseSampleName").onclick = () => {
+        document.getElementById("friendName").value = topic.sampleName;
+        renderSpeaking();
+      };
 
       box.querySelectorAll("[data-read]").forEach(btn => {
         btn.onclick = () => {
@@ -608,7 +885,6 @@
         btn.classList.add("active");
         state.sub = btn.dataset.sub;
         state.index = 0;
-        state.speakingOpen = false;
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
@@ -620,7 +896,6 @@
         document.querySelectorAll("#modeTabs button[data-mode]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.mode = btn.dataset.mode;
-        state.speakingOpen = false;
         document.getElementById("examSummary").style.display = "none";
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
@@ -628,8 +903,17 @@
       };
     });
 
+    document.querySelectorAll("#groupTabs button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#groupTabs button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.group = btn.dataset.group;
+        state.speakingIdx = -1;
+        renderSpeaking();
+      };
+    });
+
     document.getElementById("btnSpeakingTab").onclick = () => {
-      state.speakingOpen = true;
       document.getElementById("quizSection").classList.add("hidden");
       document.getElementById("speakingSection").classList.remove("hidden");
       renderSpeaking();
@@ -665,3 +949,10 @@
   </script>
 </body>
 </html>
+'''
+
+filename = "on_tap_lop_5-v2.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Saved:", filename, "size:", len(html_content))
