@@ -315,7 +315,7 @@
     <div class="header-inner">
       <div>
         <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
-        <div class="subtitle">Toán (Hình vẽ) • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
+        <div class="subtitle">Toán • Hình học (SVG) • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
       </div>
       <div class="header-actions">
         <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
@@ -330,6 +330,7 @@
       <div class="tabs" id="subjectTabs">
         <button class="active" data-sub="all">Tất cả</button>
         <button data-sub="math">Toán</button>
+        <button data-sub="geometry">Hình học</button>
         <button data-sub="vietnamese">Tiếng Việt</button>
         <button data-sub="it">Tin học</button>
         <button data-sub="history">Sử &amp; Địa</button>
@@ -469,6 +470,62 @@
           <text x="97" y="75" font-size="13" font-weight="bold" fill="#0f172a">O</text>
           <text x="135" y="73" font-size="14" font-weight="bold" fill="#dc2626">r</text>
         </svg>`,
+      tri_acute_height: `
+        <svg width="280" height="175" viewBox="0 0 280 175" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="105,135 105,25 245,135" fill="rgba(2,132,199,0.12)" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="25" y1="135" x2="265" y2="135" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 4"/>
+          <line x1="105" y1="25" x2="105" y2="135" stroke="#dc2626" stroke-width="2.2"/>
+          <rect x="105" y="121" width="14" height="14" fill="#0f172a"/>
+          <text x="52" y="85" font-size="15" font-weight="bold" fill="#dc2626">5 dm</text>
+          <text x="155" y="160" font-size="15" font-weight="bold" fill="#0f172a">25 cm</text>
+        </svg>`,
+      trap_abcd: `
+        <svg width="300" height="170" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="80,32 175,32 268,136 42,136" fill="rgba(37,99,235,0.12)" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="80" y1="32" x2="80" y2="136" stroke="#1d4ed8" stroke-width="2"/>
+          <rect x="80" y="122" width="14" height="14" fill="#0f172a"/>
+          <text x="64" y="26" font-size="15" font-weight="bold" fill="#0f172a">A</text>
+          <text x="176" y="26" font-size="15" font-weight="bold" fill="#0f172a">D</text>
+          <text x="26" y="146" font-size="15" font-weight="bold" fill="#0f172a">B</text>
+          <text x="75" y="156" font-size="15" font-weight="bold" fill="#0f172a">H</text>
+          <text x="272" y="146" font-size="15" font-weight="bold" fill="#0f172a">C</text>
+        </svg>`,
+      trap_dim: `
+        <svg width="300" height="170" viewBox="0 0 300 170" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="85,38 205,38 265,132 35,132" fill="rgba(217,119,6,0.14)" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="96" y1="38" x2="96" y2="132" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <text x="125" y="26" font-size="14" font-weight="bold" fill="#0f172a">3,4 cm</text>
+          <text x="103" y="92" font-size="14" font-weight="bold" fill="#dc2626">4,2 cm</text>
+          <line x1="35" y1="150" x2="265" y2="150" stroke="#0f172a" stroke-width="1.8"/>
+          <text x="132" y="166" font-size="14" font-weight="bold" fill="#0f172a">8 cm</text>
+        </svg>`,
+      circle_r24: `
+        <svg width="230" height="170" viewBox="0 0 230 170" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="115" cy="85" r="64" fill="rgba(124,58,237,0.12)" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="115" cy="85" r="3.5" fill="#0f172a"/>
+          <line x1="51" y1="85" x2="115" y2="85" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="64" y="76" font-size="14" font-weight="bold" fill="#dc2626">2,4 m</text>
+        </svg>`,
+      ring_blue: `
+        <svg width="240" height="195" viewBox="0 0 240 195" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="98" r="76" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+          <circle cx="120" cy="98" r="52" fill="#0284c7" stroke="#0f172a" stroke-width="1.8"/>
+          <circle cx="120" cy="98" r="3.5" fill="#0f172a"/>
+          <line x1="120" y1="98" x2="172" y2="98" stroke="#ffffff" stroke-width="2"/>
+          <text x="132" y="92" font-size="13" font-weight="bold" fill="#ffffff">5 cm</text>
+          <line x1="120" y1="22" x2="120" y2="46" stroke="#dc2626" stroke-width="2"/>
+          <text x="128" y="38" font-size="13" font-weight="bold" fill="#dc2626">2 cm</text>
+        </svg>`,
+      circles_ab: `
+        <svg width="320" height="130" viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="160" cy="65" r="54" fill="rgba(37,99,235,0.08)" stroke="#0f172a" stroke-width="2.2"/>
+          <circle cx="106" cy="65" r="27" fill="rgba(16,185,129,0.14)" stroke="#047857" stroke-width="1.8"/>
+          <circle cx="214" cy="65" r="27" fill="rgba(217,119,6,0.14)" stroke="#b45309" stroke-width="1.8"/>
+          <circle cx="160" cy="65" r="3" fill="#0f172a"/>
+          <text x="96" y="122" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+          <text x="155" y="122" font-size="13" font-weight="bold" fill="#0f172a">O</text>
+          <text x="218" y="122" font-size="13" font-weight="bold" fill="#0f172a">B</text>
+        </svg>`,
       trapezoid_garden: `
         <svg width="320" height="165" viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
           <polygon points="85,30 225,30 280,130 40,130" fill="rgba(16,185,129,0.14)" stroke="#047857" stroke-width="2.4"/>
@@ -516,7 +573,7 @@
       { id: "h21", sub: "history", label: "Sử & Địa • Câu 21", q: "Hành động nào sau đây góp phần bảo vệ rừng?", opts: ["Trồng cây, phòng chống cháy rừng, không chặt phá và săn bắt trái phép", "Đốt lửa cắm trại tùy tiện trong rừng", "Khai thác gỗ lậu", "Xả rác bừa bãi quanh bìa rừng"], ans: 0, note: "Trồng rừng, chống cháy rừng, không săn bắt/khai thác trái phép, không xả rác." },
       { id: "h22", sub: "history", label: "Sử & Địa • Câu 22", q: "Theo biểu đồ dân số VN (1989–2021), nhận xét nào đúng?", opts: ["Dân số tăng nhanh, trung bình ~1 triệu người/năm; tốc độ tăng gần đây giảm hơn trước", "Dân số giảm liên tục từ 1989 đến 2021", "Dân số giữ nguyên quanh mức 64 triệu", "Năm 2021 dân số thấp hơn 1999"], ans: 0, note: "Tăng từ 64 376 (1989) lên 98 504 nghìn người (2021); tạo sức ép việc làm, hạ tầng, môi trường." },
 
-      // ================= TOÁN HỌC (38 câu cũ + 24 câu từ Đề 1 & Đề 2 có hình vẽ) =================
+      // ================= TOÁN HỌC (52 câu Số học, Đại lượng, Giải toán) =================
       { id: "m1", sub: "math", label: "Toán • Phần 1 (Bài 1)", q: "Viết thương 45 : 100 dưới dạng phân số tối giản:", opts: ["9/20", "45/100", "5/10", "3/5"], ans: 0, note: "45 : 100 = 45/100 = 9/20." },
       { id: "m2", sub: "math", label: "Toán • Phần 1 (Bài 3)", q: "Rút gọn phân số 25/75 ta được:", opts: ["1/3", "5/15", "1/5", "3/5"], ans: 0, note: "Chia cả tử và mẫu cho 25 được 1/3." },
       { id: "m3", sub: "math", label: "Toán • Phần 1 (Bài 9)", q: "Rút gọn phân số 1313/1515 ta được:", opts: ["13/15", "1/15", "13/5", "26/30"], ans: 0, note: "1313/1515 = (13 × 101)/(15 × 101) = 13/15." },
@@ -538,9 +595,9 @@
       { id: "m19", sub: "math", label: "Toán • Phần 3 (Bài 78)", q: "Tìm 14% của 150 kg:", opts: ["21 kg", "15 kg", "24 kg", "30 kg"], ans: 0, note: "150 × 14 : 100 = 21 kg." },
       { id: "m20", sub: "math", label: "Toán • Phần 3 (Bài 84)", q: "Vốn 4 500 000 đồng, lãi 12%. Tiền lãi là:", opts: ["540 000 đồng", "450 000 đồng", "600 000 đồng", "504 000 đồng"], ans: 0, note: "4 500 000 × 12% = 540 000 đồng." },
       { id: "m21", sub: "math", label: "Toán • Phần 3 (Bài 89)", q: "240 HS, 85% khá giỏi. Số HS trung bình là:", opts: ["36 HS", "204 HS", "48 HS", "30 HS"], ans: 0, note: "100% - 85% = 15%; 240 × 15% = 36 HS." },
-      { id: "m22", sub: "math", label: "Toán • Hình học (Bài 96)", svg: "triangle", q: "Hình tam giác có đáy a = 3,6 m, chiều cao h = 16 dm. Diện tích là:", opts: ["2,88 m²", "5,76 m²", "28,8 m²", "1,44 m²"], ans: 0, note: "16 dm = 1,6 m; S = (3,6 × 1,6) : 2 = 2,88 m²." },
-      { id: "m23", sub: "math", label: "Toán • Hình học (Bài 97)", svg: "triangle", q: "Hình tam giác có diện tích S = 60 cm², chiều cao h = 0,8 dm. Độ dài đáy a là:", opts: ["15 cm", "7,5 cm", "30 cm", "12 cm"], ans: 0, note: "0,8 dm = 8 cm; đáy a = (60 × 2) : 8 = 15 cm." },
-      { id: "m24", sub: "math", label: "Toán • Hình học (Bài 99)", svg: "triangle", q: "Hình tam giác có đáy a = 30 m, chiều cao h bằng 60% đáy. Diện tích là:", opts: ["270 m²", "540 m²", "180 m²", "360 m²"], ans: 0, note: "Cao h = 18 m; S = (30 × 18) : 2 = 270 m²." },
+      { id: "m22", sub: "geometry", label: "Hình học • Cơ bản (Bài 96)", svg: "triangle", q: "Hình tam giác có đáy a = 3,6 m, chiều cao h = 16 dm. Diện tích là:", opts: ["2,88 m²", "5,76 m²", "28,8 m²", "1,44 m²"], ans: 0, note: "16 dm = 1,6 m; S = (3,6 × 1,6) : 2 = 2,88 m²." },
+      { id: "m23", sub: "geometry", label: "Hình học • Cơ bản (Bài 97)", svg: "triangle", q: "Hình tam giác có diện tích S = 60 cm², chiều cao h = 0,8 dm. Độ dài đáy a là:", opts: ["15 cm", "7,5 cm", "30 cm", "12 cm"], ans: 0, note: "0,8 dm = 8 cm; đáy a = (60 × 2) : 8 = 15 cm." },
+      { id: "m24", sub: "geometry", label: "Hình học • Cơ bản (Bài 99)", svg: "triangle", q: "Hình tam giác có đáy a = 30 m, chiều cao h bằng 60% đáy. Diện tích là:", opts: ["270 m²", "540 m²", "180 m²", "360 m²"], ans: 0, note: "Cao h = 18 m; S = (30 × 18) : 2 = 270 m²." },
       { id: "m25", sub: "math", label: "Toán • Thời gian (Bài 3a)", q: "Tính: 7 năm 9 tháng + 5 năm 6 tháng = ?", opts: ["13 năm 3 tháng", "12 năm 15 tháng", "12 năm 3 tháng", "13 năm 6 tháng"], ans: 0, note: "7 + 5 = 12 năm; 9 + 6 = 15 tháng = 1 năm 3 tháng → 13 năm 3 tháng." },
       { id: "m26", sub: "math", label: "Toán • Thời gian (Bài 3a)", q: "Tính: 4 giờ 35 phút + 8 giờ 42 phút = ?", opts: ["13 giờ 17 phút", "12 giờ 77 phút", "12 giờ 17 phút", "13 giờ 7 phút"], ans: 0, note: "4 + 8 = 12 giờ; 35 + 42 = 77 phút = 1 giờ 17 phút → 13 giờ 17 phút." },
       { id: "m27", sub: "math", label: "Toán • Thời gian (Bài 3b)", q: "Tính: 54 phút 21 giây - 21 phút 34 giây = ?", opts: ["32 phút 47 giây", "33 phút 47 giây", "32 phút 13 giây", "33 phút 13 giây"], ans: 0, note: "Đổi 54 phút 21 giây = 53 phút 81 giây; 81 - 34 = 47 giây; 53 - 21 = 32 phút." },
@@ -556,17 +613,17 @@
       { id: "m37", sub: "math", label: "Toán • Toán tuổi", q: "Tổng tuổi 2 mẹ con hiện nay là 55. 5 năm trước tuổi con bằng 1/8 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 45, con 10", "Mẹ 50, con 5", "Mẹ 48, con 7", "Mẹ 52, con 3"], ans: 0, note: "5 năm trước tổng là 45; tổng phần = 9 → con = 5, mẹ = 40 → hiện nay con 10, mẹ 45." },
       { id: "m38", sub: "math", label: "Toán • Toán tuổi", q: "Tổng tuổi 2 mẹ con hiện nay là 32. 4 năm sau tuổi con bằng 1/4 tuổi mẹ. Tuổi hiện nay là:", opts: ["Mẹ 28, con 4", "Mẹ 24, con 8", "Mẹ 26, con 6", "Mẹ 25, con 7"], ans: 0, note: "4 năm sau tổng là 40; tổng phần = 5 → 1 phần = 8 → sau 4 năm con 8, mẹ 32 → hiện nay con 4, mẹ 28." },
 
-      // Toán Đề 1 & Đề 2 (kèm hình vẽ Hình học)
+      // Toán Đề 1 & Đề 2 (phần Số học & Đại lượng)
       { id: "m39", sub: "math", label: "Toán • Đề 1 (Câu 1)", q: "Kết quả phép tính 1,67 × 10 là:", opts: ["16,7", "0,167", "167", "1 670"], ans: 0, note: "Nhân nhẩm số thập phân với 10: chuyển dấu phẩy sang phải một chữ số → 16,7." },
-      { id: "m40", sub: "math", label: "Toán • Hình học (Đề 1 - Câu 2)", svg: "triangle", q: "Quan sát hình tam giác có đáy a và chiều cao h. Công thức tính diện tích hình tam giác là:", opts: ["S = a × h : 2", "S = a : h : 2", "S = a : h × 2", "S = a × 2 × h"], ans: 0, note: "Muốn tính diện tích hình tam giác ta lấy độ dài đáy nhân với chiều cao (cùng đơn vị đo) rồi chia cho 2." },
+      { id: "m40", sub: "geometry", label: "Hình học • Đề 1 (Câu 2)", svg: "triangle", q: "Quan sát hình tam giác có đáy a và chiều cao h. Công thức tính diện tích hình tam giác là:", opts: ["S = a × h : 2", "S = a : h : 2", "S = a : h × 2", "S = a × 2 × h"], ans: 0, note: "Muốn tính diện tích hình tam giác ta lấy độ dài đáy nhân với chiều cao (cùng đơn vị đo) rồi chia cho 2." },
       { id: "m41", sub: "math", label: "Toán • Đề 1 (Câu 3)", q: "Trong các số sau, số nào bằng số 57,280?", opts: ["57,28", "57,028", "57,208", "570,028"], ans: 0, note: "57,280 = 57,28." },
       { id: "m42", sub: "math", label: "Toán • Đề 1 (Câu 4)", q: "Tỉ số phần trăm của 75 và 300 là:", opts: ["25%", "35%", "65%", "75%"], ans: 0, note: "75 : 300 × 100 = 25%." },
       { id: "m43", sub: "math", label: "Toán • Đề 1 (Câu 5)", q: "Hỗn số 5 34/1000 viết dưới dạng số thập phân ta được số:", opts: ["5,034", "0,534", "5,34", "5,0034"], ans: 0, note: "5 + 34/1000 = 5 + 0,034 = 5,034." },
       { id: "m44", sub: "math", label: "Toán • Đề 1 (Câu 6)", q: "Số thập phân gồm mười hai đơn vị, sáu phần trăm được viết là:", opts: ["12,06", "1,26", "12,6", "12,006"], ans: 0, note: "Mười hai đơn vị, sáu phần trăm viết là 12,06." },
       { id: "m45", sub: "math", label: "Toán • Đề 1 (Câu 7)", q: "Chọn bộ số thích hợp điền vào chỗ chấm: ... km = 9 600 m ; 3 ha 48 m² = ... ha", opts: ["9,6 km ; 3,0048 ha", "96 km ; 3,48 ha", "9,6 km ; 3,048 ha", "0,96 km ; 3,0048 ha"], ans: 0, note: "9 600 m = 9,6 km; 3 ha 48 m² = 3,0048 ha (và 5 tấn 23 kg = 5,023 tấn; 3,5 km² = 350 ha)." },
-      { id: "m46", sub: "math", label: "Toán • Hình học (Đề 1 - Câu 8a)", svg: "rect", q: "Quan sát hình chữ nhật có chiều dài a, chiều rộng b. Công thức tính diện tích hình chữ nhật là:", opts: ["S = a × b", "S = (a + b) × 2", "S = a × b : 2", "S = a + b"], ans: 0, note: "Diện tích hình chữ nhật: S = a × b." },
-      { id: "m47", sub: "math", label: "Toán • Hình học (Đề 1 - Câu 8c)", svg: "trapezoid", q: "Quan sát hình thang có hai đáy a, b và chiều cao h. Công thức tính diện tích hình thang là:", opts: ["S = (a + b) × h : 2", "S = a × b × h : 2", "S = (a + b) : h × 2", "S = a × h : 2"], ans: 0, note: "Diện tích hình thang: S = (a + b) × h : 2." },
-      { id: "m48", sub: "math", label: "Toán • Hình học (Đề 1 - Câu 8d)", svg: "circle", q: "Quan sát hình tròn tâm O, bán kính r. Công thức tính diện tích hình tròn là:", opts: ["S = 3,14 × r × r", "S = 3,14 × r × 2", "S = 3,14 × r", "S = r × r : 3,14"], ans: 0, note: "Diện tích hình tròn: S = 3,14 × r × r (hoặc r × r × 3,14)." },
+      { id: "m46", sub: "geometry", label: "Hình học • Đề 1 (Câu 8a)", svg: "rect", q: "Quan sát hình chữ nhật có chiều dài a, chiều rộng b. Công thức tính diện tích hình chữ nhật là:", opts: ["S = a × b", "S = (a + b) × 2", "S = a × b : 2", "S = a + b"], ans: 0, note: "Diện tích hình chữ nhật: S = a × b." },
+      { id: "m47", sub: "geometry", label: "Hình học • Đề 1 (Câu 8c)", svg: "trapezoid", q: "Quan sát hình thang có hai đáy a, b và chiều cao h. Công thức tính diện tích hình thang là:", opts: ["S = (a + b) × h : 2", "S = a × b × h : 2", "S = (a + b) : h × 2", "S = a × h : 2"], ans: 0, note: "Diện tích hình thang: S = (a + b) × h : 2." },
+      { id: "m48", sub: "geometry", label: "Hình học • Đề 1 (Câu 8d)", svg: "circle", q: "Quan sát hình tròn tâm O, bán kính r. Công thức tính diện tích hình tròn là:", opts: ["S = 3,14 × r × r", "S = 3,14 × r × 2", "S = 3,14 × r", "S = r × r : 3,14"], ans: 0, note: "Diện tích hình tròn: S = 3,14 × r × r (hoặc r × r × 3,14)." },
       { id: "m49", sub: "math", label: "Toán • Đề 1 (Câu 9)", q: "Tính: 93,5 × 8,9 và 33,95 : 3,5 lần lượt bằng:", opts: ["832,15 và 9,7", "83,215 và 9,7", "832,15 và 97", "823,15 và 9,07"], ans: 0, note: "60,8 + 578,842 = 639,642; 937,8 - 36,87 = 900,93; 93,5 × 8,9 = 832,15; 33,95 : 3,5 = 9,7." },
       { id: "m50", sub: "math", label: "Toán • Đề 1 (Câu 10)", q: "Khối 5 đặt mục tiêu quyên góp 4,2 triệu đồng, thực tế góp được 5,25 triệu đồng. Khối 5 đã góp vượt bao nhiêu phần trăm so với mục tiêu?", opts: ["25%", "125%", "20%", "15%"], ans: 0, note: "Tỉ số % đạt được: 5,25 : 4,2 × 100 = 125%. Vượt mục tiêu: 125% - 100% = 25%." },
       { id: "m51", sub: "math", label: "Toán • Đề 1 (Câu 11)", q: "Tính bằng cách thuận tiện: (8,45 + 11,25 + 15,36) - (8,25 + 12,36 + 5,45) = ?", opts: ["9", "6", "12", "8"], ans: 0, note: "(8,45 - 5,45) + (11,25 - 8,25) + (15,36 - 12,36) = 3 + 3 + 3 = 9." },
@@ -577,9 +634,9 @@
       { id: "m56", sub: "math", label: "Toán • Đề 2 (Câu 6)", q: "Trong 50 lần ném phi tiêu, Nam ném trúng đích 17 lần. Tỉ số giữa số lần ném trúng đích và tổng số lần ném là:", opts: ["17/50", "12/50", "50/17", "12/17"], ans: 0, note: "Tỉ số là 17/50." },
       { id: "m57", sub: "math", label: "Toán • Đề 2 (Câu 7)", q: "Tính: 651,74 + 165,5 và 707,3 - 347,85 lần lượt là:", opts: ["817,24 và 359,45", "817,24 và 369,45", "807,24 và 359,45", "816,24 và 359,55"], ans: 0, note: "651,74 + 165,5 = 817,24; 707,3 - 347,85 = 359,45 (và 4,24 × 5,6 = 23,744; 25,06 : 3,5 = 7,16)." },
       { id: "m58", sub: "math", label: "Toán • Đề 2 (Câu 8)", q: "Đổi đơn vị: 65 km² 4 ha = ... km² và 312 m² 6 dm² = ... dm²", opts: ["65,04 km² và 31 206 dm²", "65,4 km² và 31 260 dm²", "65,04 km² và 3 126 dm²", "65,4 km² và 31 206 dm²"], ans: 0, note: "65 km² 4 ha = 65,04 km²; 312 m² 6 dm² = 31 206 dm² (và 8,4 m = 840 cm; 3 tấn 5 yến = 3,05 tấn)." },
-      { id: "m59", sub: "math", label: "Toán • Hình học (Đề 2 - Câu 9a)", svg: "triangle_ahb_ahc", q: "Quan sát hình tam giác ABC có đường cao AH = 5 dm, BH = 7 dm, HC = 3,5 dm. Diện tích hình tam giác AHB là bao nhiêu?", opts: ["17,5 dm² (Khẳng định '35 dm²' là Sai)", "35 dm² (Khẳng định '35 dm²' là Đúng)", "8,75 dm²", "26,25 dm²"], ans: 0, note: "Diện tích tam giác AHB = 5 × 7 : 2 = 17,5 (dm²). Vậy câu 'có diện tích là 35 dm²' là Sai (S)." },
-      { id: "m60", sub: "math", label: "Toán • Hình học (Đề 2 - Câu 9b)", svg: "triangle_ahb_ahc", q: "Dựa vào hình vẽ trên, diện tích hình tam giác ABC bằng bao nhiêu và có bằng tổng diện tích hai tam giác AHB và AHC không?", opts: ["26,25 dm² — Đúng (bằng tổng diện tích AHB và AHC)", "26,25 dm² — Sai (không bằng tổng)", "17,5 dm² — Đúng", "52,5 dm² — Sai"], ans: 0, note: "S(AHB) = 17,5 dm²; S(AHC) = 5 × 3,5 : 2 = 8,75 dm²; S(ABC) = 5 × (7 + 3,5) : 2 = 26,25 dm² = 17,5 + 8,75 → Đúng (Đ)." },
-      { id: "m61", sub: "math", label: "Toán • Hình học (Đề 2 - Câu 10)", svg: "trapezoid_garden", q: "Mảnh vườn hình thang có đáy lớn 24 m, đáy bé 18 m, chiều cao 12 m. Biết 2/5 diện tích trồng hoa cúc, phần còn lại trồng hoa hồng. Diện tích trồng hoa hồng là:", opts: ["151,2 m²", "252 m²", "100,8 m²", "168 m²"], ans: 0, note: "S vườn = (24 + 18) × 12 : 2 = 252 m²; S hoa cúc = 252 × 2/5 = 100,8 m²; S hoa hồng = 252 - 100,8 = 151,2 m²." },
+      { id: "m59", sub: "geometry", label: "Hình học • Đề 2 (Câu 9a)", svg: "triangle_ahb_ahc", q: "Quan sát hình tam giác ABC có đường cao AH = 5 dm, BH = 7 dm, HC = 3,5 dm. Diện tích hình tam giác AHB là bao nhiêu?", opts: ["17,5 dm² (Khẳng định '35 dm²' là Sai)", "35 dm² (Khẳng định '35 dm²' là Đúng)", "8,75 dm²", "26,25 dm²"], ans: 0, note: "Diện tích tam giác AHB = 5 × 7 : 2 = 17,5 (dm²). Vậy câu 'có diện tích là 35 dm²' là Sai (S)." },
+      { id: "m60", sub: "geometry", label: "Hình học • Đề 2 (Câu 9b)", svg: "triangle_ahb_ahc", q: "Dựa vào hình vẽ trên, diện tích hình tam giác ABC bằng bao nhiêu và có bằng tổng diện tích hai tam giác AHB và AHC không?", opts: ["26,25 dm² — Đúng (bằng tổng diện tích AHB và AHC)", "26,25 dm² — Sai (không bằng tổng)", "17,5 dm² — Đúng", "52,5 dm² — Sai"], ans: 0, note: "S(AHB) = 17,5 dm²; S(AHC) = 5 × 3,5 : 2 = 8,75 dm²; S(ABC) = 5 × (7 + 3,5) : 2 = 26,25 dm² = 17,5 + 8,75 → Đúng (Đ)." },
+      { id: "m61", sub: "geometry", label: "Hình học • Đề 2 (Câu 10)", svg: "trapezoid_garden", q: "Mảnh vườn hình thang có đáy lớn 24 m, đáy bé 18 m, chiều cao 12 m. Biết 2/5 diện tích trồng hoa cúc, phần còn lại trồng hoa hồng. Diện tích trồng hoa hồng là:", opts: ["151,2 m²", "252 m²", "100,8 m²", "168 m²"], ans: 0, note: "S vườn = (24 + 18) × 12 : 2 = 252 m²; S hoa cúc = 252 × 2/5 = 100,8 m²; S hoa hồng = 252 - 100,8 = 151,2 m²." },
       { id: "m62", sub: "math", label: "Toán • Đề 2 (Câu 11)", q: "Tính bằng cách thuận tiện nhất: 0,56 × 4,7 + 5,3 × 0,56 = ?", opts: ["5,6", "56", "0,56", "5,06"], ans: 0, note: "0,56 × (4,7 + 5,3) = 0,56 × 10 = 5,6." },
 
       // ================= TIẾNG VIỆT (16 câu từ Đề 1 & Đề 2) =================
@@ -629,6 +686,27 @@
       { id: "s11", sub: "science", label: "Khoa học • Câu 11", q: "Vì sao không nên đun nấu bằng bếp than/gas trong phòng kín?", opts: ["Tiêu thụ hết ô-xi, sinh khí độc gây ngạt thở, nguy hiểm", "Làm hỏng sơn tường", "Tốn nhiều nhiên liệu", "Làm thức ăn nguội nhanh"], ans: 0, note: "Sinh khí độc như CO, CO₂ và thiếu ô-xi." },
       { id: "s13a", sub: "science", label: "Khoa học • Câu 13a", q: "Cây mọc lên từ hạt trải qua giai đoạn nào?", opts: ["Nảy mầm → Cây con → Cây trưởng thành", "Nảy chồi → Ra hoa → Kết quả", "Hạt → Rễ → Lá", "Cây con → Hạt → Nảy mầm"], ans: 0, note: "Nảy mầm → Cây con → Cây trưởng thành." },
       { id: "s13b", sub: "science", label: "Khoa học • Câu 13b", q: "Cây mọc lên từ rễ, thân lá trải qua giai đoạn nào?", opts: ["Nảy chồi → Cây con → Cây trưởng thành", "Nảy mầm → Cây con → Cây trưởng thành", "Thụ phấn → Tạo hạt", "Rụng lá → Ngủ đông"], ans: 0, note: "Nảy chồi → Cây con → Cây trưởng thành." },
+
+      // ================= HÌNH HỌC (29 câu: 10 câu cũ + 19 câu từ 06 đề thi Toán 5) =================
+      { id: "g_d1_c4", sub: "geometry", label: "Hình học • Đề 01 (Câu 4)", svg: "trapezoid", q: "Diện tích hình thang có độ dài đáy a, b và chiều cao c là:", opts: ["(a + b) × c : 2", "(a × b) × c : 2", "(a + c) × b : 2", "(b + c) × a : 2"], ans: 0, note: "Công thức diện tích hình thang: (a + b) × c : 2." },
+      { id: "g_d1_c6", sub: "geometry", label: "Hình học • Đề 01 (Câu 6)", svg: "triangle", q: "Một hình tam giác có độ dài cạnh đáy 3,36 cm và chiều cao là 2,5 cm. Cắt thành 3 hình tam giác có diện tích bằng nhau. Diện tích mỗi hình nhỏ (làm tròn đến hàng phần mười) là:", opts: ["1,4 cm²", "1,3 cm²", "1,5 cm²", "1,6 cm²"], ans: 0, note: "S tam giác = 3,36 × 2,5 : 2 = 4,2 cm². Mỗi hình nhỏ: 4,2 : 3 = 1,4 cm²." },
+      { id: "g_d1_b5", sub: "geometry", label: "Hình học • Đề 01 (Bài 5)", svg: "trapezoid", q: "Mảnh đất hình thang có hai đáy 10,5 m; 20,6 m và chiều cao 12,6 m. Dùng 1/3 diện tích trồng hoa. Diện tích trồng hoa là:", opts: ["65,31 m²", "195,93 m²", "130,62 m²", "97,965 m²"], ans: 0, note: "S hình thang = (10,5 + 20,6) × 12,6 : 2 = 195,93 m². S trồng hoa = 195,93 × 1/3 = 65,31 m²." },
+      { id: "g_d1_b6", sub: "geometry", label: "Hình học • Đề 01 (Bài 6)", svg: "tri_acute_height", q: "Quan sát hình vẽ (chiều cao 5 dm, cạnh đáy 25 cm). Diện tích của hình tam giác đó là:", opts: ["625 cm²", "125 cm²", "1 250 cm²", "62,5 cm²"], ans: 0, note: "Đổi 5 dm = 50 cm. Diện tích = 1/2 × 50 × 25 = 625 cm²." },
+      { id: "g_d2_c3", sub: "geometry", label: "Hình học • Đề 02 (Câu 3)", svg: "trap_abcd", q: "Cho hình thang ABCD (như hình vẽ). Hai đáy của hình thang ABCD là:", opts: ["AD và BC", "AB và CD", "AH và BC", "DC và BD"], ans: 0, note: "Hai đáy song song của hình thang ABCD là AD và BC." },
+      { id: "g_d2_c6", sub: "geometry", label: "Hình học • Đề 02 (Câu 6)", svg: "triangle", q: "Diện tích hình tam giác có chiều cao 2,5 cm và cạnh đáy 5,2 cm là:", opts: ["6,5 cm²", "13 cm²", "4,5 cm²", "10,5 cm²"], ans: 0, note: "S = 1/2 × 5,2 × 2,5 = 6,5 cm²." },
+      { id: "g_d2_b3", sub: "geometry", label: "Hình học • Đề 02 (Bài 3)", svg: "trap_abcd", q: "Trong hình vẽ hình thang ABCD có đường cao AH (như đề 02), số tam giác vuông đếm được là:", opts: ["4 tam giác vuông", "2 tam giác vuông", "3 tam giác vuông", "5 tam giác vuông"], ans: 0, note: "Đáp án Đề 02 – Bài 3: Hình vẽ có 4 tam giác vuông." },
+      { id: "g_d2_b5a", sub: "geometry", label: "Hình học • Đề 02 (Bài 5a)", svg: "trap_dim", q: "Tính diện tích hình thang có đáy bé 3,4 cm, đáy lớn 8 cm, chiều cao 4,2 cm:", opts: ["23,94 cm²", "47,88 cm²", "11,97 cm²", "24,94 cm²"], ans: 0, note: "S = (3,4 + 8) × 4,2 : 2 = 23,94 cm²." },
+      { id: "g_d2_b5b", sub: "geometry", label: "Hình học • Đề 02 (Bài 5b)", svg: "circle_r24", q: "Tính diện tích hình tròn có bán kính r = 2,4 m:", opts: ["18,0864 m²", "15,072 m²", "7,536 m²", "36,1728 m²"], ans: 0, note: "S = 3,14 × 2,4 × 2,4 = 18,0864 m²." },
+      { id: "g_d2_b6", sub: "geometry", label: "Hình học • Đề 02 (Bài 6)", svg: "trapezoid", q: "Mảnh đất hình thang có hai đáy 12 m, 20 m và chiều cao 15 m. Diện tích mảnh đất là:", opts: ["240 m²", "480 m²", "180 m²", "300 m²"], ans: 0, note: "S = (12 + 20) × 15 : 2 = 240 m²." },
+      { id: "g_d3_c7", sub: "geometry", label: "Hình học • Đề 03 (Câu 7)", svg: "rect", q: "Mảnh đất hình chữ nhật có chiều rộng 16 m, chiều dài 18,5 m. Dành 25% diện tích trồng rau. Diện tích trồng rau là:", opts: ["74 m²", "296 m²", "82,25 m²", "64 m²"], ans: 0, note: "S mảnh đất = 18,5 × 16 = 296 m². Trồng rau: 296 × 25% = 74 m²." },
+      { id: "g_d4_c5", sub: "geometry", label: "Hình học • Đề 04 (Câu 5)", svg: "circle", q: "Biển báo hình tròn đường kính 80 cm, sơn cả hai mặt. Diện tích cần sơn là:", opts: ["10 048 cm²", "5 024 cm²", "240 cm²", "40 cm²"], ans: 0, note: "r = 40 cm. 1 mặt = 3,14 × 40 × 40 = 5 024 cm². 2 mặt = 10 048 cm²." },
+      { id: "g_d5_b6a", sub: "geometry", label: "Hình học • Đề 05 (Bài 6a)", svg: "ring_blue", q: "Hình tròn màu xanh có bán kính 5 cm. Chu vi hình tròn màu xanh là:", opts: ["31,4 cm", "78,5 cm", "15,7 cm", "62,8 cm"], ans: 0, note: "C = 5 × 2 × 3,14 = 31,4 cm." },
+      { id: "g_d5_b6b", sub: "geometry", label: "Hình học • Đề 05 (Bài 6b)", svg: "ring_blue", q: "Hình tròn màu xanh có bán kính 5 cm. Diện tích hình tròn màu xanh là:", opts: ["78,5 cm²", "31,4 cm²", "153,86 cm²", "75,36 cm²"], ans: 0, note: "S xanh = 3,14 × 5 × 5 = 78,5 cm²." },
+      { id: "g_d5_b6c", sub: "geometry", label: "Hình học • Đề 05 (Bài 6c)", svg: "ring_blue", q: "Hình tròn lớn có bán kính 5 + 2 = 7 cm, bao quanh hình tròn xanh bán kính 5 cm. Diện tích phần màu trắng là:", opts: ["75,36 cm²", "153,86 cm²", "78,5 cm²", "12,56 cm²"], ans: 0, note: "S lớn = 3,14 × 7 × 7 = 153,86 cm². Phần trắng = 153,86 - 78,5 = 75,36 cm²." },
+      { id: "g_d5_b8", sub: "geometry", label: "Hình học • Đề 05 (Bài 8)", svg: "trapezoid", q: "Thửa ruộng hình thang có hai đáy 18 m và 32 m, chiều cao bằng trung bình cộng hai đáy. Diện tích thửa ruộng là:", opts: ["625 m²", "1 250 m²", "450 m²", "800 m²"], ans: 0, note: "h = (18 + 32) : 2 = 25 m. S = (18 + 32) × 25 : 2 = 625 m²." },
+      { id: "g_d6_b7", sub: "geometry", label: "Hình học • Đề 06 (Bài 7)", svg: "triangle", q: "Diện tích hình tam giác vuông có hai cạnh góc vuông là 7 dm và 4,1 dm là:", opts: ["14,35 dm²", "28,7 dm²", "11,1 dm²", "7,175 dm²"], ans: 0, note: "S = 7 × 4,1 : 2 = 14,35 dm²." },
+      { id: "g_d6_b8", sub: "geometry", label: "Hình học • Đề 06 (Bài 8)", svg: "circles_ab", q: "Đường tròn tâm O có đường kính AB = 8 cm; hai đường tròn nhỏ có đường kính OA và OB. Bán kính mỗi đường tròn nhỏ là:", opts: ["2 cm", "4 cm", "8 cm", "1 cm"], ans: 0, note: "OA = OB = 4 cm → bán kính mỗi đường tròn nhỏ là 4 : 2 = 2 cm." },
+      { id: "g_d6_b9", sub: "geometry", label: "Hình học • Đề 06 (Bài 9)", svg: "rect", q: "Vườn chữ nhật chu vi 60 m, dài hơn rộng 4 m; ở giữa có bồn hoa tròn đường kính 2 m. Diện tích phần trồng rau là:", opts: ["217,86 m²", "221 m²", "214,72 m²", "224,14 m²"], ans: 0, note: "Nửa chu vi 30 m → dài 17 m, rộng 13 m → S vườn = 221 m². S bồn hoa = 3,14 × 1 × 1 = 3,14 m². Còn lại: 221 - 3,14 = 217,86 m²." },
 
       // ================= TIẾNG ANH (5 câu) =================
       { id: "e1", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What ____ your friend do in his free time?", opts: ["does", "do", "is", "are"], ans: 0, note: "Chủ ngữ số ít (your friend) dùng 'does'." },
@@ -911,6 +989,7 @@
       const counts = {
         all: QUESTIONS.length,
         math: QUESTIONS.filter(q => q.sub === "math").length,
+        geometry: QUESTIONS.filter(q => q.sub === "geometry").length,
         vietnamese: QUESTIONS.filter(q => q.sub === "vietnamese").length,
         it: QUESTIONS.filter(q => q.sub === "it").length,
         history: QUESTIONS.filter(q => q.sub === "history").length,
@@ -920,6 +999,7 @@
       const labels = {
         all: `Tất cả (${counts.all})`,
         math: `Toán (${counts.math})`,
+        geometry: `Hình học (${counts.geometry})`,
         vietnamese: `Tiếng Việt (${counts.vietnamese})`,
         it: `Tin học (${counts.it})`,
         history: `Sử & Địa (${counts.history})`,
@@ -1006,6 +1086,7 @@
     function renderTracker() {
       const subs = [
         { key: "math", name: "Toán" },
+        { key: "geometry", name: "Hình học" },
         { key: "vietnamese", name: "Tiếng Việt" },
         { key: "it", name: "Tin học" },
         { key: "history", name: "Sử & Địa" },
