@@ -308,6 +308,42 @@
       font-size: 0.86rem;
       color: var(--muted);
     }
+  
+    .practice-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .practice-bar select {
+      font: inherit;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .badge-priority {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .explain.wrong-explain {
+      background: var(--bad-soft);
+      border-left-color: var(--bad);
+      color: #7f1d1d;
+    }
+
   </style>
 </head>
 <body>
@@ -339,6 +375,7 @@
       </div>
       <div class="modes" id="modeTabs">
         <button class="active" data-mode="instant">Từng câu (Chấm ngay)</button>
+        <button data-mode="practice10">Luyện 10 câu (Ưu tiên câu sai)</button>
         <button data-mode="exam">Đề thi tổng hợp</button>
         <button class="ghost" id="btnSpeakingTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Luyện Nói (18 bài)</button>
       </div>
@@ -368,6 +405,7 @@
     </section>
 
     <section id="quizSection">
+      <div class="card hidden" id="practice10Bar"></div>
       <div class="card" id="quizCard"></div>
       <div class="card" id="examSummary" style="display:none;"></div>
       <div class="card">
@@ -405,7 +443,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "on_tap_lop_5_state_v9_shuffled";
+    const STORAGE_KEY = "on_tap_lop_5_state_v10_practice10";
     const safeStorage = (() => {
       const mem = {};
       return {
@@ -981,7 +1019,9 @@
       speakingTopics: {},
       sessions: [],
       streak: 0,
-      lastDate: ""
+      lastDate: "",
+      practiceCount: 10,
+      practiceSession: null
     };
 
     function updateTabCounts() {
@@ -1075,7 +1115,71 @@
       } catch (_) {}
     }
 
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildPractice10Session(subKey, count) {
+      const targetCount = Number(count) || 10;
+      const basePool = subKey === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sub === subKey);
+      const source = basePool.length ? basePool : QUESTIONS.slice();
+
+      const wrongPool = source.filter(q => state.wrongIds.includes(q.id));
+      const otherPool = source.filter(q => !state.wrongIds.includes(q.id));
+
+      const pickedWrong = shuffleArray(wrongPool).slice(0, targetCount);
+      const needed = Math.max(0, targetCount - pickedWrong.length);
+      const pickedOther = shuffleArray(otherPool).slice(0, needed);
+
+      const priorityIds = pickedWrong.map(q => q.id);
+      const combined = shuffleArray([...pickedWrong, ...pickedOther]);
+
+      const questions = combined.map(q => {
+        const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+        const shuffledOpts = shuffleArray(indexed);
+        const newAns = shuffledOpts.findIndex(o => o.isCorrect);
+        return {
+          ...q,
+          opts: shuffledOpts.map(o => o.text),
+          ans: newAns,
+          isPriorityWrong: priorityIds.includes(q.id)
+        };
+      });
+
+      state.practiceSession = {
+        sub: subKey,
+        count: targetCount,
+        priorityCount: priorityIds.length,
+        questions,
+        answers: {},
+        submitted: false
+      };
+      state.index = 0;
+    }
+
+    function ensurePractice10Session(forceRebuild = false) {
+      const targetCount = Number(state.practiceCount) || 10;
+      if (
+        forceRebuild ||
+        !state.practiceSession ||
+        state.practiceSession.sub !== state.sub ||
+        state.practiceSession.count !== targetCount
+      ) {
+        buildPractice10Session(state.sub, targetCount);
+      }
+      return state.practiceSession;
+    }
+
     function getPool() {
+      if (state.mode === "practice10") {
+        const sess = ensurePractice10Session(false);
+        return sess.questions;
+      }
       let pool = QUESTIONS;
       if (state.sub !== "all") pool = pool.filter(q => q.sub === state.sub);
       if (state.wrongOnly) pool = pool.filter(q => state.wrongIds.includes(q.id));
@@ -1141,10 +1245,18 @@
     function updateStats() {
       const pool = getPool();
       let ok = 0, bad = 0;
-      pool.forEach(q => {
-        if (state.answers[q.id] === undefined) return;
-        if (state.answers[q.id] === q.ans) ok++; else bad++;
-      });
+      if (state.mode === "practice10" && state.practiceSession) {
+        const ansMap = state.practiceSession.answers || {};
+        pool.forEach(q => {
+          if (ansMap[q.id] === undefined) return;
+          if (ansMap[q.id] === q.ans) ok++; else bad++;
+        });
+      } else {
+        pool.forEach(q => {
+          if (state.answers[q.id] === undefined) return;
+          if (state.answers[q.id] === q.ans) ok++; else bad++;
+        });
+      }
       document.getElementById("statProgress").textContent = `${ok + bad}/${pool.length}`;
       document.getElementById("statCorrect").textContent = ok;
       document.getElementById("statWrong").textContent = bad;
@@ -1152,11 +1264,74 @@
       renderTracker();
     }
 
+    function renderPractice10Bar() {
+      const bar = document.getElementById("practice10Bar");
+      if (state.mode !== "practice10") {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+      const sess = ensurePractice10Session(false);
+      const ansMap = sess.answers || {};
+      let done = 0, ok = 0;
+      sess.questions.forEach(q => {
+        if (ansMap[q.id] !== undefined) {
+          done++;
+          if (ansMap[q.id] === q.ans) ok++;
+        }
+      });
+      const score10 = sess.questions.length ? ((ok / sess.questions.length) * 10).toFixed(1) : "0.0";
+      const subLabels = {
+        all: "Tất cả môn",
+        math: "Toán",
+        geometry: "Hình học",
+        vietnamese: "Tiếng Việt",
+        it: "Tin học",
+        history: "Sử & Địa",
+        science: "Khoa học",
+        english: "Tiếng Anh"
+      };
+      bar.innerHTML = `
+        <div class="practice-bar" style="margin-bottom:0;">
+          <div>
+            <strong>Chế độ Luyện ${sess.questions.length} câu</strong> • Môn: <strong>${subLabels[state.sub] || state.sub}</strong>
+            <span class="badge-priority">Ưu tiên câu sai cũ: ${sess.priorityCount}/${sess.questions.length}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <label style="font-size:0.9rem;">Số câu:
+              <select id="selPracticeCount">
+                <option value="10" ${state.practiceCount === 10 ? "selected" : ""}>10 câu</option>
+                <option value="15" ${state.practiceCount === 15 ? "selected" : ""}>15 câu</option>
+                <option value="20" ${state.practiceCount === 20 ? "selected" : ""}>20 câu</option>
+              </select>
+            </label>
+            <button type="button" class="primary" id="btnRebuildPractice10">↻ Tạo lượt mới (trộn lại)</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:0.92rem;color:var(--muted);">
+          Đã làm: <strong>${done}/${sess.questions.length}</strong> • Đúng: <strong style="color:var(--ok)">${ok}</strong> • Điểm quy đổi: <strong>${score10}/10</strong>
+        </div>
+      `;
+      document.getElementById("selPracticeCount").onchange = (e) => {
+        state.practiceCount = Number(e.target.value) || 10;
+        buildPractice10Session(state.sub, state.practiceCount);
+        document.getElementById("examSummary").style.display = "none";
+        updateStats(); renderPractice10Bar(); renderQuiz(); renderGrid();
+      };
+      document.getElementById("btnRebuildPractice10").onclick = () => {
+        buildPractice10Session(state.sub, state.practiceCount);
+        document.getElementById("examSummary").style.display = "none";
+        updateStats(); renderPractice10Bar(); renderQuiz(); renderGrid();
+      };
+    }
+
     function renderQuiz() {
+      renderPractice10Bar();
       const pool = getPool();
       if (state.index >= pool.length) state.index = 0;
       const item = pool[state.index];
-      const picked = state.answers[item.id];
+      const isP10 = state.mode === "practice10" && state.practiceSession;
+      const picked = isP10 ? state.practiceSession.answers[item.id] : state.answers[item.id];
       const card = document.getElementById("quizCard");
 
       const passageHtml = (item.passage && PASSAGES[item.passage])
@@ -1169,7 +1344,7 @@
 
       const optsHtml = item.opts.map((opt, idx) => {
         let cls = "opt";
-        if (state.mode === "instant" && picked !== undefined) {
+        if ((state.mode === "instant" || isP10) && picked !== undefined) {
           if (idx === item.ans) cls += " correct";
           else if (idx === picked) cls += " wrong";
         } else if (state.mode === "exam" && picked === idx) {
@@ -1180,13 +1355,23 @@
       }).join("");
 
       const speakBtn = item.sub === "english" ? `<button type="button" id="btnSpeakQ">🔊 Nghe câu hỏi</button>` : "";
-      const noteHtml = (state.mode === "instant" && picked !== undefined)
-        ? `<div class="explain"><strong>Gợi ý / Đáp án:</strong> ${item.note}</div>`
+      const correctLetter = ["A", "B", "C", "D"][item.ans];
+      let noteHtml = "";
+      if ((state.mode === "instant" || isP10) && picked !== undefined) {
+        if (picked === item.ans) {
+          noteHtml = `<div class="explain"><strong>Chính xác!</strong> ${item.note}</div>`;
+        } else {
+          noteHtml = `<div class="explain wrong-explain"><strong>Chưa đúng — Đáp án đúng là ${correctLetter}.</strong><br/><strong>Diễn giải / Giải thích:</strong> ${item.note}</div>`;
+        }
+      }
+
+      const priorityBadge = (isP10 && item.isPriorityWrong)
+        ? `<span class="badge-priority">Câu sai lần trước</span>`
         : "";
 
       card.innerHTML = `
         <div class="q-meta">
-          <span>${item.label}</span>
+          <span>${item.label}${priorityBadge}</span>
           <span>Câu ${state.index + 1} / ${pool.length}</span>
         </div>
         ${passageHtml}
@@ -1201,21 +1386,25 @@
             ${speakBtn}
           </div>
           ${state.mode === "exam" ? `<button type="button" class="primary" id="btnSubmitExam">Nộp bài</button>` : ""}
+          ${isP10 ? `<button type="button" class="primary" id="btnFinishP10">Chấm điểm lượt này</button>` : ""}
         </div>
       `;
 
       card.querySelectorAll("[data-pick]").forEach(btn => {
         btn.addEventListener("click", () => {
           const idx = Number(btn.dataset.pick);
+          const isCorrect = idx === item.ans;
           state.answers[item.id] = idx;
-          if (idx === item.ans) {
+          if (isP10) state.practiceSession.answers[item.id] = idx;
+
+          if (isCorrect) {
             state.wrongIds = state.wrongIds.filter(id => id !== item.id);
             beep(true);
           } else {
             if (!state.wrongIds.includes(item.id)) state.wrongIds.push(item.id);
             beep(false);
           }
-          recordSession("Trắc nghiệm", `${item.label}: ${idx === item.ans ? "Đúng" : "Sai"}`);
+          recordSession(isP10 ? "Luyện 10 câu" : "Trắc nghiệm", `${item.label}: ${isCorrect ? "Đúng" : "Sai"}`);
           saveProgress();
           updateStats();
           renderQuiz();
@@ -1240,13 +1429,40 @@
           saveProgress(); renderTracker();
         };
       }
+      if (document.getElementById("btnFinishP10")) {
+        document.getElementById("btnFinishP10").onclick = () => {
+          const ansMap = state.practiceSession.answers || {};
+          let ok = 0;
+          const wrongList = [];
+          pool.forEach((q, idx) => {
+            if (ansMap[q.id] === q.ans) ok++;
+            else wrongList.push({ idx: idx + 1, q, picked: ansMap[q.id] });
+          });
+          const score10 = ((ok / pool.length) * 10).toFixed(1);
+          const box = document.getElementById("examSummary");
+          box.style.display = "block";
+          const wrongHtml = wrongList.length
+            ? `<ul style="margin:8px 0 0;padding-left:18px;">` + wrongList.map(w => {
+                const corrLetter = ["A", "B", "C", "D"][w.q.ans];
+                return `<li><strong>Câu ${w.idx} (${w.q.label}):</strong> Đáp án đúng <strong>${corrLetter}</strong> — ${w.q.note}</li>`;
+              }).join("") + `</ul>`
+            : `<div style="color:var(--ok);margin-top:6px;">Tuyệt vời! Bạn làm đúng hết lượt này.</div>`;
+          box.innerHTML = `
+            <div><strong>Bảng điểm Luyện ${pool.length} câu:</strong> Đúng <strong>${ok}/${pool.length}</strong> • Điểm: <strong>${score10}/10</strong></div>
+            ${wrongHtml}
+          `;
+          recordSession("Luyện 10 câu", `Đúng ${ok}/${pool.length} (${score10}/10)`);
+          saveProgress(); renderTracker();
+        };
+      }
     }
 
     function renderGrid() {
       const pool = getPool();
       const grid = document.getElementById("gridPicker");
+      const isP10 = state.mode === "practice10" && state.practiceSession;
       grid.innerHTML = pool.map((q, i) => {
-        const picked = state.answers[q.id];
+        const picked = isP10 ? state.practiceSession.answers[q.id] : state.answers[q.id];
         let cls = i === state.index ? "active" : "";
         if (picked !== undefined) cls += picked === q.ans ? " done" : " wrong-pick";
         return `<button class="${cls}" data-go="${i}">${i + 1}</button>`;
@@ -1374,6 +1590,10 @@
         btn.classList.add("active");
         state.sub = btn.dataset.sub;
         state.index = 0;
+        document.getElementById("examSummary").style.display = "none";
+        if (state.mode === "practice10") {
+          buildPractice10Session(state.sub, state.practiceCount);
+        }
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
@@ -1385,10 +1605,14 @@
         document.querySelectorAll("#modeTabs button[data-mode]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.mode = btn.dataset.mode;
+        state.index = 0;
         document.getElementById("examSummary").style.display = "none";
+        if (state.mode === "practice10") {
+          buildPractice10Session(state.sub, state.practiceCount);
+        }
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
-        renderQuiz(); renderGrid();
+        updateStats(); renderQuiz(); renderGrid();
       };
     });
 
