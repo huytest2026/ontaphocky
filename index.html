@@ -120,6 +120,12 @@
       margin-bottom: 4px;
       display: block;
     }
+    .question-image-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 14px; text-align: center;
+    }
+    .question-image-box img { max-width: 100%; max-height: 560px; object-fit: contain; border-radius: 8px; }
+    .question-image-caption { color: var(--muted); font-size: .82rem; margin-top: 5px; }
     .svg-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -250,6 +256,17 @@
       user-select: none;
     }
     .blank.revealed { color: var(--primary); background: transparent; font-weight: 700; }
+    .advanced-topic-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+    .advanced-topic-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:9px; }
+    .advanced-topic-btn { text-align:left; padding:12px; border:1px solid var(--border); border-radius:12px; background:#f8fafc; min-height:76px; }
+    .advanced-topic-btn.active { border:2px solid var(--primary); background:var(--primary-soft); color:var(--primary); }
+    .advanced-topic-btn:disabled { opacity:.7; cursor:not-allowed; }
+    .advanced-topic-btn strong { display:block; margin-bottom:4px; }
+    .advanced-topic-btn small { color:var(--muted); }
+    .advanced-topic-note { margin-top:12px; padding:10px 12px; border-radius:10px; background:#fff7ed; color:#9a3412; font-size:.9rem; }
+    .question-image-box { margin:12px 0 16px; text-align:center; }
+    .question-image-box img { max-width:100%; max-height:420px; object-fit:contain; border-radius:10px; border:1px solid var(--border); }
+    .question-image-caption { font-size:.82rem; color:var(--muted); margin-top:5px; }
     .hidden { display: none !important; }
 
     .tracker-card {
@@ -387,21 +404,6 @@
       border-radius: 12px;
     }
 
-
-    /* Toán nâng cao: isolated module */
-    .advanced-math-wrap{display:grid;gap:14px}
-    .advanced-math-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--border);padding:12px;border-radius:12px}
-    .advanced-math-toolbar select,.advanced-math-toolbar input{font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:#fff;max-width:100%}
-    .advanced-math-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px;align-items:start}
-    .advanced-math-page{background:#eef2f7;border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;overflow:auto}
-    .advanced-math-page img{display:block;margin:auto;max-width:100%;height:auto;max-height:78vh;object-fit:contain;transform-origin:top center}
-    .advanced-math-side{display:grid;gap:12px}
-    .advanced-math-note{width:100%;min-height:110px;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit}
-    .advanced-math-page-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
-    .advanced-math-page-grid button{padding:6px 2px;font-size:.82rem}
-    .advanced-math-page-grid button.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-    .advanced-math-step{background:#eff6ff;border-left:4px solid var(--primary);padding:10px 12px;border-radius:8px;font-size:.93rem}
-    @media(max-width:760px){.advanced-math-layout{grid-template-columns:1fr}.advanced-math-page img{max-height:none}}
   </style>
 </head>
 <body>
@@ -409,7 +411,7 @@
     <div class="header-inner">
       <div>
         <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
-        <div class="subtitle">Toán • Hình học (SVG) • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
+        <div class="subtitle">Toán • Hình học (SVG) • Toán nâng cao lớp 5 • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
       </div>
       <div class="header-actions">
         <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
@@ -425,6 +427,7 @@
         <button class="active" data-sub="all">Tất cả</button>
         <button data-sub="math">Toán</button>
         <button data-sub="geometry">Hình học</button>
+        <button data-sub="advanced_math">Toán nâng cao lớp 5</button>
         <button data-sub="vietnamese">Tiếng Việt</button>
         <button data-sub="it">Tin học</button>
         <button data-sub="history">Sử &amp; Địa</button>
@@ -437,7 +440,6 @@
         <button data-mode="exam">Đề thi tổng hợp</button>
         <button class="ghost" id="btnGrammarTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Ngữ pháp (300 câu)</button>
         <button class="ghost" id="btnSpeakingTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">Luyện Nói (18 bài)</button>
-        <button class="ghost" id="btnAdvancedMathTab" style="color:#17253a;border-color:#cbd5e1;background:#fff;">📚 Toán nâng cao lớp 5 (72 trang)</button>
       </div>
     </div>
 
@@ -466,6 +468,15 @@
 
     <section id="quizSection">
       <div class="card hidden" id="practice10Bar"></div>
+      <section class="card hidden" id="advancedTopicPanel" aria-label="Chọn chủ đề Toán nâng cao">
+        <div class="advanced-topic-head">
+          <div><h2 style="margin:0 0 4px;">Toán nâng cao lớp 5 – Chọn chủ đề ôn luyện</h2>
+          <div class="history-note" id="advancedTopicMeta"></div></div>
+          <button type="button" class="primary" id="btnAdvancedAll">Ôn tất cả chủ đề</button>
+        </div>
+        <div class="advanced-topic-grid" id="advancedTopicGrid"></div>
+        <div class="advanced-topic-note" id="advancedTopicNote"></div>
+      </section>
       <div class="card" id="quizCard"></div>
       <div class="card" id="examSummary" style="display:none;"></div>
       <div class="card">
@@ -499,58 +510,6 @@
 
       <div class="topic-grid" id="topicGrid"></div>
       <div id="topicContent"></div>
-    </section>
-
-    <section id="advancedMathSection" class="card hidden">
-      <div class="advanced-math-wrap">
-        <div>
-          <h2 style="margin:0 0 5px;">📚 TOÁN NÂNG CAO LỚP 5</h2>
-          <div class="history-note">Toàn bộ 72 trang tài liệu gốc được giữ nguyên, gồm câu hỏi, bảng biểu và hình vẽ hình học. Chọn trang để phóng to và làm bài.</div>
-        </div>
-        <div class="advanced-math-toolbar">
-          <label>Chuyên đề <select id="amChapter"></select></label>
-          <label>Đến trang <input id="amPageInput" type="number" min="1" max="72" value="1" style="width:76px"></label>
-          <button type="button" id="amPrev">← Trang trước</button>
-          <button type="button" class="primary" id="amNext">Trang tiếp →</button>
-          <button type="button" id="amZoomOut">− Thu nhỏ</button>
-          <button type="button" id="amZoomIn">＋ Phóng to</button>
-          <button type="button" id="amRandom">🎲 Trang ngẫu nhiên</button>
-          <button type="button" id="amTest">📝 Tạo lượt ôn 10 trang</button>
-        </div>
-        <div class="advanced-math-layout">
-          <div>
-            <div class="advanced-math-page">
-              <div class="q-meta"><strong id="amPageTitle">Trang 1/72</strong><span id="amChapterName"></span></div>
-              <img id="amPageImage" src="toan_nang_cao_assets/trang-01.jpg" alt="Trang 1 tài liệu Toán nâng cao lớp 5">
-            </div>
-            <div class="advanced-math-page-grid" id="amPageGrid" style="margin-top:10px;"></div>
-          </div>
-          <div class="advanced-math-side">
-            <div class="card" style="margin:0;padding:14px;">
-              <strong>✍️ Khu vực tự giải</strong>
-              <p class="history-note">Ghi các bước làm của em theo đúng bài trong trang đang xem. Nội dung được lưu riêng, không ảnh hưởng dữ liệu các môn khác.</p>
-              <textarea id="amWork" class="advanced-math-note" placeholder="Bước 1: Đọc đề, xác định dữ kiện...&#10;Bước 2: Chọn phép tính / công thức...&#10;Bước 3: Tính và ghi đáp số..."></textarea>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                <button type="button" class="primary" id="amSaveWork">Lưu bài làm</button>
-                <button type="button" id="amMarkDone">✓ Đánh dấu đã học</button>
-              </div>
-              <div class="history-note" id="amSaveStatus" style="margin-top:8px;"></div>
-            </div>
-            <div class="card" style="margin:0;padding:14px;">
-              <strong>💡 Khung gợi ý giải từng bước</strong>
-              <div class="advanced-math-step" style="margin-top:9px;"><b>Bước 1 – Phân tích:</b> Đọc kỹ yêu cầu; gạch chân dữ kiện, đơn vị và điều cần tìm.</div>
-              <div class="advanced-math-step" style="margin-top:8px;"><b>Bước 2 – Chọn cách giải:</b> Xác định dạng toán/chuyên đề và công thức phù hợp; vẽ sơ đồ nếu cần.</div>
-              <div class="advanced-math-step" style="margin-top:8px;"><b>Bước 3 – Trình bày:</b> Viết phép tính theo thứ tự, ghi đơn vị ở kết quả trung gian.</div>
-              <div class="advanced-math-step" style="margin-top:8px;"><b>Bước 4 – Kiểm tra:</b> Thử lại kết quả, kiểm tra đơn vị và trả lời đúng câu hỏi.</div>
-              <p class="history-note" style="margin:10px 0 0;">Lưu ý: đây là khung hướng dẫn chung. Đáp án chi tiết cho từng câu cần được biên soạn và đối chiếu riêng; chương trình không tự suy đoán đáp án từ ảnh chụp.</p>
-            </div>
-            <div class="card" style="margin:0;padding:14px;">
-              <strong>Tiến độ chuyên đề</strong>
-              <div id="amProgress" class="history-note" style="margin-top:7px;"></div>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section id="grammarSection" class="card hidden">
@@ -716,6 +675,17 @@
       }
     };
 
+    // Các chủ đề được sắp theo mục lục và trang trong sách gốc (72 trang).
+    const ADVANCED_TOPICS = [
+      { id:"book_t1", title:"Chủ đề 1: Số và so sánh số", pages:"Trang 1–16" },
+      { id:"book_t2", title:"Chủ đề 2: Các phép tính", pages:"Trang 17–34" },
+      { id:"book_t3", title:"Chủ đề 3: Hình học", pages:"Trang 35–49" },
+      { id:"book_t4", title:"Chủ đề 4: Đo lường", pages:"Trang 50–55" },
+      { id:"book_t5", title:"Chủ đề 5: Yếu tố thống kê và xác suất", pages:"Trang 56–57" },
+      { id:"book_t6", title:"Chủ đề 6: Vận dụng toán học", pages:"Trang 58–70" },
+      { id:"book_t7", title:"Chủ đề 7: Giải trí toán học", pages:"Trang 71–72" }
+    ];
+
     const QUESTIONS = [
       // ================= LỊCH SỬ & ĐỊA LÍ (22 câu) =================
       { id: "h1", sub: "history", label: "Sử & Địa • Câu 1", q: "Việt Nam nằm ở khu vực nào của châu Á?", opts: ["Đông Á", "Tây Á", "Nam Á", "Đông Nam Á"], ans: 3, note: "Đông Nam Á." },
@@ -875,6 +845,11 @@
       { id: "g_d6_b7", sub: "geometry", label: "Hình học • Đề 06 (Bài 7)", svg: "triangle", q: "Diện tích hình tam giác vuông có hai cạnh góc vuông là 7 dm và 4,1 dm là:", opts: ["28,7 dm²", "7,175 dm²", "14,35 dm²", "11,1 dm²"], ans: 2, note: "S = 7 × 4,1 : 2 = 14,35 dm²." },
       { id: "g_d6_b8", sub: "geometry", label: "Hình học • Đề 06 (Bài 8)", svg: "circles_ab", q: "Đường tròn tâm O có đường kính AB = 8 cm; hai đường tròn nhỏ có đường kính OA và OB. Bán kính mỗi đường tròn nhỏ là:", opts: ["4 cm", "2 cm", "8 cm", "1 cm"], ans: 1, note: "OA = OB = 4 cm → bán kính mỗi đường tròn nhỏ là 4 : 2 = 2 cm." },
       { id: "g_d6_b9", sub: "geometry", label: "Hình học • Đề 06 (Bài 9)", svg: "rect", q: "Vườn chữ nhật chu vi 60 m, dài hơn rộng 4 m; ở giữa có bồn hoa tròn đường kính 2 m. Diện tích phần trồng rau là:", opts: ["214,72 m²", "217,86 m²", "224,14 m²", "221 m²"], ans: 1, note: "Nửa chu vi 30 m → dài 17 m, rộng 13 m → S vườn = 221 m². S bồn hoa = 3,14 × 1 × 1 = 3,14 m². Còn lại: 221 - 3,14 = 217,86 m²." },
+      // ================= TOÁN NÂNG CAO LỚP 5 (trích từ tài liệu 72 trang) =================
+      { id: "adv_geo_02", sub: "advanced_math", bookTopic: "book_t3", label: "Toán nâng cao • Hình học • Bài 2 (trang 35)", q: "Một khối hộp chữ nhật kích thước 4 cm × 7 cm × 5 cm được sơn cả 6 mặt. Người ta cắt khối hộp đó thành các khối lập phương nhỏ cạnh 1 cm. Có bao nhiêu khối lập phương nhỏ được sơn đúng 3 mặt?", opts: ["4 khối", "6 khối", "8 khối", "12 khối"], ans: 2, note: "Chỉ các khối lập phương nhỏ nằm ở 8 đỉnh của khối hộp mới được sơn đúng 3 mặt. Vậy có 8 khối." },
+      { id: "adv_geo_52", sub: "advanced_math", bookTopic: "book_t3", label: "Toán nâng cao • Hình học • Bài 52 (trang 43)", image: "toan_nang_cao_assets/hinh_bai52.jpg", q: "Hình vuông có cạnh 8 cm. Bốn cung tròn trong hình là bốn phần tư đường tròn có bán kính bằng nửa cạnh hình vuông. Diện tích phần gạch chéo ở giữa bằng bao nhiêu? (Lấy π = 3,14)", opts: ["13,76 cm²", "16 cm²", "32 cm²", "50,24 cm²"], ans: 0, note: "Diện tích hình vuông: 8 × 8 = 64 cm². Bốn phần tư đường tròn ghép thành một hình tròn bán kính 4 cm, diện tích là 3,14 × 4 × 4 = 50,24 cm². Phần gạch chéo: 64 − 50,24 = 13,76 cm²." },
+      { id: "adv_measure_42", sub: "advanced_math", bookTopic: "book_t4", label: "Toán nâng cao • Đo lường và thể tích • Bài 42 (trang 42)", q: "Các hộp phụ tùng xe máy là hình lập phương cạnh 25 cm. Xếp các hộp vào thùng hình hộp chữ nhật kích thước 2,5 m × 2 m × 1,5 m. Hỏi cần ít nhất bao nhiêu thùng để xếp hết 5 500 hộp?", opts: ["10 thùng", "11 thùng", "12 thùng", "13 thùng"], ans: 2, note: "Đổi ra xăng-ti-mét: thùng có kích thước 250 × 200 × 150 cm. Số hộp xếp được trong một thùng: (250 : 25) × (200 : 25) × (150 : 25) = 10 × 8 × 6 = 480 hộp. 5 500 : 480 = 11 dư, nên cần 12 thùng." },
+
       // ================= TIẾNG ANH (5 câu) =================
       { id: "e1", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What ____ your friend do in his free time?", opts: ["are", "is", "do", "does"], ans: 3, note: "Chủ ngữ số ít (your friend) dùng 'does'." },
       { id: "e2", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "She ____ to be a doctor in the future.", opts: ["are", "wanting", "like", "would like"], ans: 3, note: "Would like to be + nghề nghiệp: muốn trở thành..." },
@@ -1135,6 +1110,7 @@
 
     const state = {
       sub: "all",
+      advancedTopic: "all",
       mode: "instant",
       wrongOnly: false,
       sound: true,
@@ -1165,6 +1141,7 @@
         all: QUESTIONS.length,
         math: QUESTIONS.filter(q => q.sub === "math").length,
         geometry: QUESTIONS.filter(q => q.sub === "geometry").length,
+        advanced_math: QUESTIONS.filter(q => q.sub === "advanced_math").length,
         vietnamese: QUESTIONS.filter(q => q.sub === "vietnamese").length,
         it: QUESTIONS.filter(q => q.sub === "it").length,
         history: QUESTIONS.filter(q => q.sub === "history").length,
@@ -1175,6 +1152,7 @@
         all: `Tất cả (${counts.all})`,
         math: `Toán (${counts.math})`,
         geometry: `Hình học (${counts.geometry})`,
+        advanced_math: `Toán nâng cao lớp 5 (${counts.advanced_math})`,
         vietnamese: `Tiếng Việt (${counts.vietnamese})`,
         it: `Tin học (${counts.it})`,
         history: `Sử & Địa (${counts.history})`,
@@ -1266,12 +1244,14 @@
 
     function buildPractice10Session(subKey, count) {
       const targetCount = Number(count) || 10;
-      const basePool = subKey === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sub === subKey);
-      const source = basePool.length ? basePool : QUESTIONS.slice();
-
+      let basePool = subKey === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sub === subKey);
+      if (subKey === "advanced_math" && state.advancedTopic !== "all") {
+        basePool = basePool.filter(q => q.bookTopic === state.advancedTopic);
+      }
+      const isFilteredAdvanced = subKey === "advanced_math" && state.advancedTopic !== "all";
+      const source = isFilteredAdvanced ? basePool : (basePool.length ? basePool : QUESTIONS.slice());
       const wrongPool = source.filter(q => state.wrongIds.includes(q.id));
       const otherPool = source.filter(q => !state.wrongIds.includes(q.id));
-
       const pickedWrong = shuffleArray(wrongPool).slice(0, targetCount);
       const needed = Math.max(0, targetCount - pickedWrong.length);
       const pickedOther = shuffleArray(otherPool).slice(0, needed);
@@ -1322,14 +1302,18 @@
       }
       let pool = QUESTIONS;
       if (state.sub !== "all") pool = pool.filter(q => q.sub === state.sub);
+      if (state.sub === "advanced_math" && state.advancedTopic !== "all") {
+        pool = pool.filter(q => q.bookTopic === state.advancedTopic);
+      }
       if (state.wrongOnly) pool = pool.filter(q => state.wrongIds.includes(q.id));
-      return pool.length ? pool : QUESTIONS;
+      return pool.length ? pool : (state.sub === "advanced_math" ? [] : QUESTIONS);
     }
 
     function renderTracker() {
       const subs = [
         { key: "math", name: "Toán" },
         { key: "geometry", name: "Hình học" },
+        { key: "advanced_math", name: "Toán nâng cao lớp 5" },
         { key: "vietnamese", name: "Tiếng Việt" },
         { key: "it", name: "Tin học" },
         { key: "history", name: "Sử & Địa" },
@@ -1472,19 +1456,68 @@
       };
     }
 
+    function renderAdvancedTopicPanel() {
+      const panel = document.getElementById("advancedTopicPanel");
+      if (!panel) return;
+      const active = state.sub === "advanced_math";
+      panel.classList.toggle("hidden", !active);
+      if (!active) return;
+      const allQuestions = QUESTIONS.filter(q => q.sub === "advanced_math");
+      const doneIds = new Set(Object.keys(state.answers).filter(id => state.answers[id] !== undefined));
+      const totalDone = allQuestions.filter(q => doneIds.has(q.id)).length;
+      document.getElementById("advancedTopicMeta").textContent =
+        `${allQuestions.length} câu đã được nhập trong ngân hàng hiện tại • ${totalDone} câu đã làm. Chọn chủ đề để lọc câu hỏi.`;
+      const grid = document.getElementById("advancedTopicGrid");
+      grid.innerHTML = ADVANCED_TOPICS.map(t => {
+        const qs = allQuestions.filter(q => q.bookTopic === t.id);
+        const done = qs.filter(q => doneIds.has(q.id)).length;
+        const selected = state.advancedTopic === t.id;
+        return `<button type="button" class="advanced-topic-btn ${selected ? "active" : ""}" data-advanced-topic="${t.id}" ${qs.length ? "" : "disabled"}>
+          <strong>${t.title}</strong><small>${t.pages} • ${qs.length} câu${qs.length ? ` • Đã làm ${done}/${qs.length}` : " • Đang chờ nhập câu hỏi"}</small>
+        </button>`;
+      }).join("");
+      document.getElementById("advancedTopicNote").textContent =
+        "Lưu ý: danh mục đã được chia theo các phần của sách 72 trang. Ngân hàng hiện mới có 3 câu đã nhập và đối chiếu; các chủ đề chưa có câu sẽ được mở khi hoàn tất chuyển đổi bài tập tương ứng.";
+      grid.querySelectorAll("[data-advanced-topic]").forEach(btn => {
+        btn.onclick = () => {
+          state.advancedTopic = btn.dataset.advancedTopic;
+          state.index = 0; state.practiceSession = null;
+          if (state.mode === "practice10") buildPractice10Session("advanced_math", state.practiceCount);
+          updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid();
+        };
+      });
+      const allBtn = document.getElementById("btnAdvancedAll");
+      allBtn.classList.toggle("active", state.advancedTopic === "all");
+      allBtn.onclick = () => {
+        state.advancedTopic = "all"; state.index = 0; state.practiceSession = null;
+        if (state.mode === "practice10") buildPractice10Session("advanced_math", state.practiceCount);
+        updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid();
+      };
+    }
+
     function renderQuiz() {
+      renderAdvancedTopicPanel();
       renderPractice10Bar();
       const pool = getPool();
+      const card = document.getElementById("quizCard");
       if (state.index >= pool.length) state.index = 0;
       const item = pool[state.index];
+      if (!item) {
+        card.innerHTML = `<div style="text-align:center;padding:24px 12px;"><h3>Chủ đề này chưa có câu hỏi</h3><p>Danh mục đã được tạo theo sách. Câu hỏi của chủ đề này chưa được chuyển vào ngân hàng nên chương trình không tự tạo đáp án thay thế.</p><button type="button" class="primary" id="btnBackAdvancedAll">Xem các câu đã có</button></div>`;
+        const back = document.getElementById("btnBackAdvancedAll");
+        if (back) back.onclick = () => { state.advancedTopic = "all"; state.index = 0; state.practiceSession = null; updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid(); };
+        return;
+      }
       const isP10 = state.mode === "practice10" && state.practiceSession;
       const picked = isP10 ? state.practiceSession.answers[item.id] : state.answers[item.id];
-      const card = document.getElementById("quizCard");
 
       const passageHtml = (item.passage && PASSAGES[item.passage])
         ? `<div class="passage-box"><span class="passage-title">${PASSAGES[item.passage].title}</span>${PASSAGES[item.passage].text}</div>`
         : "";
 
+      const imageHtml = item.image
+        ? `<div class="question-image-box"><img src="${item.image}" alt="Hình minh họa bài toán ${item.label}" loading="lazy"><div class="question-image-caption">Hình minh họa trích từ tài liệu Toán nâng cao lớp 5 – trang tương ứng.</div></div>`
+        : "";
       const svgHtml = (item.svg && SVG_SHAPES[item.svg])
         ? `<div class="svg-box">${SVG_SHAPES[item.svg]}</div>`
         : "";
@@ -1522,6 +1555,7 @@
           <span>Câu ${state.index + 1} / ${pool.length}</span>
         </div>
         ${passageHtml}
+        ${imageHtml}
         ${svgHtml}
         <div class="q-text">${item.q}</div>
         <div class="options">${optsHtml}</div>
@@ -1736,7 +1770,8 @@
         document.querySelectorAll("#subjectTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.sub = btn.dataset.sub;
-        state.index = 0;
+        if (state.sub === "advanced_math") state.advancedTopic = "all";
+        state.index = 0; state.practiceSession = null;
         document.getElementById("examSummary").style.display = "none";
         if (state.mode === "practice10") {
           buildPractice10Session(state.sub, state.practiceCount);
@@ -1744,7 +1779,6 @@
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         document.getElementById("grammarSection").classList.add("hidden");
-        document.getElementById("advancedMathSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
       };
     });
@@ -1762,7 +1796,6 @@
         document.getElementById("quizSection").classList.remove("hidden");
         document.getElementById("speakingSection").classList.add("hidden");
         document.getElementById("grammarSection").classList.add("hidden");
-        document.getElementById("advancedMathSection").classList.add("hidden");
         updateStats(); renderQuiz(); renderGrid();
       };
     });
@@ -1781,7 +1814,6 @@
       document.getElementById("quizSection").classList.add("hidden");
       document.getElementById("grammarSection").classList.add("hidden");
       document.getElementById("speakingSection").classList.remove("hidden");
-      document.getElementById("advancedMathSection").classList.add("hidden");
       renderSpeaking();
     };
 
@@ -1789,7 +1821,6 @@
       document.getElementById("quizSection").classList.add("hidden");
       document.getElementById("speakingSection").classList.add("hidden");
       document.getElementById("grammarSection").classList.remove("hidden");
-      document.getElementById("advancedMathSection").classList.add("hidden");
       renderGrammar();
     };
 
@@ -2094,51 +2125,6 @@
         };
       });
     }
-
-
-    // Module Toán nâng cao: storage and navigation are deliberately separate.
-    const AM_STORAGE_KEY = "on_tap_lop_5_toan_nang_cao_v1";
-    const AM_CHAPTERS = [{"start": 1, "end": 16, "name": "Số và so sánh số"}, {"start": 17, "end": 34, "name": "Các phép tính và phân số"}, {"start": 35, "end": 49, "name": "Hình học"}, {"start": 50, "end": 55, "name": "Đo lường"}, {"start": 56, "end": 57, "name": "Yếu tố thống kê và xác suất"}, {"start": 58, "end": 70, "name": "Vận dụng toán học"}, {"start": 71, "end": 72, "name": "Giải trí toán học"}];
-    const amState = (() => { try { return JSON.parse(localStorage.getItem(AM_STORAGE_KEY) || "{}"); } catch (_) { return {}; } })();
-    if (!amState.work) amState.work = {};
-    if (!Array.isArray(amState.done)) amState.done = [];
-    let amPage = 1, amZoom = 1, amTestPages = [];
-    function amSave(){ try { localStorage.setItem(AM_STORAGE_KEY, JSON.stringify(amState)); } catch(_) {} }
-    function amChapterFor(page){ return AM_CHAPTERS.find(c => page >= c.start && page <= c.end) || AM_CHAPTERS[0]; }
-    function amRender(){
-      const ch=amChapterFor(amPage);
-      document.getElementById("amPageTitle").textContent=`Trang ${amPage}/72`;
-      document.getElementById("amChapterName").textContent=ch.name;
-      const img=document.getElementById("amPageImage"); img.src=`toan_nang_cao_assets/trang-${String(amPage).padStart(2,"0")}.jpg`; img.style.width=`${amZoom*100}%`; img.alt=`Trang ${amPage} – ${ch.name}`;
-      document.getElementById("amPageInput").value=amPage;
-      document.getElementById("amWork").value=amState.work[amPage] || "";
-      document.getElementById("amSaveStatus").textContent=amState.done.includes(amPage)?"Trang này đã được đánh dấu hoàn thành.":"Chưa đánh dấu hoàn thành.";
-      document.getElementById("amProgress").textContent=`Đã học ${amState.done.length}/72 trang (${Math.round(amState.done.length/72*100)}%).`;
-      document.getElementById("amPageGrid").innerHTML=Array.from({length:72},(_,i)=>{const p=i+1;return `<button type="button" data-am-page="${p}" class="${amState.done.includes(p)?"done":""} ${p===amPage?"active":""}">${p}</button>`}).join("");
-      document.querySelectorAll("[data-am-page]").forEach(b=>b.onclick=()=>{amPage=Number(b.dataset.amPage);amRender();});
-      const sel=document.getElementById("amChapter"); if(sel.value!==String(AM_CHAPTERS.indexOf(ch))) sel.value=String(AM_CHAPTERS.indexOf(ch));
-    }
-    function amGo(p){amPage=Math.max(1,Math.min(72,Number(p)||1));amRender();}
-    const amSel=document.getElementById("amChapter");
-    amSel.innerHTML='<option value="all">Tất cả chuyên đề</option>'+AM_CHAPTERS.map((c,i)=>`<option value="${i}">${c.name} (trang ${c.start}–${c.end})</option>`).join("");
-    amSel.onchange=()=>{if(amSel.value!=="all") amGo(AM_CHAPTERS[Number(amSel.value)].start);};
-    document.getElementById("amPrev").onclick=()=>amGo(amPage-1);
-    document.getElementById("amNext").onclick=()=>amGo(amPage+1);
-    document.getElementById("amPageInput").onchange=e=>amGo(e.target.value);
-    document.getElementById("amZoomIn").onclick=()=>{amZoom=Math.min(2.2,amZoom+.15);amRender();};
-    document.getElementById("amZoomOut").onclick=()=>{amZoom=Math.max(.55,amZoom-.15);amRender();};
-    document.getElementById("amRandom").onclick=()=>amGo(1+Math.floor(Math.random()*72));
-    document.getElementById("amSaveWork").onclick=()=>{amState.work[amPage]=document.getElementById("amWork").value;amSave();document.getElementById("amSaveStatus").textContent="Đã lưu bài làm của trang "+amPage+".";};
-    document.getElementById("amMarkDone").onclick=()=>{if(!amState.done.includes(amPage))amState.done.push(amPage);amSave();amRender();};
-    document.getElementById("amTest").onclick=()=>{const pool=Array.from({length:72},(_,i)=>i+1);amTestPages=[];while(amTestPages.length<10){const p=pool.splice(Math.floor(Math.random()*pool.length),1)[0];amTestPages.push(p);}amGo(amTestPages[0]);document.getElementById("amSaveStatus").textContent="Lượt ôn 10 trang: "+amTestPages.join(", ")+". Dùng các nút trang để xem lần lượt.";};
-    document.getElementById("btnAdvancedMathTab").onclick=()=>{
-      document.getElementById("quizSection").classList.add("hidden");
-      document.getElementById("speakingSection").classList.add("hidden");
-      document.getElementById("grammarSection").classList.add("hidden");
-      document.getElementById("advancedMathSection").classList.remove("hidden");
-      document.querySelectorAll("#subjectTabs button,#modeTabs button[data-mode]").forEach(b=>b.classList.remove("active"));
-      amRender();
-    };
 
     updateTabCounts();
     updateStats();
