@@ -2184,5 +2184,32 @@
     renderQuiz();
     renderGrid();
   </script>
+
+<style>
+.book-work-panel{margin-top:16px;border:1px solid #b9d7f4;border-radius:16px;background:linear-gradient(135deg,#eff8ff,#f5f3ff);padding:16px;color:#16324f}
+.book-work-panel h3{margin:0 0 8px;color:#174a7e}.book-work-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.book-work-panel textarea{width:100%;min-height:95px;border:1px solid #b6c9dc;border-radius:10px;padding:10px;font:inherit;background:white;color:#172b43}
+.book-work-status{font-weight:700;color:#16703d}.book-work-progress{height:10px;border-radius:20px;background:#d9e6f2;overflow:hidden;margin:8px 0}.book-work-progress span{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#0ea5e9);width:0}
+.book-work-note{font-size:.9rem;color:#52677d}
+</style>
+<script>
+(function(){
+ const topicPages={book_t1:[1,16],book_t2:[17,34],book_t3:[35,49],book_t4:[50,55],book_t5:[56,57],book_t6:[58,70],book_t7:[71,72]};
+ const topicNames={book_t1:'Chủ đề 1 • Số và so sánh số',book_t2:'Chủ đề 2 • Các phép tính',book_t3:'Chủ đề 3 • Hình học',book_t4:'Chủ đề 4 • Đo lường',book_t5:'Chủ đề 5 • Yếu tố thống kê và xác suất',book_t6:'Chủ đề 6 • Vận dụng toán học',book_t7:'Chủ đề 7 • Giải trí toán học'};
+ const KEY='advancedBookWork_v1'; let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ function getPage(){return Number(document.getElementById('bookPageSelect')?.value||1)}
+ function getTopic(){return window.state?.advancedTopic||'all'}
+ function totalForTopic(){let r=topicPages[getTopic()];return r?r[1]-r[0]+1:72}
+ function doneCount(){let r=topicPages[getTopic()]||[1,72],n=0;for(let i=r[0];i<=r[1];i++)if(saved[i]?.done)n++;return n}
+ function render(){let host=document.getElementById('bookWorkPanel');if(!host)return;let p=getPage(),r=topicPages[getTopic()]||[1,72],entry=saved[p]||{};host.innerHTML=`<h3>✏️ Sổ luyện tập tương tác theo 72 trang sách</h3><div><b>${topicNames[getTopic()]||'Toàn bộ sách'} • Trang ${p}</b></div><div class="book-work-progress"><span style="width:${Math.round(doneCount()/totalForTopic()*100)}%"></span></div><div class="book-work-note">Đã đánh dấu hoàn thành ${doneCount()}/${totalForTopic()} trang trong phạm vi đang chọn. Bài tập và hình vẽ được giữ nguyên ảnh gốc phía trên để làm theo sách.</div><label for="bookWorkAnswer"><b>Ghi lời giải / đáp án của trang này:</b></label><textarea id="bookWorkAnswer" placeholder="Ghi phép tính, lời giải hoặc đáp án từng bài trên trang…">${(entry.work||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea><div class="book-work-toolbar"><button type="button" class="primary" id="bookWorkSave">💾 Lưu lời giải</button><button type="button" id="bookWorkDone">${entry.done?'✓ Đã hoàn thành trang':'☑ Đánh dấu đã làm xong trang'}</button><span class="book-work-status">${entry.done?'Đã hoàn thành':'Chưa hoàn thành'}</span></div><div class="book-work-note">Lưu tiến độ và ghi chú cục bộ trên trình duyệt thiết bị này. Tính năng này giúp làm đủ bài theo sách, không thay thế đáp án/chấm tự động từng bài.</div>`;
+ document.getElementById('bookWorkSave').onclick=()=>{saved[p]=saved[p]||{};saved[p].work=document.getElementById('bookWorkAnswer').value;localStorage.setItem(KEY,JSON.stringify(saved));host.querySelector('.book-work-note:last-child').textContent='Đã lưu lời giải trang '+p+' trên thiết bị này.'};
+ document.getElementById('bookWorkDone').onclick=()=>{saved[p]=saved[p]||{};saved[p].done=!saved[p].done;localStorage.setItem(KEY,JSON.stringify(saved));render()};
+ }
+ function install(){let panel=document.getElementById('advancedTopicPanel');if(!panel||document.getElementById('bookWorkPanel'))return;let node=document.createElement('section');node.className='book-work-panel';node.id='bookWorkPanel';panel.appendChild(node);render();let sel=document.getElementById('bookPageSelect');if(sel)sel.addEventListener('change',()=>setTimeout(render,0));let grid=document.getElementById('advancedTopicGrid');if(grid)new MutationObserver(()=>setTimeout(render,0)).observe(grid,{childList:true,subtree:true});let all=document.getElementById('btnAdvancedAll');if(all)all.addEventListener('click',()=>setTimeout(render,0));}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+ setInterval(()=>{let p=document.getElementById('bookPageSelect');if(p&&p.value!==window.__bookWorkPage){window.__bookWorkPage=p.value;render()}},800);
+})();
+</script>
+
 </body>
 </html>
