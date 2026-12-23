@@ -626,6 +626,42 @@
           <text x="155" y="122" font-size="13" font-weight="bold" fill="#0f172a">O</text>
           <text x="218" y="122" font-size="13" font-weight="bold" fill="#0f172a">B</text>
         </svg>`,
+      trap_abcd_ah: `
+        <svg width="290" height="165" viewBox="0 0 290 165" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="85,32 195,32 252,132 38,132" fill="rgba(37,99,235,0.12)" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="85" y1="32" x2="85" y2="132" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+          <polyline points="85,118 99,118 99,132" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="68" y="27" font-size="14" font-weight="bold" fill="#0f172a">A</text>
+          <text x="200" y="27" font-size="14" font-weight="bold" fill="#0f172a">B</text>
+          <text x="256" y="138" font-size="14" font-weight="bold" fill="#0f172a">C</text>
+          <text x="22" y="138" font-size="14" font-weight="bold" fill="#0f172a">D</text>
+          <text x="80" y="152" font-size="14" font-weight="bold" fill="#dc2626">H</text>
+        </svg>`,
+      tri_side_40_30: `
+        <svg width="270" height="175" viewBox="0 0 270 175" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="75,25 75,145 215,92" fill="rgba(16,185,129,0.14)" stroke="#0f172a" stroke-width="2.2"/>
+          <line x1="75" y1="92" x2="215" y2="92" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+          <polyline points="75,80 87,80 87,92" fill="none" stroke="#dc2626" stroke-width="1.6"/>
+          <text x="18" y="90" font-size="14" font-weight="bold" fill="#0f172a">40 cm</text>
+          <text x="115" y="84" font-size="14" font-weight="bold" fill="#dc2626">30 cm</text>
+        </svg>`,
+      flowerbeds_2_vs_4: `
+        <svg width="350" height="165" viewBox="0 0 350 165" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="15" width="160" height="135" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+          <text x="20" y="33" font-size="13" font-weight="bold" fill="#0f172a">PA 1</text>
+          <circle cx="56" cy="86" r="32" fill="rgba(236,72,153,0.14)" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="56" y1="86" x2="88" y2="86" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="61" y="80" font-size="12" font-weight="bold" fill="#dc2626">2 m</text>
+          <circle cx="128" cy="86" r="32" fill="rgba(236,72,153,0.14)" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="128" y1="86" x2="160" y2="86" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="133" y="80" font-size="12" font-weight="bold" fill="#dc2626">2 m</text>
+
+          <rect x="184" y="15" width="154" height="135" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+          <text x="192" y="33" font-size="13" font-weight="bold" fill="#0f172a">PA 2</text>
+          <circle cx="264" cy="86" r="54" fill="rgba(16,185,129,0.14)" stroke="#0f172a" stroke-width="1.8"/>
+          <line x1="264" y1="86" x2="318" y2="86" stroke="#dc2626" stroke-width="1.8"/>
+          <text x="278" y="80" font-size="12" font-weight="bold" fill="#dc2626">4 m</text>
+        </svg>`,
       trapezoid_garden: `
         <svg width="320" height="165" viewBox="0 0 320 165" xmlns="http://www.w3.org/2000/svg">
           <polygon points="85,30 225,30 280,130 40,130" fill="rgba(16,185,129,0.14)" stroke="#047857" stroke-width="2.4"/>
@@ -739,7 +775,21 @@
       { id: "m61", sub: "geometry", label: "Toán • Hình học (Đề 2 - Câu 10)", svg: "trapezoid_garden", q: "Mảnh vườn hình thang có đáy lớn 24 m, đáy bé 18 m, chiều cao 12 m. Biết 2/5 diện tích trồng hoa cúc, phần còn lại trồng hoa hồng. Diện tích trồng hoa hồng là:", opts: ["252 m²", "151,2 m²", "168 m²", "100,8 m²"], ans: 1, note: "S vườn = (24 + 18) × 12 : 2 = 252 m²; S hoa cúc = 252 × 2/5 = 100,8 m²; S hoa hồng = 252 - 100,8 = 151,2 m²." },
       { id: "m62", sub: "math", label: "Toán • Đề 2 (Câu 11)", q: "Tính bằng cách thuận tiện nhất: 0,56 × 4,7 + 5,3 × 0,56 = ?", opts: ["5,06", "5,6", "0,56", "56"], ans: 1, note: "0,56 × (4,7 + 5,3) = 0,56 × 10 = 5,6." },
 
-      // ================= TIẾNG VIỆT (16 câu từ Đề 1 & Đề 2) =================
+      // ================= TOÁN & HÌNH HỌC – ĐỀ BỔ SUNG (12 câu từ Câu 1 đến Câu 10) =================
+      { id: "m_bs1", sub: "math", label: "Toán • Đề bổ sung (Câu 1)", q: "Phân số 207/100 được viết dưới dạng số thập phân là:", opts: ["20,7", "2,07", "2,7", "0,207"], ans: 1, note: "207/100 = 207 : 100 = 2,07 (Đáp án B)." },
+      { id: "m_bs2", sub: "math", label: "Toán • Đề bổ sung (Câu 2)", q: "Trong ngày hội thể thao, bốn bạn thi bật xa tại chỗ đạt kết quả: An: 1,52 m; Bình: 1,65 m; Chi: 1,6 m; Dũng: 1,57 m. Bạn nào bật xa nhất?", opts: ["Dũng", "Chi", "Bình", "An"], ans: 2, note: "So sánh các số thập phân: 1,52 < 1,57 < 1,60 < 1,65 → Bạn Bình bật xa nhất (Đáp án C)." },
+      { id: "m_bs3", sub: "math", label: "Toán • Đề bổ sung (Câu 3)", q: "Làm tròn số thập phân 18,466 đến hàng phần trăm, ta được số nào?", opts: ["18,4", "18,46", "18,47", "18,5"], ans: 2, note: "Chữ số hàng phần nghìn là 6 (> 5) nên làm tròn lên: 18,466 ≈ 18,47 (Đáp án C)." },
+      { id: "m_bs4", sub: "math", label: "Toán • Đề bổ sung (Câu 4)", q: "26 000 m² = ..... ha. Số thích hợp điền vào chỗ chấm là:", opts: ["260", "26", "0,26", "2,6"], ans: 3, note: "1 ha = 10 000 m² → 26 000 : 10 000 = 2,6 ha (Đáp án D)." },
+      { id: "m_bs5a", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 5a)", svg: "trap_abcd_ah", q: "Quan sát hình thang ABCD có đường cao AH. Khẳng định: “Hai cạnh đáy của hình thang ABCD là AH và DC” là Đúng hay Sai?", opts: ["Đúng (Đ)", "Sai (S) — Hai cạnh đáy là AB và DC, còn AH là đường cao", "Đúng vì AH vuông góc với DC", "Sai — Hai cạnh đáy là AD và BC"], ans: 1, note: "Sai (S): Hai cạnh đáy song song của hình thang ABCD là AB và DC; AH là đường cao." },
+      { id: "m_bs5b", sub: "math", label: "Toán • Đề bổ sung (Câu 5b)", q: "Khẳng định: “Số thập phân 45,08 có chữ số 8 ở hàng phần mười” là Đúng hay Sai?", opts: ["Đúng (Đ)", "Sai (S) — Chữ số 8 ở hàng phần trăm (chữ số 0 mới ở hàng phần mười)", "Đúng vì 8 đứng sau dấu phẩy", "Sai — Chữ số 8 ở hàng phần nghìn"], ans: 1, note: "Sai (S): Trong số 45,08, chữ số 0 ở hàng phần mười, chữ số 8 ở hàng phần trăm." },
+      { id: "m_bs6", sub: "math", label: "Toán • Đề bổ sung (Câu 6)", q: "Tính: 6,3 × 2,5 = ?", opts: ["1,575", "157,5", "15,75", "15,25"], ans: 2, note: "63 × 25 = 1 575; phần thập phân có 2 chữ số nên đặt dấu phẩy được 15,75." },
+      { id: "m_bs7", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 7)", svg: "tri_side_40_30", q: "Quan sát hình tam giác có cạnh đáy 40 cm và chiều cao tương ứng 30 cm. Diện tích hình tam giác đó là:", opts: ["1 200 cm²", "600 cm²", "70 cm²", "350 cm²"], ans: 1, note: "Diện tích hình tam giác = 40 × 30 : 2 = 600 (cm²)." },
+      { id: "m_bs8", sub: "math", label: "Toán • Đề bổ sung (Câu 8)", q: "Một cửa hàng đóng gạo vào các túi, mỗi túi 1,25 kg. Đợt một đóng 24 túi, đợt hai đóng 16 túi. Biểu thức tính thuận tiện: 1,25 × ... + 1,25 × ... có kết quả tổng khối lượng gạo là:", opts: ["1,25 × 24 + 1,25 × 16 = 50 kg", "1,25 × 24 + 1,25 × 16 = 40 kg", "1,25 × 24 + 1,25 × 16 = 500 kg", "1,25 × 24 + 1,25 × 16 = 45 kg"], ans: 0, note: "1,25 × 24 + 1,25 × 16 = 1,25 × (24 + 16) = 1,25 × 40 = 50 (kg)." },
+      { id: "m_bs9a", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 9a)", svg: "trapezoid", q: "Tấm bảng hình thang có đáy lớn dài 16 dm và gấp đôi đáy bé, chiều cao là 6 dm. Diện tích tấm bảng là:", opts: ["144 dm²", "72 dm²", "48 dm²", "96 dm²"], ans: 1, note: "Đáy bé = 16 : 2 = 8 (dm). Diện tích tấm bảng = (16 + 8) × 6 : 2 = 72 (dm²)." },
+      { id: "m_bs9b", sub: "math", label: "Toán • Đề bổ sung (Câu 9b)", q: "Nhà trường có 1 257 quyển sách, đã chuẩn bị 30 thùng (mỗi thùng chứa 40 quyển). Hỏi nhà trường cần chuẩn bị thêm ít nhất bao nhiêu thùng cùng loại để chứa hết số sách?", opts: ["1 thùng", "2 thùng", "3 thùng", "32 thùng"], ans: 1, note: "30 thùng chứa: 30 × 40 = 1 200 (quyển). Còn thừa: 1 257 - 1 200 = 57 (quyển). Vì 57 : 40 = 1 (dư 17) nên cần thêm ít nhất 2 thùng." },
+      { id: "m_bs10", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 10)", svg: "flowerbeds_2_vs_4", q: "Phương án 1: hai bồn hoa hình tròn bán kính 2 m. Phương án 2: một bồn hoa hình tròn bán kính 4 m. Mai nói tổng diện tích 2 bồn ở PA 1 bằng PA 2. Ý kiến của Mai đúng hay sai và phương án nào chiếm ít diện tích hơn?", opts: ["Đồng ý với Mai — hai phương án có diện tích bằng nhau", "Không đồng ý — Phương án 1 chiếm ít diện tích hơn (25,12 m² < 50,24 m²)", "Không đồng ý — Phương án 2 chiếm ít diện tích hơn (25,12 m² < 50,24 m²)", "Không đồng ý — Phương án 1 lớn hơn Phương án 2"], ans: 1, note: "Không đồng ý với Mai. PA 1: 2 × (3,14 × 2 × 2) = 25,12 m². PA 2: 3,14 × 4 × 4 = 50,24 m². Vì 25,12 m² < 50,24 m² nên Phương án 1 chiếm ít diện tích sân trường hơn." },
+
+            // ================= TIẾNG VIỆT (16 câu từ Đề 1 & Đề 2) =================
       { id: "tv1", sub: "vietnamese", passage: "tv_de1", label: "Tiếng Việt • Đề 1 (Câu 1)", q: "Cô giáo Lê Thị Thắm quê ở đâu?", opts: ["Xã Điền Quang, huyện Bá Thước, tỉnh Thanh Hóa.", "Xã Đông Hưng, huyện Nông Cống, tỉnh Thanh Hóa.", "Xã Đông Thịnh, huyện Đông Sơn, tỉnh Thanh Hóa.", "Xã Nga Hiệp, huyện Nga Sơn, tỉnh Thanh Hóa."], ans: 2, note: "Đáp án B trong đề: Xã Đông Thịnh, huyện Đông Sơn, tỉnh Thanh Hóa." },
       { id: "tv2", sub: "vietnamese", passage: "tv_de1", label: "Tiếng Việt • Đề 1 (Câu 2)", q: "Cô giáo Lê Thị Thắm bị khiếm khuyết gì?", opts: ["Không có 2 tay.", "Bị liệt 1 chân.", "Bị liệt 1 tay.", "Không có 2 chân."], ans: 0, note: "Đáp án C trong đề: Khi mới sinh ra em không có hai tay." },
       { id: "tv3", sub: "vietnamese", passage: "tv_de1", label: "Tiếng Việt • Đề 1 (Câu 3)", q: "Ước mơ của cô Thắm lúc còn nhỏ là gì?", opts: ["Ước mơ mua được xe đạp.", "Ước mơ được đi chơi.", "Ước mơ được đi học.", "Ước mơ bố chở đi thăm mọi người."], ans: 2, note: "Đáp án A trong đề: Với nỗ lực của bản thân, em đã thực hiện được ước mơ đèn sách (được đi học) của mình." },
