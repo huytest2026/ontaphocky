@@ -671,6 +671,21 @@
           <text x="130" y="148" font-size="13" font-weight="bold" fill="#0f172a">Đáy lớn: 24 m</text>
           <text x="116" y="84" font-size="13" font-weight="bold" fill="#dc2626">h = 12 m</text>
         </svg>`
+      trap_grid_aecd: `
+        <svg width="310" height="175" viewBox="0 0 310 175" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid18" width="18" height="18" patternUnits="userSpaceOnUse">
+              <path d="M 18 0 L 0 0 0 18" fill="none" stroke="#94a3b8" stroke-width="0.9"/>
+            </pattern>
+          </defs>
+          <rect x="42" y="28" width="180" height="108" fill="url(#grid18)" stroke="#2563eb" stroke-width="1.8"/>
+          <polygon points="42,28 96,28 222,136 42,136" fill="rgba(37,99,235,0.14)" stroke="#1d4ed8" stroke-width="2.3"/>
+          <text x="28" y="24" font-size="13" font-weight="bold" fill="#0f172a">A</text>
+          <text x="92" y="22" font-size="13" font-weight="bold" fill="#0f172a">E</text>
+          <text x="226" y="146" font-size="13" font-weight="bold" fill="#0f172a">C</text>
+          <text x="28" y="146" font-size="13" font-weight="bold" fill="#0f172a">D</text>
+          <text x="230" y="24" font-size="12" font-weight="bold" fill="#0284c7">1 ô = 1 cm</text>
+        </svg>`,
     };
 
     const PASSAGES = {
@@ -788,6 +803,14 @@
       { id: "m_bs9a", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 9a)", svg: "trapezoid", q: "Tấm bảng hình thang có đáy lớn dài 16 dm và gấp đôi đáy bé, chiều cao là 6 dm. Diện tích tấm bảng là:", opts: ["144 dm²", "72 dm²", "48 dm²", "96 dm²"], ans: 1, note: "Đáy bé = 16 : 2 = 8 (dm). Diện tích tấm bảng = (16 + 8) × 6 : 2 = 72 (dm²)." },
       { id: "m_bs9b", sub: "math", label: "Toán • Đề bổ sung (Câu 9b)", q: "Nhà trường có 1 257 quyển sách, đã chuẩn bị 30 thùng (mỗi thùng chứa 40 quyển). Hỏi nhà trường cần chuẩn bị thêm ít nhất bao nhiêu thùng cùng loại để chứa hết số sách?", opts: ["1 thùng", "2 thùng", "3 thùng", "32 thùng"], ans: 1, note: "30 thùng chứa: 30 × 40 = 1 200 (quyển). Còn thừa: 1 257 - 1 200 = 57 (quyển). Vì 57 : 40 = 1 (dư 17) nên cần thêm ít nhất 2 thùng." },
       { id: "m_bs10", sub: "geometry", label: "Toán • Hình học (Đề bổ sung - Câu 10)", svg: "flowerbeds_2_vs_4", q: "Phương án 1: hai bồn hoa hình tròn bán kính 2 m. Phương án 2: một bồn hoa hình tròn bán kính 4 m. Mai nói tổng diện tích 2 bồn ở PA 1 bằng PA 2. Ý kiến của Mai đúng hay sai và phương án nào chiếm ít diện tích hơn?", opts: ["Đồng ý với Mai — hai phương án có diện tích bằng nhau", "Không đồng ý — Phương án 1 chiếm ít diện tích hơn (25,12 m² < 50,24 m²)", "Không đồng ý — Phương án 2 chiếm ít diện tích hơn (25,12 m² < 50,24 m²)", "Không đồng ý — Phương án 1 lớn hơn Phương án 2"], ans: 1, note: "Không đồng ý với Mai. PA 1: 2 × (3,14 × 2 × 2) = 25,12 m². PA 2: 3,14 × 4 × 4 = 50,24 m². Vì 25,12 m² < 50,24 m² nên Phương án 1 chiếm ít diện tích sân trường hơn." },
+      // ================= TOÁN & HÌNH HỌC – BỔ SUNG ĐỀ ĐÔNG HÒA =================
+      { id: "m_dh2a", sub: "math", label: "Toán • Đề Đông Hòa (Câu 2a)", q: "Làm tròn số thập phân 234,374 đến hàng phần trăm và đến hàng phần mười lần lượt ta được:", opts: ["234,37 và 234,4", "234,38 và 234,4", "234,37 và 234,3", "234,40 và 234,37"], ans: 0, note: "Làm tròn đến hàng phần trăm: chữ số hàng phần nghìn là 4 (< 5) → 234,37. Làm tròn đến hàng phần mười: chữ số hàng phần trăm là 7 (> 5) → 234,4." },
+      { id: "m_dh2b", sub: "math", label: "Toán • Đề Đông Hòa (Câu 2b)", q: "Sắp xếp các số thập phân 1,25 ; 0,98 ; 2,06 ; 2,014 theo thứ tự từ bé đến lớn:", opts: ["1,25 ; 2,06 ; 0,98 ; 2,014", "2,06 ; 2,014 ; 1,25 ; 0,98", "0,98 ; 1,25 ; 2,014 ; 2,06", "0,98 ; 2,06 ; 1,25 ; 2,014"], ans: 2, note: "So sánh phần nguyên và các hàng thập phân: 0,98 < 1,25 < 2,014 < 2,06 (Đáp án C)." },
+      { id: "m_dh6", sub: "geometry", label: "Toán • Hình học (Đề Đông Hòa - Câu 6)", svg: "trapezoid", q: "Một thửa ruộng hình thang có đáy lớn bằng 50 m, đáy bé bằng một nửa đáy lớn, chiều cao bằng 3/5 đáy lớn. Cứ 5 m² thu hoạch được 5 kg rau. Hỏi thu hoạch được bao nhiêu tạ rau trên toàn bộ thửa ruộng đó?", opts: ["11,25 tạ", "112,5 tạ", "1 125 tạ", "22,5 tạ"], ans: 0, note: "Đáy bé = 50 : 2 = 25 m; chiều cao = 50 × 3/5 = 30 m. Diện tích = (50 + 25) × 30 : 2 = 1 125 m². Số rau = 1 125 : 5 × 5 = 1 125 kg = 11,25 tạ." },
+      { id: "m_dh7", sub: "geometry", label: "Toán • Hình học (Đề Đông Hòa - Câu 7)", svg: "trap_grid_aecd", q: "Quan sát hình thang vuông AECD vẽ trên lưới ô vuông cạnh 1 cm (đáy bé AE = 3 ô, đáy lớn DC = 10 ô, chiều cao AD = 6 ô). Diện tích tứ giác AECD là:", opts: ["36 cm²", "39 cm²", "42 cm²", "78 cm²"], ans: 1, note: "Đáy bé AE = 3 cm, đáy lớn DC = 10 cm, chiều cao AD = 6 cm. Diện tích hình thang AECD = (3 + 10) × 6 : 2 = 39 cm²." },
+      { id: "m_dh8a", sub: "math", label: "Toán • Đề Đông Hòa (Câu 8a)", q: "Tính thuận tiện: 2,5 × 1,95 + 1,95 × 4 + 3,5 × 1,95 = ?", opts: ["19,5", "1,95", "195", "17,55"], ans: 0, note: "1,95 × (2,5 + 4 + 3,5) = 1,95 × 10 = 19,5." },
+      { id: "m_dh8b1", sub: "math", label: "Toán • Đề Đông Hòa (Câu 8b - ý 1)", q: "Một cửa hàng có 48 kg gạo nếp và 72 kg gạo tẻ. Người ta đóng tất cả số gạo vào các túi, mỗi túi chỉ đựng một loại gạo và có lượng gạo như nhau sao cho số gạo trong mỗi túi là nhiều nhất. Hỏi mỗi túi đựng bao nhiêu ki-lô-gam gạo?", opts: ["12 kg", "24 kg", "8 kg", "16 kg"], ans: 1, note: "Số gạo nhiều nhất mỗi túi là ƯCLN(48, 72) = 24 kg." },
+      { id: "m_dh8b2", sub: "math", label: "Toán • Đề Đông Hòa (Câu 8b - ý 2)", q: "Với 48 kg gạo nếp và 72 kg gạo tẻ được chia đều vào các túi 24 kg (nhiều nhất có thể), cửa hàng có tất cả bao nhiêu túi gạo?", opts: ["3 túi", "4 túi", "5 túi", "6 túi"], ans: 2, note: "Số túi gạo nếp: 48 : 24 = 2 túi; số túi gạo tẻ: 72 : 24 = 3 túi. Tổng cộng: 2 + 3 = 5 túi." },
 
             // ================= TIẾNG VIỆT (16 câu từ Đề 1 & Đề 2) =================
       { id: "tv1", sub: "vietnamese", passage: "tv_de1", label: "Tiếng Việt • Đề 1 (Câu 1)", q: "Cô giáo Lê Thị Thắm quê ở đâu?", opts: ["Xã Điền Quang, huyện Bá Thước, tỉnh Thanh Hóa.", "Xã Đông Hưng, huyện Nông Cống, tỉnh Thanh Hóa.", "Xã Đông Thịnh, huyện Đông Sơn, tỉnh Thanh Hóa.", "Xã Nga Hiệp, huyện Nga Sơn, tỉnh Thanh Hóa."], ans: 2, note: "Đáp án B trong đề: Xã Đông Thịnh, huyện Đông Sơn, tỉnh Thanh Hóa." },
