@@ -120,12 +120,6 @@
       margin-bottom: 4px;
       display: block;
     }
-    .question-image-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; margin-bottom: 14px; text-align: center;
-    }
-    .question-image-box img { max-width: 100%; max-height: 560px; object-fit: contain; border-radius: 8px; }
-    .question-image-caption { color: var(--muted); font-size: .82rem; margin-top: 5px; }
     .svg-box {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -256,17 +250,6 @@
       user-select: none;
     }
     .blank.revealed { color: var(--primary); background: transparent; font-weight: 700; }
-    .advanced-topic-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
-    .advanced-topic-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:9px; }
-    .advanced-topic-btn { text-align:left; padding:12px; border:1px solid var(--border); border-radius:12px; background:#f8fafc; min-height:76px; }
-    .advanced-topic-btn.active { border:2px solid var(--primary); background:var(--primary-soft); color:var(--primary); }
-    .advanced-topic-btn:disabled { opacity:.7; cursor:not-allowed; }
-    .advanced-topic-btn strong { display:block; margin-bottom:4px; }
-    .advanced-topic-btn small { color:var(--muted); }
-    .advanced-topic-note { margin-top:12px; padding:10px 12px; border-radius:10px; background:#fff7ed; color:#9a3412; font-size:.9rem; }
-    .question-image-box { margin:12px 0 16px; text-align:center; }
-    .question-image-box img { max-width:100%; max-height:420px; object-fit:contain; border-radius:10px; border:1px solid var(--border); }
-    .question-image-caption { font-size:.82rem; color:var(--muted); margin-top:5px; }
     .hidden { display: none !important; }
 
     .tracker-card {
@@ -404,27 +387,14 @@
       border-radius: 12px;
     }
 
-  
-    .book-source-panel{margin-top:16px;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#f8fafc}
-    .book-source-head{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
-    .book-source-head strong{display:block;font-size:13px;letter-spacing:.3px;color:#0f172a}
-    .book-source-head small{display:block;color:#64748b;margin-top:3px}
-    .book-source-controls{display:flex;align-items:center;gap:6px}
-    .book-source-controls button{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:5px 12px;font-size:20px;line-height:1.2;cursor:pointer}
-    .book-source-controls select{max-width:150px;border:1px solid #cbd5e1;border-radius:8px;padding:8px;background:#fff}
-    .book-source-image-wrap{max-height:78vh;overflow:auto;text-align:center;background:#e2e8f0;border-radius:10px;padding:8px}
-    .book-source-image-wrap img{display:block;max-width:100%;height:auto;margin:0 auto;box-shadow:0 2px 12px #0f172a22}
-    .book-source-foot{font-size:12px;line-height:1.5;color:#64748b;margin-top:9px}
-    @media(max-width:600px){.book-source-panel{padding:9px}.book-source-controls{width:100%}.book-source-controls select{flex:1;max-width:none}}
-
-</style>
+  </style>
 </head>
 <body>
   <header>
     <div class="header-inner">
       <div>
         <h1>Ôn Tập Cuối Kì I – Lớp 5</h1>
-        <div class="subtitle">Toán • Hình học (SVG) • Toán nâng cao lớp 5 • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
+        <div class="subtitle">Toán • Hình học (SVG) • Tiếng Việt • Tin học • Sử &amp; Địa • Khoa học • Tiếng Anh 5</div>
       </div>
       <div class="header-actions">
         <button class="ghost" id="btnSound">🔊 Âm thanh: Bật</button>
@@ -440,7 +410,6 @@
         <button class="active" data-sub="all">Tất cả</button>
         <button data-sub="math">Toán</button>
         <button data-sub="geometry">Hình học</button>
-        <button data-sub="advanced_math">Toán nâng cao lớp 5</button>
         <button data-sub="vietnamese">Tiếng Việt</button>
         <button data-sub="it">Tin học</button>
         <button data-sub="history">Sử &amp; Địa</button>
@@ -481,27 +450,6 @@
 
     <section id="quizSection">
       <div class="card hidden" id="practice10Bar"></div>
-      <section class="card hidden" id="advancedTopicPanel" aria-label="Chọn chủ đề Toán nâng cao">
-        <div class="advanced-topic-head">
-          <div><h2 style="margin:0 0 4px;">Toán nâng cao lớp 5 – Chọn chủ đề ôn luyện</h2>
-          <div class="history-note" id="advancedTopicMeta"></div></div>
-          <button type="button" class="primary" id="btnAdvancedAll">Ôn tất cả chủ đề</button>
-        </div>
-        <div class="advanced-topic-grid" id="advancedTopicGrid"></div>
-        <div class="advanced-topic-note" id="advancedTopicNote"></div>
-        <section class="book-source-panel" aria-label="Sách gốc Toán nâng cao lớp 5">
-          <div class="book-source-head">
-            <div><strong>ĐỐI CHIẾU BÀI TẬP TRONG SÁCH GỐC</strong><small id="bookSourceCaption">Chọn trang để xem nguyên bản trang sách.</small></div>
-            <div class="book-source-controls">
-              <button type="button" id="bookPrevPage" aria-label="Trang trước">‹</button>
-              <select id="bookPageSelect" aria-label="Chọn trang sách"></select>
-              <button type="button" id="bookNextPage" aria-label="Trang sau">›</button>
-            </div>
-          </div>
-          <div class="book-source-image-wrap"><img id="bookSourceImage" src="book_pages/trang-01.jpg" alt="Trang 1 sách Toán nâng cao lớp 5" loading="lazy"></div>
-          <div class="book-source-foot">Ảnh trang sách được giữ nguyên để đối chiếu câu chữ, số liệu, bảng và hình vẽ. Các câu hỏi trong ngân hàng trắc nghiệm chỉ được đánh dấu hoàn tất sau khi nhập và kiểm tra nội dung theo trang gốc.</div>
-        </section>
-      </section>
       <div class="card" id="quizCard"></div>
       <div class="card" id="examSummary" style="display:none;"></div>
       <div class="card">
@@ -700,17 +648,6 @@
       }
     };
 
-    // Các chủ đề được sắp theo mục lục và trang trong sách gốc (72 trang).
-    const ADVANCED_TOPICS = [
-      { id:"book_t1", title:"Chủ đề 1: Số và so sánh số", pages:"Trang 1–16" },
-      { id:"book_t2", title:"Chủ đề 2: Các phép tính", pages:"Trang 17–34" },
-      { id:"book_t3", title:"Chủ đề 3: Hình học", pages:"Trang 35–49" },
-      { id:"book_t4", title:"Chủ đề 4: Đo lường", pages:"Trang 50–55" },
-      { id:"book_t5", title:"Chủ đề 5: Yếu tố thống kê và xác suất", pages:"Trang 56–57" },
-      { id:"book_t6", title:"Chủ đề 6: Vận dụng toán học", pages:"Trang 58–70" },
-      { id:"book_t7", title:"Chủ đề 7: Giải trí toán học", pages:"Trang 71–72" }
-    ];
-
     const QUESTIONS = [
       // ================= LỊCH SỬ & ĐỊA LÍ (22 câu) =================
       { id: "h1", sub: "history", label: "Sử & Địa • Câu 1", q: "Việt Nam nằm ở khu vực nào của châu Á?", opts: ["Đông Á", "Tây Á", "Nam Á", "Đông Nam Á"], ans: 3, note: "Đông Nam Á." },
@@ -870,61 +807,6 @@
       { id: "g_d6_b7", sub: "geometry", label: "Hình học • Đề 06 (Bài 7)", svg: "triangle", q: "Diện tích hình tam giác vuông có hai cạnh góc vuông là 7 dm và 4,1 dm là:", opts: ["28,7 dm²", "7,175 dm²", "14,35 dm²", "11,1 dm²"], ans: 2, note: "S = 7 × 4,1 : 2 = 14,35 dm²." },
       { id: "g_d6_b8", sub: "geometry", label: "Hình học • Đề 06 (Bài 8)", svg: "circles_ab", q: "Đường tròn tâm O có đường kính AB = 8 cm; hai đường tròn nhỏ có đường kính OA và OB. Bán kính mỗi đường tròn nhỏ là:", opts: ["4 cm", "2 cm", "8 cm", "1 cm"], ans: 1, note: "OA = OB = 4 cm → bán kính mỗi đường tròn nhỏ là 4 : 2 = 2 cm." },
       { id: "g_d6_b9", sub: "geometry", label: "Hình học • Đề 06 (Bài 9)", svg: "rect", q: "Vườn chữ nhật chu vi 60 m, dài hơn rộng 4 m; ở giữa có bồn hoa tròn đường kính 2 m. Diện tích phần trồng rau là:", opts: ["214,72 m²", "217,86 m²", "224,14 m²", "221 m²"], ans: 1, note: "Nửa chu vi 30 m → dài 17 m, rộng 13 m → S vườn = 221 m². S bồn hoa = 3,14 × 1 × 1 = 3,14 m². Còn lại: 221 - 3,14 = 217,86 m²." },
-      // ================= TOÁN NÂNG CAO LỚP 5 (trích từ tài liệu 72 trang) =================
-      // ================= TOÁN NÂNG CAO LỚP 5 – CHỦ ĐỀ 1 (Bài 1 – Bài 46, Trang 3–9) =================
-      { id: "CD1_B1a", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 1a (trang 3)", q: "Cho bốn chữ số: 0, 1, 2, và 3. Từ bốn chữ số đã cho, hãy viết các số thập phân có 1 chữ số ở phần thập phân và nhỏ hơn 200 (mỗi chữ số xuất hiện đúng một lần):", opts: ["6 số: 102,3; 103,2; 120,3; 123,0; 130,2; 132,0", "8 số: 102,3; 103,2; 120,3; 123,0; 130,2; 132,0; 201,3; 203,1", "6 số: 012,3; 013,2; 021,3; 023,1; 031,2; 032,1", "12 số: 102,3; 103,2; 120,3; 123,0; 130,2; 132,0; 201,3; 203,1; 210,3; 213,0; 230,1; 231,0"], ans: 0, note: "Số có dạng abc,d < 200 nên hàng trăm a = 1 (vì a ≠ 0 và a < 2). Còn lại 3 chữ số (0, 2, 3) xếp vào 3 vị trí b, c, d có 3 × 2 × 1 = 6 số: 102,3; 103,2; 120,3; 123,0; 130,2; 132,0." },
-      { id: "CD1_B1b", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 1b (trang 3)", q: "Cho bốn chữ số: 0, 1, 2, và 3. Từ bốn chữ số đã cho, hãy viết các số thập phân có 2 chữ số ở phần thập phân và nhỏ hơn 20 (mỗi chữ số xuất hiện đúng một lần):", opts: ["6 số: 10,23; 10,32; 12,03; 12,30; 13,02; 13,20", "8 số: 10,23; 10,32; 12,03; 12,30; 13,02; 13,20; 20,13; 20,31", "6 số: 01,23; 01,32; 02,13; 02,31; 03,12; 03,21", "12 số: 10,23; 10,32; 12,03; 12,30; 13,02; 13,20; 0,123; 0,132; 0,213; 0,231; 0,312; 0,321"], ans: 0, note: "Số có dạng ab,cd < 20 nên hàng chục a = 1 (vì a ≠ 0 và a < 2). Còn 3 chữ số (0, 2, 3) xếp vào 3 vị trí b, c, d có 3 × 2 × 1 = 6 số: 10,23; 10,32; 12,03; 12,30; 13,02; 13,20." },
-      { id: "CD1_B1c", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 1c (trang 3)", q: "Cho bốn chữ số: 0, 1, 2, và 3. Từ bốn chữ số đã cho, hãy viết các số thập phân nhỏ hơn 2 (mỗi chữ số xuất hiện đúng một lần):", opts: ["6 số: 0,123; 0,132; 0,213; 0,231; 0,312; 0,321", "12 số gồm: 0,123; 0,132; 0,213; 0,231; 0,312; 0,321 và 1,023; 1,032; 1,203; 1,230; 1,302; 1,320", "6 số: 1,023; 1,032; 1,203; 1,230; 1,302; 1,320", "18 số gồm phần nguyên 0, 1 và 2"], ans: 1, note: "Số nhỏ hơn 2 có phần nguyên là 0 hoặc 1. Với phần nguyên 0 (dạng 0,abc) có 6 số: 0,123; 0,132; 0,213; 0,231; 0,312; 0,321. Với phần nguyên 1 (dạng 1,abc) có 6 số: 1,023; 1,032; 1,203; 1,230; 1,302; 1,320. Tổng cộng có 12 số." },
-      { id: "CD1_B2a", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 2a (trang 3)", q: "Cho ba chữ số: 0, 5, 9. Từ ba chữ số đã cho, có thể viết được bao nhiêu số thập phân có 2 chữ số ở phần thập phân (mỗi chữ số xuất hiện một lần)?", opts: ["4 số", "6 số", "8 số", "9 số"], ans: 1, note: "Số có dạng a,bc. Cả 3 chữ số 0, 5, 9 đều có thể đứng ở vị trí a. Với mỗi cách chọn a có 2 cách chọn b và 1 cách chọn c. Tổng cộng: 3 × 2 × 1 = 6 số (0,59; 0,95; 5,09; 5,90; 9,05; 9,50)." },
-      { id: "CD1_B2b", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 2b (trang 3)", q: "Cho ba chữ số: 0, 5, 9. Từ ba chữ số đã cho, có thể viết được bao nhiêu số thập phân mà các chữ số ở phần nguyên và phần thập phân đều khác nhau?", opts: ["6 số", "10 số", "12 số", "18 số"], ans: 2, note: "Gồm dạng a,bc (6 số: 0,59; 0,95; 5,09; 5,90; 9,05; 9,50), dạng ab,c (4 số: 50,9; 59,0; 90,5; 95,0) và dạng 2 chữ số (5,9; 9,5...) là 12 số (hoặc 10 số nếu bắt buộc dùng cả 3 chữ số)." },
-      { id: "CD1_B3", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 3 (trang 3)", q: "Các chữ số phần mười, phần trăm của một số thập phân có hai chữ số ở phần thập phân là hai số chẵn liên tiếp. Tích các chữ số ở phần thập phân bằng phần nguyên của số đó, các chữ số ở phần nguyên và phần thập phân đều khác nhau. Tìm số thập phân đó.", opts: ["8,24 hoặc 8,42", "24,46 hoặc 24,64", "48,68 hoặc 48,86", "8,42"], ans: 0, note: "Hai chữ số chẵn liên tiếp có thể là (0,2), (2,4), (4,6), (6,8). Thử tích: 0×2=0 (trùng 0); 2×4=8 (số 8,24 hoặc 8,42 thỏa mãn); 4×6=24 (trùng 4); 6×8=48 (trùng 8). Vậy số cần tìm là 8,24 hoặc 8,42." },
-      { id: "CD1_B4", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 4 (trang 3)", q: "Các chữ số phần mười, phần trăm của một số thập phân có hai chữ số ở phần thập phân là hai số tự nhiên liên tiếp có tổng bằng 9. Tích các chữ số ở phần thập phân bằng phần nguyên của số đó. Tìm số thập phân đó.", opts: ["20,45", "20,54", "20,45 hoặc 20,54", "9,45 hoặc 9,54"], ans: 2, note: "Hai số tự nhiên liên tiếp có tổng bằng 9 là 4 và 5. Tích của chúng là 4 × 5 = 20 (là phần nguyên). Vậy số thập phân đó là 20,45 hoặc 20,54." },
-      { id: "CD1_B5", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 5 (trang 3)", q: "Tìm số thập phân lớn nhất có các chữ số khác nhau sao cho tổng các chữ số của nó bằng 13.", opts: ["94,0", "93,1", "931,0", "9310,0"], ans: 2, note: "Để số thập phân lớn nhất, phần nguyên có nhiều chữ số nhất và các chữ số lớn đứng trước: 9 + 3 + 1 + 0 = 13 -> 931,0 (hoặc 93,1 nếu không tính chữ số 0 tận cùng ở phần thập phân)." },
-      { id: "CD1_B6", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 6 (trang 3)", q: "Các chữ số phần mười, phần trăm và phần nghìn của một số thập phân có ba chữ số ở phần thập phân là ba số lẻ liên tiếp. Tổng các chữ số ở phần thập phân bằng phần nguyên của số đó, các chữ số ở phần nguyên và phần thập phân đều khác nhau. Tìm số thập phân đó.", opts: ["15,357", "21,579", "15,753", "21,975"], ans: 1, note: "Bộ 3 số lẻ liên tiếp (5, 7, 9) có tổng 5 + 7 + 9 = 21 (các chữ số 2, 1, 5, 7, 9 đều khác nhau). Theo thứ tự phần mười, phần trăm, phần nghìn là 21,579 (hoặc 21,975)." },
-      { id: "CD1_B7", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 7 (trang 3)", q: "Cho bốn chữ số 0, 1, 3, 5. Có bao nhiêu số thập phân lớn hơn 400 viết được từ các chữ số đã cho (mỗi chữ số xuất hiện đúng một lần)?", opts: ["4 số", "6 số", "8 số", "12 số"], ans: 1, note: "Để số lớn hơn 400, phần nguyên phải có 3 chữ số và chữ số hàng trăm là 5 (dạng 5bc,d). Còn 3 chữ số 0, 1, 3 xếp vào 3 vị trí b, c, d có 3 × 2 × 1 = 6 số (501,3; 503,1; 510,3; 513,0; 530,1; 531,0)." },
-      { id: "CD1_B8", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 8 (trang 4)", q: "Khi chia một số có hai chữ số cho tổng các chữ số của nó, ta được thương bằng 4. Tìm số có hai chữ số đó.", opts: ["12 hoặc 24", "24 hoặc 36", "12; 24; 36 hoặc 48", "36 hoặc 48"], ans: 2, note: "Gọi số đó là ab = 10a + b. Ta có: 10a + b = 4(a + b) => 6a = 3b => b = 2a. Với a = 1, 2, 3, 4 ta được các số: 12, 24, 36, 48." },
-      { id: "CD1_B9", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 9 (trang 4)", q: "Tìm số tự nhiên lớn nhất có ba chữ số khác nhau và tổng các chữ số của nó bằng 12.", opts: ["930", "921", "840", "931"], ans: 0, note: "Để số có ba chữ số lớn nhất, chữ số hàng trăm lớn nhất là 9. Tổng hai chữ số còn lại là 12 - 9 = 3. Chọn hàng chục là 3 và hàng đơn vị là 0, ta được 930." },
-      { id: "CD1_B10", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 10 (trang 4)", q: "Tìm số tự nhiên nhỏ nhất có năm chữ số khác nhau và tổng các chữ số của nó bằng 11.", opts: ["10235", "10244", "12341", "10325"], ans: 0, note: "Để số nhỏ nhất có 5 chữ số khác nhau, chọn các chữ số nhỏ nhất từ trái sang phải (hàng chục nghìn khác 0): 1, 0, 2, 3. Chữ số cuối cùng là 11 - (1 + 0 + 2 + 3) = 5. Số cần tìm là 10235." },
-      { id: "CD1_B11", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 11 (trang 4)", q: "Cho bốn chữ số 0, 4, 6, 8. Có bao nhiêu số thập phân lớn hơn 84 và nhỏ hơn 600 viết được từ bốn chữ số trên (mỗi chữ số xuất hiện đúng một lần)?", opts: ["6 số", "8 số", "10 số", "12 số"], ans: 1, note: "Các số nằm trong khoảng (84; 600) gồm: dạng 86,cd có 2 số (86,04; 86,40) và dạng 4bc,d có 3 × 2 × 1 = 6 số (406,8; 408,6; 460,8; 468,0; 480,6; 486,0). Tổng cộng có 2 + 6 = 8 số." },
-      { id: "CD1_B12", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 12 (trang 4)", q: "Biểu thức đọc là: 'Mười lăm trừ sáu trên bốn nhân với chín' được viết đúng dưới dạng phân số là:", opts: ["(15 - 6) / (4 × 9)", "15 - 6 / (4 × 9)", "(15 - 6) / 4 × 9", "15 / (4 × 9) - 6"], ans: 0, note: "Tử số là 'Mười lăm trừ sáu' (15 - 6), mẫu số là 'bốn nhân với chín' (4 × 9)." },
-      { id: "CD1_B13", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 13 (trang 4-5)", q: "Số thập phân gồm phần nguyên là 0, phần thập phân là 020 được đọc và viết như thế nào?", opts: ["Viết: 0,020 — Đọc: Không phẩy không trăm hai mươi", "Viết: 0,20 — Đọc: Không phẩy hai mươi", "Viết: 0,002 — Đọc: Không phẩy không không hai", "Viết: 20,0 — Đọc: Hai mươi phẩy không"], ans: 0, note: "Phần nguyên là 0, phần thập phân là 020 (gồm 0 phần mười, 2 phần trăm, 0 phần nghìn) nên viết là 0,020 và đọc là 'Không phẩy không trăm hai mươi'." },
-      { id: "CD1_B14", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 14 (trang 5)", q: "a) Khi chia một số tự nhiên cho 13, ta được thương bằng 5 và dư 3. Phép chia đó viết dưới dạng phân số là bao nhiêu?", opts: ["68 / 13", "65 / 13", "13 / 68", "53 / 13"], ans: 0, note: "Số bị chia = Thương × Số chia + Số dư = 5 × 13 + 3 = 68. Phép chia 68 : 13 viết thành phân số là 68/13." },
-      { id: "CD1_B15", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 15 (trang 5)", q: "Chuyển các phân số 3/4; 5/8; 13/20 thành số thập phân lần lượt là:", opts: ["0,75; 0,625; 0,65", "0,75; 0,65; 0,625", "0,34; 0,58; 0,13", "0,75; 0,625; 0,55"], ans: 0, note: "3/4 = 75/100 = 0,75; 5/8 = 625/1000 = 0,625; 13/20 = 65/100 = 0,65." },
-      { id: "CD1_B16", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 16 (trang 5)", q: "Chuyển các phân số 23/4; 159/25; 11/8; 78/40 thành số thập phân lần lượt là:", opts: ["5,75; 6,36; 1,375; 1,95", "5,25; 6,36; 1,375; 1,95", "5,75; 6,16; 1,375; 1,85", "5,75; 6,36; 1,25; 1,95"], ans: 0, note: "23/4 = 5 + 3/4 = 5,75; 159/25 = 6 + 9/25 = 6,36; 11/8 = 1 + 3/8 = 1,375; 78/40 = 39/20 = 1,95." },
-      { id: "CD1_B17", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 17 (trang 5)", q: "Viết các số thập phân 0,075; 10,25; 3,225; 6,575 dưới dạng phân số hoặc hỗn số tối giản lần lượt là:", opts: ["3/40; 10 và 1/4; 3 và 9/40; 6 và 23/40", "3/40; 10 và 1/4; 3 và 9/40; 6 và 13/40", "75/100; 10 và 1/4; 3 và 9/40; 6 và 23/40", "3/400; 10 và 1/4; 3 và 9/40; 6 và 23/40"], ans: 0, note: "0,075 = 75/1000 = 3/40; 10,25 = 10 + 25/100 = 10 và 1/4; 3,225 = 3 + 225/1000 = 3 và 9/40; 6,575 = 6 + 575/1000 = 6 và 23/40." },
-      { id: "CD1_B18", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 18 (trang 5)", q: "Từ năm chữ số 0, 1, 2, 3, 4, số thập phân nhỏ nhất và số thập phân lớn nhất có năm chữ số khác nhau ở cả phần nguyên và phần thập phân lần lượt là:", opts: ["0,1234 và 4321,0", "0,1234 và 4320,1", "1,0234 và 4320,1", "0,1234 và 432,10"], ans: 1, note: "Số nhỏ nhất có phần nguyên là 0, xếp các chữ số tăng dần ở phần thập phân: 0,1234. Số lớn nhất có phần nguyên nhiều chữ số nhất (4 chữ số) và chữ số tận cùng phần thập phân khác 0: 4320,1 (hoặc 4321,0)." },
-      { id: "CD1_B19", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 19 (trang 5)", q: "Trong các số thập phân có 4 chữ số khác nhau, trong đó hai chữ số ở phần thập phân và hai chữ số ở phần nguyên viết được từ bốn chữ số 0, 2, 4, 6. Số nhỏ nhất và số lớn nhất lần lượt là:", opts: ["20,46 và 64,20", "20,46 và 64,02", "24,06 và 64,20", "02,46 và 64,20"], ans: 0, note: "Phần nguyên có 2 chữ số nên chữ số hàng chục không thể là 0. Do đó số nhỏ nhất là 20,46 và số lớn nhất là 64,20 (hoặc 64,02)." },
-      { id: "CD1_B20", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 20 (trang 6)", q: "Cho ba chữ số 0, 1, 9. Tích của số thập phân lớn nhất và số thập phân nhỏ nhất viết được từ ba chữ số đã cho (mỗi chữ số xuất hiện đúng một lần) là:", opts: ["1,719", "17,119", "9,919", "17,29"], ans: 1, note: "Số thập phân lớn nhất chuẩn viết từ 0, 1, 9 là 90,1 (hoặc 91,0). Số thập phân nhỏ nhất là 0,19. Tích: 90,1 × 0,19 = 17,119 (hoặc 91,0 × 0,19 = 17,29)." },
-      { id: "CD1_B21", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 21 (trang 6)", q: "Cho ba chữ số 0, 8, 9. Tích của số thập phân lớn nhất và số thập phân nhỏ nhất lớn hơn 80 viết được từ ba chữ số đã cho (mỗi chữ số xuất hiện đúng một lần) là:", opts: ["7281", "7928,2", "7345,72", "7911,9"], ans: 1, note: "Các số thập phân lớn hơn 80 từ 0, 8, 9 là: 80,9; 89,0; 90,8; 98,0. Nếu lấy 98,0 × 80,9 = 7928,2 (còn 90,8 × 80,9 = 7345,72)." },
-      { id: "CD1_B22", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 22 (trang 6)", q: "Cho bốn chữ số 0, 1, 2, 3. Tích của số thập phân lớn nhất và số thập phân nhỏ nhất lớn hơn 12 và nhỏ hơn 30 viết được từ bốn chữ số đã cho (mỗi chữ số xuất hiện đúng một lần) là:", opts: ["288,16", "277,893", "276,8103", "290,12"], ans: 1, note: "Các số thập phân trong khoảng (12; 30) từ 0, 1, 2, 3: nhỏ nhất là 12,03; lớn nhất là 23,10 (hoặc 23,01). Tích: 23,1 × 12,03 = 277,893 (hoặc 23,01 × 12,03 = 276,8103)." },
-      { id: "CD1_B23", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 23 (trang 6)", q: "a) Số thập phân lớn nhất có ba chữ số ở phần thập phân và hai chữ số ở phần nguyên mà các chữ số của nó đều là số chẵn khác nhau là:", opts: ["86,420", "86,402", "88,642", "86,240"], ans: 1, note: "Các chữ số chẵn là 0, 2, 4, 6, 8. Để số lớn nhất và có nghĩa ở hàng phần nghìn (khác 0), ta xếp từ lớn đến bé: 86,402." },
-      { id: "CD1_B24", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 24 (trang 6)", q: "Có bao nhiêu số thập phân lớn hơn 8, có hai chữ số khác nhau ở cả phần nguyên và phần thập phân mà các chữ số của nó đều là số chẵn?", opts: ["3 số", "4 số", "6 số", "8 số"], ans: 0, note: "Số có dạng a,b > 8 và a, b là chữ số chẵn khác nhau nên a chỉ có thể là 8, b là chữ số chẵn khác 0 và khác 8: b ∈ {2, 4, 6}. Có 3 số là: 8,2; 8,4; 8,6." },
-      { id: "CD1_B25", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 25 (trang 6)", q: "Số thập phân lớn nhất có ba chữ số khác nhau ở cả phần nguyên và phần thập phân mà chữ số hàng phần trăm bằng 1 là:", opts: ["9,81", "98,1", "9,91", "8,91"], ans: 0, note: "Số có 3 chữ số ở cả phần nguyên và phần thập phân, có hàng phần trăm bằng 1 nên dạng là a,b1. Để lớn nhất và các chữ số khác nhau, chọn a = 9, b = 8. Số đó là 9,81." },
-      { id: "CD1_B26", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 26 (trang 6)", q: "Số các số thập phân nhỏ hơn 2 viết được từ 4 chữ số 0, 2, 4, 8 sao cho mỗi chữ số đã cho xuất hiện trong cách viết đúng một lần là:", opts: ["4 số", "6 số", "8 số", "12 số"], ans: 1, note: "Số nhỏ hơn 2 từ các chữ số 0, 2, 4, 8 bắt buộc phải có phần nguyên là 0 (dạng 0,abc). Còn 3 chữ số 2, 4, 8 xếp vào 3 vị trí a, b, c có 3 × 2 × 1 = 6 số." },
-      { id: "CD1_B27", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 27 (trang 6)", q: "Có bao nhiêu số có ba chữ số mà các chữ số hàng trăm, hàng chục và hàng đơn vị của nó theo thứ tự là ba số chẵn liên tiếp?", opts: ["3 số", "4 số", "5 số", "6 số"], ans: 2, note: "Các bộ 3 số chẵn liên tiếp: Tăng dần có (2,4,6) -> 246; (4,6,8) -> 468. Giảm dần có (8,6,4) -> 864; (6,4,2) -> 642; (4,2,0) -> 420. Tổng cộng có 5 số." },
-      { id: "CD1_B28", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 28 (trang 6)", q: "a) Tổng của tử số và mẫu số của một phân số nhỏ hơn 1 bằng 120, sau khi rút gọn ta được phân số 3/5. Tìm phân số đó.", opts: ["45 / 75", "36 / 84", "48 / 72", "40 / 80"], ans: 0, note: "Tổng số phần bằng nhau: 3 + 5 = 8 (phần). Tử số: 120 : 8 × 3 = 45. Mẫu số: 120 - 45 = 75. Phân số đó là 45/75." },
-      { id: "CD1_B29", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 29 (trang 7)", q: "Tìm một phân số, biết rằng sau khi rút gọn ta được phân số 7/5, nếu bớt tử số 24 đơn vị ta được phân số bằng 1.", opts: ["84 / 60", "70 / 50", "98 / 70", "63 / 45"], ans: 0, note: "Nếu bớt tử số 24 đơn vị thì phân số bằng 1, nghĩa là tử số hơn mẫu số 24 đơn vị. Hiệu số phần bằng nhau: 7 - 5 = 2 (phần). Tử số: 24 : 2 × 7 = 84; Mẫu số: 84 - 24 = 60. Phân số là 84/60." },
-      { id: "CD1_B30", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 30 (trang 7)", q: "Kết quả điền Đ (Đúng) hoặc S (Sai) lần lượt cho 3 phát biểu a, b, c ở Bài 30 về quy tắc dời dấu phẩy số thập phân là:", opts: ["a) Đ — b) Đ — c) Đ", "a) Đ — b) S — c) Đ", "a) S — b) Đ — c) Đ", "a) Đ — b) Đ — c) S"], ans: 0, note: "Dời dấu phẩy sang trái 1, 2, 3 hàng thì số giảm 10, 100, 1000 lần (Đúng); dời sang phải 1, 2, 3 hàng thì số tăng 10, 100, 1000 lần (Đúng); mọi số tự nhiên đều viết được thành số thập phân có phần thập phân là các chữ số 0 (Đúng)." },
-      { id: "CD1_B31", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 31 (trang 7)", q: "Kết quả điền Đ (Đúng) hoặc S (Sai) lần lượt cho 4 phát biểu a, b, c, d ở Bài 31 về tính chất tổng/hiệu của tử số và mẫu số là:", opts: ["a) Đ — b) Đ — c) Đ — d) Đ", "a) Đ — b) Đ — c) S — d) S", "a) S — b) S — c) Đ — d) Đ", "a) Đ — b) S — c) Đ — d) S"], ans: 0, note: "Cùng thêm hoặc cùng bớt ở cả tử và mẫu với cùng một số tự nhiên thì hiệu giữa tử và mẫu không đổi (a, b Đúng). Thêm ở tử đồng thời bớt ở mẫu (hoặc ngược lại) cùng một số tự nhiên thì tổng của tử và mẫu không đổi (c, d Đúng)." },
-      { id: "CD1_B32", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 32 (trang 7)", q: "Khi cộng thêm vào tử số, đồng thời bớt đi ở mẫu số của phân số 131/169 với cùng một số tự nhiên ta được một phân số bằng 7/5. Tìm số tự nhiên đó.", opts: ["44", "39", "49", "54"], ans: 0, note: "Khi thêm vào tử và bớt ở mẫu cùng một số thì tổng của tử và mẫu không đổi: 131 + 169 = 300. Tử số mới là: 300 : (7 + 5) × 7 = 175. Số tự nhiên cần tìm là: 175 - 131 = 44." },
-      { id: "CD1_B33", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 33 (trang 7)", q: "Khi cộng thêm vào cả tử số và mẫu số của phân số 13/19 với cùng một số tự nhiên ta được một phân số bằng 2021/2023. Tìm số tự nhiên đó.", opts: ["2008", "2004", "6044", "6050"], ans: 3, note: "Hiệu giữa mẫu số và tử số không đổi: 19 - 13 = 6. Ở phân số mới, mẫu số hơn tử số: 2023 - 2021 = 2 (phần). Giá trị 1 phần: 6 : 2 = 3. Tử số mới là: 2021 × 3 = 6063. Số tự nhiên cần tìm là: 6063 - 13 = 6050." },
-      { id: "CD1_B34", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 34 (trang 7)", q: "Có bao nhiêu số thập phân có một chữ số ở phần nguyên mà các chữ số của nó theo thứ tự từ trái sang phải là 5 số chẵn liên tiếp?", opts: ["1 số", "2 số", "3 số", "4 số"], ans: 1, note: "Có 5 chữ số chẵn tất cả là 0, 2, 4, 6, 8. Theo thứ tự liên tiếp từ trái sang phải có 2 trường hợp: Tăng dần (0,2468) và Giảm dần (8,6420 - nếu không tính số 0 vô nghĩa tận cùng thì chỉ có 1 số 0,2468)." },
-      { id: "CD1_B35", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 35 (trang 7)", q: "Khi bỏ quên dấu phẩy của một số thập phân có hai chữ số ở phần thập phân thì số đó tăng thêm 497,97 đơn vị. Tìm số thập phân đó.", opts: ["5,03", "4,97", "5,30", "4,83"], ans: 0, note: "Bỏ quên dấu phẩy của số thập phân có 2 chữ số ở phần thập phân thì số đó gấp lên 100 lần, tức tăng thêm 99 lần số ban đầu. Số thập phân đó là: 497,97 : 99 = 5,03." },
-      { id: "CD1_B36", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 36 (trang 7)", q: "Trung bình cộng của tử số và mẫu số của một phân số bằng 12. Nếu tăng tử số gấp 2 lần thì phân số đó bằng 1. Vậy phân số đó là:", opts: ["8 / 16", "6 / 18", "10 / 14", "9 / 15"], ans: 0, note: "Tổng của tử và mẫu là: 12 × 2 = 24. Tăng tử số gấp 2 lần thì phân số bằng 1, nghĩa là mẫu số gấp 2 lần tử số. Tử số là: 24 : (1 + 2) = 8; Mẫu số là: 24 - 8 = 16. Phân số là 8/16." },
-      { id: "CD1_B37", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 37 (trang 8)", q: "Nghịch đảo một phân số ta được một số tự nhiên lớn gấp 36 lần phân số đó. Vậy phân số đó là:", opts: ["1 / 6", "1 / 36", "1 / 18", "1 / 12"], ans: 0, note: "Gọi phân số là 1/a (để nghịch đảo là số tự nhiên a). Ta có a = 36 × (1/a) => a × a = 36 => a = 6. Phân số đó là 1/6." },
-      { id: "CD1_B38", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 38 (trang 8)", q: "Khi trừ cả tử số và mẫu số của phân số 293/153 với cùng một số tự nhiên ta được một phân số bằng 13/6. Số tự nhiên đó là:", opts: ["33", "23", "43", "13"], ans: 0, note: "Hiệu giữa tử số và mẫu số không đổi: 293 - 153 = 140. Tử số mới là: 140 : (13 - 6) × 13 = 260. Số tự nhiên cần trừ đi là: 293 - 260 = 33." },
-      { id: "CD1_B39", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 39 (trang 8)", q: "Khi bỏ quên dấu phẩy của một số thập phân có một chữ số ở phần thập phân thì số đó tăng thêm 421,2 đơn vị. Số thập phân đó là:", opts: ["46,8", "42,1", "45,8", "47,8"], ans: 0, note: "Bỏ quên dấu phẩy của số có 1 chữ số ở phần thập phân thì số đó gấp lên 10 lần, tức tăng thêm 9 lần số ban đầu. Số thập phân đó là: 421,2 : 9 = 46,8." },
-      { id: "CD1_B40", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 40 (trang 8)", q: "Các chữ số phần mười, phần trăm, phần nghìn của một số thập phân có ba chữ số ở phần thập phân là ba số chẵn liên tiếp. Tổng các chữ số ở phần thập phân bằng phần nguyên của số đó. Các chữ số của phần nguyên và phần thập phân đều khác nhau. Các số thập phân đó là:", opts: ["12,246 và 12,642", "18,468 và 18,864", "6,024 và 6,420", "12,246; 12,642; 6,024 và 6,420"], ans: 2, note: "Xét các bộ 3 số chẵn liên tiếp: (0,2,4) tổng bằng 6 (không trùng chữ số nào); (2,4,6) tổng bằng 12 (trùng chữ số 2); (4,6,8) tổng bằng 18 (trùng chữ số 8). Vậy chỉ có 6,024 (và 6,420)." },
-      { id: "CD1_B41", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 41 (trang 8)", q: "Chữ số 4 trong số thập phân 12,042 có giá trị là:", opts: ["40", "42", "4", "4/100"], ans: 3, note: "Trong số 12,042, chữ số 4 đứng ở hàng phần trăm nên có giá trị là 4/100." },
-      { id: "CD1_B42", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 42 (trang 8)", q: "Chữ số 5 ở phần nguyên có giá trị lớn hơn chữ số 5 ở phần thập phân của số thập phân 534,052 là:", opts: ["550", "499 và 95/100", "482", "0"], ans: 1, note: "Chữ số 5 ở phần nguyên có giá trị là 500; chữ số 5 ở phần thập phân có giá trị là 0,05 (5/100). Hiệu: 500 - 0,05 = 499,95 = 499 và 95/100." },
-      { id: "CD1_B43", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 43 (trang 8)", q: "Chữ số 8 ở phần nguyên có giá trị lớn gấp chữ số 4 ở phần thập phân của số thập phân 285,304 là:", opts: ["2 lần", "20 lần", "79 và 996/1000 lần", "20 000 lần"], ans: 3, note: "Chữ số 8 ở hàng chục có giá trị 80; chữ số 4 ở hàng phần nghìn có giá trị 4/1000. Ta có: 80 : (4/1000) = 80 × 1000 : 4 = 20 000 (lần)." },
-      { id: "CD1_B44", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 44 (trang 8)", q: "Chữ số 5 trong phần thập phân của số thập phân 253,054 có giá trị là:", opts: ["50", "5", "5/100", "5/10"], ans: 2, note: "Chữ số 5 trong phần thập phân của 253,054 đứng ở hàng phần trăm nên có giá trị là 5/100." },
-      { id: "CD1_B45", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 45 (trang 8)", q: "Chữ số 7 trong phần nguyên của số thập phân 172,025 có giá trị lớn hơn chữ số 2 trong phần thập phân của số đó là:", opts: ["5", "69,98", "68", "71,8"], ans: 1, note: "Chữ số 7 ở hàng chục có giá trị 70; chữ số 2 ở hàng phần trăm có giá trị 0,02. Hiệu: 70 - 0,02 = 69,98." },
-      { id: "CD1_B46", sub: "advanced_math", bookTopic: "book_t1", label: "Toán nâng cao • Chủ đề 1 • Bài 46 (trang 8-9)", q: "Chữ số 8 trong phần thập phân của số thập phân 354,801 có giá trị:", opts: ["Gấp 2 lần giá trị của chữ số 4 ở phần nguyên của số đó.", "Gấp 200 lần giá trị của chữ số 4 ở phần nguyên của số đó.", "Bằng 1/10 giá trị của chữ số 4 ở phần nguyên của số đó.", "Bằng 1/5 giá trị của chữ số 4 ở phần nguyên của số đó."], ans: 3, note: "Chữ số 8 ở hàng phần mười có giá trị 0,8 = 8/10 = 4/5. Chữ số 4 ở hàng đơn vị có giá trị là 4. Ta có: (4/5) : 4 = 1/5." },
-      { id: "adv_geo_02", sub: "advanced_math", bookTopic: "book_t3", label: "Toán nâng cao • Hình học • Bài 2 (trang 35)", q: "Một khối hộp chữ nhật kích thước 4 cm × 7 cm × 5 cm được sơn cả 6 mặt. Người ta cắt khối hộp đó thành các khối lập phương nhỏ cạnh 1 cm. Có bao nhiêu khối lập phương nhỏ được sơn đúng 3 mặt?", opts: ["4 khối", "6 khối", "8 khối", "12 khối"], ans: 2, note: "Chỉ các khối lập phương nhỏ nằm ở 8 đỉnh của khối hộp mới được sơn đúng 3 mặt. Vậy có 8 khối." },
-      { id: "adv_geo_52", sub: "advanced_math", bookTopic: "book_t3", label: "Toán nâng cao • Hình học • Bài 52 (trang 43)", image: "toan_nang_cao_assets/hinh_bai52.jpg", q: "Hình vuông có cạnh 8 cm. Bốn cung tròn trong hình là bốn phần tư đường tròn có bán kính bằng nửa cạnh hình vuông. Diện tích phần gạch chéo ở giữa bằng bao nhiêu? (Lấy π = 3,14)", opts: ["13,76 cm²", "16 cm²", "32 cm²", "50,24 cm²"], ans: 0, note: "Diện tích hình vuông: 8 × 8 = 64 cm². Bốn phần tư đường tròn ghép thành một hình tròn bán kính 4 cm, diện tích là 3,14 × 4 × 4 = 50,24 cm². Phần gạch chéo: 64 − 50,24 = 13,76 cm²." },
-      { id: "adv_measure_42", sub: "advanced_math", bookTopic: "book_t4", label: "Toán nâng cao • Đo lường và thể tích • Bài 42 (trang 42)", q: "Các hộp phụ tùng xe máy là hình lập phương cạnh 25 cm. Xếp các hộp vào thùng hình hộp chữ nhật kích thước 2,5 m × 2 m × 1,5 m. Hỏi cần ít nhất bao nhiêu thùng để xếp hết 5 500 hộp?", opts: ["10 thùng", "11 thùng", "12 thùng", "13 thùng"], ans: 2, note: "Đổi ra xăng-ti-mét: thùng có kích thước 250 × 200 × 150 cm. Số hộp xếp được trong một thùng: (250 : 25) × (200 : 25) × (150 : 25) = 10 × 8 × 6 = 480 hộp. 5 500 : 480 = 11 dư, nên cần 12 thùng." },
-
       // ================= TIẾNG ANH (5 câu) =================
       { id: "e1", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "What ____ your friend do in his free time?", opts: ["are", "is", "do", "does"], ans: 3, note: "Chủ ngữ số ít (your friend) dùng 'does'." },
       { id: "e2", sub: "english", label: "Tiếng Anh • Unit 1–9", q: "She ____ to be a doctor in the future.", opts: ["are", "wanting", "like", "would like"], ans: 3, note: "Would like to be + nghề nghiệp: muốn trở thành..." },
@@ -1185,7 +1067,6 @@
 
     const state = {
       sub: "all",
-      advancedTopic: "all",
       mode: "instant",
       wrongOnly: false,
       sound: true,
@@ -1216,7 +1097,6 @@
         all: QUESTIONS.length,
         math: QUESTIONS.filter(q => q.sub === "math").length,
         geometry: QUESTIONS.filter(q => q.sub === "geometry").length,
-        advanced_math: QUESTIONS.filter(q => q.sub === "advanced_math").length,
         vietnamese: QUESTIONS.filter(q => q.sub === "vietnamese").length,
         it: QUESTIONS.filter(q => q.sub === "it").length,
         history: QUESTIONS.filter(q => q.sub === "history").length,
@@ -1227,7 +1107,6 @@
         all: `Tất cả (${counts.all})`,
         math: `Toán (${counts.math})`,
         geometry: `Hình học (${counts.geometry})`,
-        advanced_math: `Toán nâng cao lớp 5 (${counts.advanced_math})`,
         vietnamese: `Tiếng Việt (${counts.vietnamese})`,
         it: `Tin học (${counts.it})`,
         history: `Sử & Địa (${counts.history})`,
@@ -1319,14 +1198,12 @@
 
     function buildPractice10Session(subKey, count) {
       const targetCount = Number(count) || 10;
-      let basePool = subKey === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sub === subKey);
-      if (subKey === "advanced_math" && state.advancedTopic !== "all") {
-        basePool = basePool.filter(q => q.bookTopic === state.advancedTopic);
-      }
-      const isFilteredAdvanced = subKey === "advanced_math" && state.advancedTopic !== "all";
-      const source = isFilteredAdvanced ? basePool : (basePool.length ? basePool : QUESTIONS.slice());
+      const basePool = subKey === "all" ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sub === subKey);
+      const source = basePool.length ? basePool : QUESTIONS.slice();
+
       const wrongPool = source.filter(q => state.wrongIds.includes(q.id));
       const otherPool = source.filter(q => !state.wrongIds.includes(q.id));
+
       const pickedWrong = shuffleArray(wrongPool).slice(0, targetCount);
       const needed = Math.max(0, targetCount - pickedWrong.length);
       const pickedOther = shuffleArray(otherPool).slice(0, needed);
@@ -1377,18 +1254,14 @@
       }
       let pool = QUESTIONS;
       if (state.sub !== "all") pool = pool.filter(q => q.sub === state.sub);
-      if (state.sub === "advanced_math" && state.advancedTopic !== "all") {
-        pool = pool.filter(q => q.bookTopic === state.advancedTopic);
-      }
       if (state.wrongOnly) pool = pool.filter(q => state.wrongIds.includes(q.id));
-      return pool.length ? pool : (state.sub === "advanced_math" ? [] : QUESTIONS);
+      return pool.length ? pool : QUESTIONS;
     }
 
     function renderTracker() {
       const subs = [
         { key: "math", name: "Toán" },
         { key: "geometry", name: "Hình học" },
-        { key: "advanced_math", name: "Toán nâng cao lớp 5" },
         { key: "vietnamese", name: "Tiếng Việt" },
         { key: "it", name: "Tin học" },
         { key: "history", name: "Sử & Địa" },
@@ -1531,96 +1404,19 @@
       };
     }
 
-    function renderAdvancedTopicPanel() {
-      const panel = document.getElementById("advancedTopicPanel");
-      if (!panel) return;
-      const active = state.sub === "advanced_math";
-      panel.classList.toggle("hidden", !active);
-      if (!active) return;
-      const allQuestions = QUESTIONS.filter(q => q.sub === "advanced_math");
-      const doneIds = new Set(Object.keys(state.answers).filter(id => state.answers[id] !== undefined));
-      const totalDone = allQuestions.filter(q => doneIds.has(q.id)).length;
-      document.getElementById("advancedTopicMeta").textContent =
-        `${allQuestions.length} câu đã được nhập trong ngân hàng hiện tại • ${totalDone} câu đã làm. Chọn chủ đề để lọc câu hỏi.`;
-      const grid = document.getElementById("advancedTopicGrid");
-      grid.innerHTML = ADVANCED_TOPICS.map(t => {
-        const qs = allQuestions.filter(q => q.bookTopic === t.id);
-        const done = qs.filter(q => doneIds.has(q.id)).length;
-        const selected = state.advancedTopic === t.id;
-        return `<button type="button" class="advanced-topic-btn ${selected ? "active" : ""}" data-advanced-topic="${t.id}" >
-          <strong>${t.title}</strong><small>${t.pages} • ${qs.length} câu${qs.length ? ` • Đã làm ${done}/${qs.length}` : " • Đang chờ nhập câu hỏi"}</small>
-        </button>`;
-      }).join("");
-      document.getElementById("advancedTopicNote").textContent =
-        `Lưu ý: danh mục đã được chia theo 7 chủ đề của sách 72 trang. Ngân hàng hiện đã nhập và đối chiếu ${allQuestions.length} câu hỏi trắc nghiệm (Chủ đề 1: 48 câu, Chủ đề 3: 2 câu, Chủ đề 4: 1 câu); các chủ đề còn lại đang tiếp tục được bổ sung.`;
-      grid.querySelectorAll("[data-advanced-topic]").forEach(btn => {
-        btn.onclick = () => {
-          state.advancedTopic = btn.dataset.advancedTopic;
-          const topicStartPages = {book_t1:1,book_t2:17,book_t3:35,book_t4:50,book_t5:56,book_t6:58,book_t7:71};
-          const bookSelect = document.getElementById("bookPageSelect");
-          if (bookSelect) { bookSelect.dataset.topicInit = ""; bookSelect.value = String(topicStartPages[state.advancedTopic] || 1); }
-          state.index = 0; state.practiceSession = null;
-          if (state.mode === "practice10") buildPractice10Session("advanced_math", state.practiceCount);
-          updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid();
-        };
-      });
-      const allBtn = document.getElementById("btnAdvancedAll");
-      allBtn.classList.toggle("active", state.advancedTopic === "all");
-      allBtn.onclick = () => {
-        state.advancedTopic = "all"; state.index = 0; state.practiceSession = null;
-        if (state.mode === "practice10") buildPractice10Session("advanced_math", state.practiceCount);
-        updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid();
-      };
-
-      const topicRanges = {book_t1:[1,16],book_t2:[17,34],book_t3:[35,49],book_t4:[50,55],book_t5:[56,57],book_t6:[58,70],book_t7:[71,72]};
-      const pageSelect = document.getElementById("bookPageSelect");
-      const pageImg = document.getElementById("bookSourceImage");
-      const caption = document.getElementById("bookSourceCaption");
-      if (pageSelect && pageImg) {
-        if (!pageSelect.dataset.ready) {
-          pageSelect.innerHTML = Array.from({length:72},(_,i)=>`<option value="${i+1}">Trang ${i+1}/72</option>`).join("");
-          pageSelect.dataset.ready = "1";
-        }
-        const showBookPage = n => {
-          const page = Math.max(1,Math.min(72,Number(n)||1));
-          pageSelect.value = String(page);
-          pageImg.src = `book_pages/trang-${String(page).padStart(2,"0")}.jpg`;
-          pageImg.alt = `Trang ${page} sách Toán nâng cao lớp 5`;
-          if (caption) caption.textContent = `Trang ${page}/72 • Ảnh gốc để đối chiếu đề bài và hình minh họa.`;
-        };
-        const range = topicRanges[state.advancedTopic];
-        if (range && !pageSelect.dataset.topicInit) { showBookPage(range[0]); pageSelect.dataset.topicInit = "1"; }
-        else if (!pageSelect.dataset.initialized) { showBookPage(1); pageSelect.dataset.initialized = "1"; }
-        pageSelect.onchange = () => showBookPage(pageSelect.value);
-        const prev = document.getElementById("bookPrevPage"), next = document.getElementById("bookNextPage");
-        if (prev) prev.onclick = () => showBookPage(Number(pageSelect.value)-1);
-        if (next) next.onclick = () => showBookPage(Number(pageSelect.value)+1);
-      }
-    }
-
     function renderQuiz() {
-      renderAdvancedTopicPanel();
       renderPractice10Bar();
       const pool = getPool();
-      const card = document.getElementById("quizCard");
       if (state.index >= pool.length) state.index = 0;
       const item = pool[state.index];
-      if (!item) {
-        card.innerHTML = `<div style="text-align:center;padding:24px 12px;"><h3>Chủ đề này chưa có câu hỏi</h3><p>Danh mục đã được tạo theo sách. Câu hỏi của chủ đề này chưa được chuyển vào ngân hàng nên chương trình không tự tạo đáp án thay thế.</p><button type="button" class="primary" id="btnBackAdvancedAll">Xem các câu đã có</button></div>`;
-        const back = document.getElementById("btnBackAdvancedAll");
-        if (back) back.onclick = () => { state.advancedTopic = "all"; state.index = 0; state.practiceSession = null; updateStats(); renderAdvancedTopicPanel(); renderQuiz(); renderGrid(); };
-        return;
-      }
       const isP10 = state.mode === "practice10" && state.practiceSession;
       const picked = isP10 ? state.practiceSession.answers[item.id] : state.answers[item.id];
+      const card = document.getElementById("quizCard");
 
       const passageHtml = (item.passage && PASSAGES[item.passage])
         ? `<div class="passage-box"><span class="passage-title">${PASSAGES[item.passage].title}</span>${PASSAGES[item.passage].text}</div>`
         : "";
 
-      const imageHtml = item.image
-        ? `<div class="question-image-box"><img src="${item.image}" alt="Hình minh họa bài toán ${item.label}" loading="lazy"><div class="question-image-caption">Hình minh họa trích từ tài liệu Toán nâng cao lớp 5 – trang tương ứng.</div></div>`
-        : "";
       const svgHtml = (item.svg && SVG_SHAPES[item.svg])
         ? `<div class="svg-box">${SVG_SHAPES[item.svg]}</div>`
         : "";
@@ -1658,7 +1454,6 @@
           <span>Câu ${state.index + 1} / ${pool.length}</span>
         </div>
         ${passageHtml}
-        ${imageHtml}
         ${svgHtml}
         <div class="q-text">${item.q}</div>
         <div class="options">${optsHtml}</div>
@@ -1873,8 +1668,7 @@
         document.querySelectorAll("#subjectTabs button").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         state.sub = btn.dataset.sub;
-        if (state.sub === "advanced_math") state.advancedTopic = "all";
-        state.index = 0; state.practiceSession = null;
+        state.index = 0;
         document.getElementById("examSummary").style.display = "none";
         if (state.mode === "practice10") {
           buildPractice10Session(state.sub, state.practiceCount);
