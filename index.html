@@ -2375,6 +2375,11 @@
           <option value="aligned">Ưu tiên lọc nhóm bám sát Đề 2</option>
         </select>
         <button type="button" class="primary" id="genBtnNew">Tạo đề mới</button>
+        <select id="genSavedSelect" title="Danh sách đề đã tạo" style="min-width:190px;">
+          <option value="">Chọn mã đề đã lưu...</option>
+        </select>
+        <button type="button" class="light" id="genBtnLoadSaved">Mở đề đã lưu</button>
+        <button type="button" class="light" id="genBtnDeleteSaved">Xóa đề đã chọn</button>
         <button type="button" class="light" id="genBtnAns">Đáp án / Lời giải</button>
         <button type="button" class="success" id="genBtnGrade">Chấm điểm</button>
         <button type="button" class="light" id="genBtnPrint">In đề thi</button>
@@ -2462,22 +2467,52 @@
       }
 
       let curExam = null;
+      const EXAM_HISTORY_KEY = "on_tap_lop_5_exam_history_v1";
 
-      function generateExam() {
-        const mode = document.getElementById("genPoolMode").value;
-        const used = new Set();
-        const mcq = pick("mcq", 5, mode, used).concat(pick("mcq_geo", 1, mode, used)).map(q => ({...q, points: 0.5}));
-        const essay = [
-          ...pick("calc", 1, mode, used).map(q => ({...q, points: 2.0})),
-          ...pick("convert", 1, mode, used).map(q => ({...q, points: 1.0})),
-          ...pick("tf_geo", 1, mode, used).map(q => ({...q, points: 1.0})),
-          ...pick("word_geo", 1, mode, used).map(q => ({...q, points: 2.0})),
-          ...pick("smart_calc", 1, mode, used).map(q => ({...q, points: 1.0}))
-        ];
-        const code = "T5-HK1-" + Math.floor(100 + Math.random() * 900);
-        curExam = { code, mode, mcq, essay };
+      function getExamHistory() {
+        try {
+          const data = JSON.parse(localStorage.getItem(EXAM_HISTORY_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch (_) { return []; }
+      }
 
+      function saveExamToHistory(exam) {
+        const history = getExamHistory();
+        // Mã đề là khóa duy nhất; nếu trùng hiếm gặp thì tạo mã mới.
+        while (history.some(x => x.code === exam.code)) {
+          exam.code = "T5-HK1-" + Math.floor(100 + Math.random() * 900);
+        }
+        exam.createdAt = new Date().toLocaleString("vi-VN");
+        history.unshift(JSON.parse(JSON.stringify(exam)));
+        try { localStorage.setItem(EXAM_HISTORY_KEY, JSON.stringify(history)); }
+        catch (_) { alert("Không thể lưu danh sách đề. Bộ nhớ trình duyệt có thể đã đầy."); }
+        renderExamHistory();
+      }
+
+      function renderExamHistory() {
+        const sel = document.getElementById("genSavedSelect");
+        if (!sel) return;
+        const selected = sel.value;
+        const history = getExamHistory();
+        sel.innerHTML = '<option value="">Chọn mã đề đã lưu (' + history.length + ')...</option>' +
+          history.map(x => `<option value="${x.code}">${x.code} — ${x.createdAt || "Đề đã lưu"}</option>`).join("");
+        if (history.some(x => x.code === selected)) sel.value = selected;
+      }
+
+      function loadSavedExam() {
+        const code = document.getElementById("genSavedSelect").value;
+        if (!code) { alert("Vui lòng chọn mã đề trong danh sách đã lưu."); return; }
+        const exam = getExamHistory().find(x => x.code === code);
+        if (!exam) { alert("Không tìm thấy đề đã lưu."); return; }
+        renderExam(exam);
+      }
+
+      function renderExam(exam) {
+        curExam = JSON.parse(JSON.stringify(exam));
+        const code = curExam.code, mode = curExam.mode, mcq = curExam.mcq, essay = curExam.essay;
+        document.getElementById("genPoolMode").value = mode;
         document.getElementById("genCodeBadge").textContent = "Mã đề: " + code;
+        document.getElementById("genSheetCode").textContent = code;
         document.getElementById("genSheetCode").textContent = code;
         document.getElementById("genPoolInfo").textContent = mode === "aligned" ? "Ưu tiên lọc nhóm bám sát Đề 2" : "Toàn bộ ngân hàng câu hỏi";
         document.getElementById("genScoreBox").classList.remove("show");
@@ -2516,6 +2551,26 @@
         }).join("");
       }
 
+      function generateExam() {
+        const mode = document.getElementById("genPoolMode").value;
+        const used = new Set();
+        const mcq = pick("mcq", 5, mode, used).concat(pick("mcq_geo", 1, mode, used)).map(q => ({...q, points: 0.5}));
+        const essay = [
+          ...pick("calc", 1, mode, used).map(q => ({...q, points: 2.0})),
+          ...pick("convert", 1, mode, used).map(q => ({...q, points: 1.0})),
+          ...pick("tf_geo", 1, mode, used).map(q => ({...q, points: 1.0})),
+          ...pick("word_geo", 1, mode, used).map(q => ({...q, points: 2.0})),
+          ...pick("smart_calc", 1, mode, used).map(q => ({...q, points: 1.0}))
+        ];
+        const history = getExamHistory();
+        let code;
+        do { code = "T5-HK1-" + Math.floor(100 + Math.random() * 900); }
+        while (history.some(x => x.code === code));
+        const exam = { code, mode, mcq, essay };
+        saveExamToHistory(exam);
+        renderExam(exam);
+      }
+
       function gradeExam() {
         if (!curExam) return;
         let sc = 0, autoMax = 0;
@@ -2550,11 +2605,23 @@
       }
 
       document.getElementById("genBtnNew").addEventListener("click", generateExam);
+      document.getElementById("genBtnLoadSaved").addEventListener("click", loadSavedExam);
+      document.getElementById("genBtnDeleteSaved").addEventListener("click", () => {
+        const code = document.getElementById("genSavedSelect").value;
+        if (!code) { alert("Vui lòng chọn mã đề cần xóa."); return; }
+        if (!confirm("Xóa đề " + code + " khỏi danh sách đã lưu?")) return;
+        const history = getExamHistory().filter(x => x.code !== code);
+        try { localStorage.setItem(EXAM_HISTORY_KEY, JSON.stringify(history)); }
+        catch (_) {}
+        renderExamHistory();
+        alert("Đã xóa đề khỏi danh sách lưu trên trình duyệt.");
+      });
       document.getElementById("genBtnAns").addEventListener("click", () => {
         document.querySelectorAll("#tab-exam-gen .ans-note").forEach(n => n.classList.toggle("show"));
       });
       document.getElementById("genBtnGrade").addEventListener("click", gradeExam);
       document.getElementById("genBtnPrint").addEventListener("click", () => window.print());
+      renderExamHistory();
       generateExam();
     })();
   </script>
