@@ -497,7 +497,21 @@
       <div>Kho bài nói: <strong>3 chủ đề × 6 bài × 5 câu</strong></div>
     </div>
 
-    <section class="tracker-card" id="trackerCard">
+    <section class="card" id="tvWrite" style="display:none">
+  <h2 style="margin-top:0">✍️ Viết đoạn văn theo chủ đề</h2>
+  <style>#tvWrite input,#tvWrite select,#tvWrite textarea{padding:8px;border:1px solid #94a3b8;border-radius:8px;font:inherit;box-sizing:border-box;max-width:100%}#tvWrite .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}</style>
+  <input id="tvTopic" style="width:100%" placeholder="Nhập chủ đề, ví dụ: Tả cây phượng ở sân trường">
+  <div class="row">
+    <label>Lớp <select id="tvGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+    <label>Số từ <input id="tvWords" type="number" min="20" max="600" step="10" value="100" style="width:90px"></label>
+    <button type="button" class="primary" id="tvMake">Viết đoạn văn</button>
+  </div>
+  <div class="row"><label>Gemini API Key <input id="tvKey" type="password"></label></div>
+  <p id="tvMsg" role="status"></p>
+  <textarea id="tvResult" rows="10" style="width:100%" placeholder="Đoạn văn sẽ hiện ở đây, em có thể chỉnh sửa."></textarea>
+  <div class="row"><button type="button" id="tvCopy">Sao chép</button><span id="tvCount"></span></div>
+</section>
+<section class="tracker-card" id="trackerCard">
       <div class="tracker-top">
         <div>
           <strong>Theo dõi quá trình luyện tập</strong>
@@ -7045,6 +7059,66 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
     ev.target.value = "";
   };
   refresh();
+})();
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const count = t => t.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+  const showCount = () => { $("tvCount").textContent = "Số từ (đếm theo tiếng): " + count($("tvResult").value); };
+  const msg = t => { $("tvMsg").textContent = t; };
+  try { $("tvKey").value = localStorage.getItem("cp6_gemini_key") || ""; } catch (_) {}
+
+  document.querySelectorAll("#subjectTabs button").forEach(b => b.addEventListener("click", () => {
+    $("tvWrite").style.display = b.dataset.sub === "vietnamese" ? "" : "none";
+  }));
+
+  async function ask(key, prompt) {
+    let error = "";
+    for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const body = await res.json().catch(() => null);
+      const text = body?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+      if (res.ok && text) return text;
+      error = body?.error?.message || "AI không trả về nội dung (HTTP " + res.status + ")";
+      if ([400, 401, 403].includes(res.status)) break;
+    }
+    throw new Error(error);
+  }
+
+  $("tvMake").onclick = async () => {
+    const topic = $("tvTopic").value.trim(), key = $("tvKey").value.trim();
+    const n = Number($("tvWords").value), grade = $("tvGrade").value;
+    if (!topic) return msg("Em hãy nhập chủ đề.");
+    if (!(n >= 20 && n <= 600)) return msg("Số từ phải từ 20 đến 600.");
+    if (!key) return msg("Hãy nhập Gemini API Key.");
+    try { localStorage.setItem("cp6_gemini_key", key); } catch (_) {}
+    $("tvMake").disabled = true;
+    msg("Đang viết…");
+    try {
+      const prompt = `Viết đúng MỘT đoạn văn tiếng Việt về chủ đề "${topic}", phù hợp học sinh lớp ${grade}. Độ dài khoảng ${n} tiếng (chữ). Câu ngắn gọn, từ ngữ đúng trình độ, có câu mở đoạn và câu kết đoạn. Chỉ trả về đoạn văn, không tiêu đề, không giải thích, không định dạng Markdown.`;
+      let text = await ask(key, prompt);
+      if (Math.abs(count(text) - n) > n * 0.15) {
+        text = await ask(key, prompt + `\nĐoạn sau dài ${count(text)} tiếng, hãy viết lại cho gần ${n} tiếng:\n${text}`);
+      }
+      $("tvResult").value = text;
+      showCount();
+      msg("Đã viết xong.");
+    } catch (e) {
+      msg("Lỗi: " + e.message);
+    } finally {
+      $("tvMake").disabled = false;
+    }
+  };
+  $("tvResult").oninput = showCount;
+  $("tvCopy").onclick = () => {
+    $("tvResult").select();
+    navigator.clipboard.writeText($("tvResult").value).then(() => msg("Đã sao chép."), () => msg("Hãy bấm Ctrl+C để sao chép."));
+  };
 })();
 </script>
 </body>
