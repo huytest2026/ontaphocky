@@ -448,7 +448,7 @@
 <body>
   <div class="app-tab-bar" role="tablist">
     <button type="button" class="app-tab-btn active" data-tab="tab-legacy">Ôn tập &amp; Ngân hàng (Bản gốc)</button>
-    <button type="button" class="app-tab-btn" data-tab="tab-exam-gen">Tạo đề thi theo mẫu (Đề 2)</button><button type="button" class="app-tab-btn" data-tab="tab-chinhphuc6">Đề thi Chinh phục lớp 6</button>
+    <button type="button" class="app-tab-btn" data-tab="tab-exam-gen">Tạo đề thi theo mẫu (Đề 2)</button><button type="button" class="app-tab-btn" data-tab="tab-chinhphuc6">Đề thi Chinh phục lớp 6</button><button type="button" class="app-tab-btn" data-tab="tab-en-gen">Tạo đề thi mẫu Tiếng Anh</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exclamatory">Câu cảm thán (Tiếng Anh)</button>
     <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button>
   </div>
@@ -2673,6 +2673,38 @@
   </div>
 
 
+<div id="tab-en-gen" class="app-tab-panel" role="tabpanel">
+<style>
+#tab-en-gen .wrap{max-width:920px;margin:20px auto 48px;padding:0 16px;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a}
+#tab-en-gen .box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:16px;margin-bottom:14px}
+#tab-en-gen input,#tab-en-gen select,#tab-en-gen textarea{padding:8px;border:1px solid #94a3b8;border-radius:6px;font:inherit;max-width:100%;box-sizing:border-box}
+#tab-en-gen textarea{width:100%}
+#tab-en-gen .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#tab-en-gen button,#tab-en-gen .btn{padding:8px 14px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1e3a8a;font-weight:700;cursor:pointer;font-size:14px}
+#tab-en-gen button.primary{background:#1d4ed8;color:#fff}
+#tab-en-gen .q{margin:14px 0}
+#tab-en-gen .q label{display:block;padding:4px 8px;border-radius:5px}
+#tab-en-gen label.right{background:#dcfce7}#tab-en-gen label.wrong{background:#fee2e2}
+#tab-en-gen .note{background:#ecfdf5;padding:8px;border-radius:6px;font-size:13px}
+</style>
+<div class="wrap">
+  <div class="box">
+    <h2>Tạo đề thi mẫu Tiếng Anh bằng AI</h2>
+    <div class="row">Gemini API Key <input id="enKey" type="password"> Số câu <select id="enCount"><option>20</option><option selected>50</option></select></div>
+    <p>Mẫu đề (có thể sửa hoặc dán đề mẫu khác vào đây)</p>
+    <div class="row"><select id="enPreset"></select><label class="btn">Nạp mẫu từ file Word<input type="file" id="enDocx" accept=".docx" hidden></label></div>
+    <textarea id="enSample" rows="12"></textarea>
+    <div class="row"><input id="enTopic" placeholder="Chủ đề (không bắt buộc)" style="flex:1"><button class="primary" id="enMake">Tạo đề bằng AI</button></div>
+    <p id="enMsg" role="status"></p>
+  </div>
+  <div class="box">
+    <div class="row">Mã đề <select id="enBank"></select><input id="enName" placeholder="Họ tên thí sinh"><button class="primary" id="enOpen">Vào làm bài</button></div>
+    <div class="row"><button id="enExport">Xuất kho đề</button><label class="btn">Nhập kho đề<input type="file" id="enImport" accept=".json" hidden></label><button id="enDelete">Xóa đề</button></div>
+  </div>
+  <div id="enExam"></div>
+</div>
+</div>
+
 <div id="tab-chinhphuc6" class="app-tab-panel" role="tabpanel"><main class="cp6-wrap"><div class="cp6-hero"><h2>ĐỀ THI CHINH PHỤC LỚP 6</h2><div>Ôn luyện Tiếng Anh chuyển cấp • Đề thi 50 câu theo bố cục mẫu đính kèm</div><p>8 phần: phát âm, trắc nghiệm, chia động từ, nối câu, điền từ, sắp xếp câu, viết lại câu và đọc hiểu.</p></div><div class="cp6-toolbar"><label>Đề thi <select id="cp6Exam"><option>Đề số 02 – Tiếng Anh</option><option>Đề số 03 – Luyện tập tổng hợp</option></select></label><label>Thời gian <select id="cp6Time"><option value="45">45 phút</option><option value="60">60 phút</option></select></label><button class="cp6-btn" id="cp6Start">Bắt đầu làm bài</button><button class="cp6-btn alt" id="cp6Grade">Nộp bài / Chấm điểm</button><button class="cp6-btn light" id="cp6Reset">Làm lại đề</button><button class="cp6-btn light" id="cp6Print">In đề</button><span id="cp6Timer"></span></div><div class="cp6-card"><b>Hướng dẫn:</b> Chọn đáp án hoặc nhập câu trả lời. Trắc nghiệm được chấm tự động; phần tự luận hiển thị đáp án tham khảo để đối chiếu.</div><div id="cp6ExamBody"></div>
 <div class="cp6-card" id="cp6AiPanel" style="border:2px solid #7c3aed;margin:16px 0">
 <h3 style="color:#6d28d9;margin-top:0">✨ AI TẠO ĐỀ THI CHINH PHỤC LỚP 6</h3>
@@ -3628,6 +3660,193 @@ refresh();
 })();
 </script>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const BANK = "ta_mau_bank_v1", KEY = "cp6_gemini_key";
+  const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } };
+  let bank = [], exam = null, done = false;
+  try { bank = JSON.parse(get(BANK) || "[]"); } catch (_) {}
+
+  $("enKey").value = get(KEY) || "";
+  const SAMPLES = {"Mẫu Đề 04 (có gạch chân)": "I. Circle the word which has the underlined part pronounced differently from the others.\n1.\nA. p<u>i<\/u>cture   B. v<u>i<\/u>sit   C. s<u>i<\/u>ck   D. exc<u>i<\/u>ting\n2.\nA. open<u>ed<\/u>   B. want<u>ed<\/u>   C. play<u>ed<\/u>   D. return<u>ed<\/u>\n3.\nA. br<u>o<\/u>ther   B. N<u>o<\/u>vember   C. b<u>o<\/u>th   D. cl<u>o<\/u>se\nII. Circle the word that has the stress differently from that of the others.\n4.\nA. expensive   B. favorite   C. interest   D. countryside\n5.\nA. music   B. novel   C. boring   D. prefer\nIII. Circle the word or phrase that best completes the sentence.\n6. I drink two ___ of water every day.\nA. glass   B. bars   C. bottles   D. packet\n7. What do you usually do when ___ hot in summer?\nA. there's   B. there   C. its   D. it's\n8. I ___ this house in 2000.\nA. have bought   B. bought   C. am going to buy   D. buy\n9. I think that Da Nang City is ___ than Hue City.\nA. exciting   B. more exciting   C. excited   D. more excited\n10. We often have a ___ break.\nA. twenty-minutes   B. twenty-minute   C. twenty minutes   D. twenty minute\n11. How many students ___ in your school?\nA. are there   B. there are   C. are they   D. they are\n12. He hopes that he ___ get good marks in the next exam.\nA. was   B. are   C. will   D. did\n13. Last Monday Nam and some of his friends didn't ___ to class.\nA. come   B. comes   C. comed   D. came\n14. - Where did you go last summer? - I ___ to Nha Trang.\nA. went   B. am going   C. was went   D. go\n15. \"- ___ didn't you go to school yesterday? - Because I was ill.\"\nA. Who   B. When   C. Where   D. Why\nIV. Put the verbs in brackets into correct tense or form.\n16. Giang (not have) ___ English on Tuesdays. She (have) ___ it on Mondays, Wednesdays and Fridays.\n17. Be quiet! My child (sleep) ___ in the room.\n18. Did you use (live) ___ here?\n19. There (be) ___ a lot of people at my birthday party last night.\n20. She often (do) ___ her homework every evening.\nV. Match the questions in column A with the answers in column B.\nA   B\n21. How do you practise English speaking?   a. She is a worker.   21. ___\n22. When do you have PE?   b. Twice a month.   22. ___\n23. What does your mother do?   c. In a hotel.   23. ___\n24. Where is she going to stay?   d. I often talk with my friends.   24. ___\n25. How often does Hoa go to the zoo?   e. On Thursday.   25. ___\nVI. Read the passage and circle the correct answer.\nThomas Alva Edison was (26) ___ on February 11th, 1847 in Milan, Ohio. He was one of the greatest (27) ___ in history although he never did really well at school. He left school and never went back to school (28) ___ the age of twelve. He used to sell newspapers on trains, later he got a job in a telegraph office and then became a famous inventor. He worked hard all his life and often spent 16 hours a day (29) ___. Most people regard him (30) ___ a genius. He died in 1931.\n26.\nA. lived   B. born   C. grew   D. developed\n27.\nA. invention   B. inventor   C. invent   D. inventions\n28.\nA. at   B. on   C. of   D. in\n29.\nA. work   B. to work   C. working   D. worked\n30.\nA. is   B. was   C. as   D. like\nVII. Write questions for the underlined parts.\n31. They met <u>in front of the school gate<\/u> yesterday.\n→\n32. I'm going to <u>stay at home<\/u> this summer.\n→\n33. <u>No<\/u>, she wasn't on the beach last weekend.\n→\n34. Hoa studies hard <u>because she wants to become a good doctor<\/u>.\n→\n35. <u>Tom<\/u> will clean the floor.\n→\nVIII. Reorder the words to make complete sentences.\n36. be/ will/next/ the/she/at/ seaside/ weekend/?\n→\n37. my/with/the/Internet/I/chatting/ friends/am/on/now/.\n→\n38. they/work/not/on/do/Saturday/go/and/to/ Sunday/.\n→\n39. the/it/to/of/ street/next/ is/ the/ the/at/end/, /bank.\n→\n40. your/how/ daughter/orange/ every day/ much/juice/ does/drink/?\n→\nIX. Rewrite the following sentences without changing the meaning, using the words given.\n41. She spends thirty minutes doing this test.\n→  It takes\n42. How much do these trousers cost?\n→  What\n43. Why don't we go swimming this afternoon?\n→  What about\n44. The weather was bad, so we decided to stay at home and watch TV.\n→  Because\n45. No one in my class is as intelligent as Huy.\n→  Huy is\nX. Read the passage and answer the questions.\nThere are three main meals a day in Vietnam. They are breakfast, lunch and dinner. People in the countryside usually have rice with meat or fish and vegetables for breakfast but most people in the city often have light breakfast with a bowl of Pho or instant noodles or sticky rice before going to work. People in the country often have lunch at home but people in the city often have lunch at the canteens or at the food stalls. Most Vietnamese people have dinner at home. They often eat many kinds of food such as meat, seafood, fish, fresh vegetables and rice. Many people say dinner is the main meal of the day.\n46. How many main meals a day are there in Vietnam?\n→\n47. What do people in rural areas usually have for breakfast?\n→\n48. Do people in the city often have light breakfast?\n→\n49. Where do people in the city often eat lunch?\n→\n50. What do Vietnamese people often have for dinner?\n→", "Mẫu Đề 003": "I. Circle the word that has the stress differently from that of the others.\n1.\nA. answer   B. student   C. advice   D. doctor\n2.\nA. family   B. invention   C. badminton   D. difficult\nII. Circle the word which has the underlined part pronounced differently from the others.\n3.\nA. picnic   B. spend   C. parents   D. psychology\n4.\nA. singer   B. seat   C. sugar   D. see\n5.\nA. eat   B. ear   C. sea   D. speak\nIII. Circle the word or phrase that best completes the sentence.\n6. How ___ people are there in the room?\nA. many   B. much   C. often   D. long\n7. My parents ___ breakfast in the kitchen now.\nA. have   B. having   C. are having   D. is having\n8. \"- ___ can I get there? - By bus.\"\nA. Where   B. Who   C. How   D. How often\n9. This sign says \"No Smoking here\". You ___ smoke here.\nA. mustn't   B. must   C. can   D. should\n10. Going by plane is ___ than going by coach.\nA. fast   B. fastest   C. more fastly   D. faster\n11. I had ___ bread and ___ glass of milk for breakfast.\nA. a - a   B. some - a   C. some - some   D. a - some\n12. My brother is a ___ driver.\nA. careful   B. care   C. caring   D. carefully\n13. Tom is a close friend of ___.\nA. me   B. mine   C. I   D. my\n14. - What a lovely garden you have!\nA. Thank you   B. Not at all   C. Yes, I do   D. You shouldn't say so\n15. - Do you mind if I open the windows?\nA. Please go ahead   B. Thank you   C. Yes, I don't mind   D. Congratulations\nIV. Each of the following sentences has one mistake. Circle and correct the mistakes.\n16. Last night, we (A) ate cokes (B) and (C) drink fruit (D) juice.\n→\n17. I (A) will visit (B) you and your family (C) on (D) September.\n→\n18. What (A) is the weather (B) be (C) like (D) in Ha Noi tomorrow?\n→\n19. I (A) am (B) interesting (C) in (D) the history of Hue Imperial City.\n→\n20. (A) My children (B) didn't (C) go to (D) the zoo last weekend.\n→\nV. Put the verbs in brackets into correct tense or form.\n21. If the weather is nice tomorrow, we (go) ___ camping.\n22. My aunt often (visit) ___ me at weekends.\n23. What ___ you (do) ___? This Sunday, Mai is going to the zoo.\n24. You shouldn't (ride) ___ your bike so fast.\n25. My two sisters often (play) ___ sports in their free time. They (play) ___ badminton at the moment.\nVI. Fill in the blank with ONE suitable word.\n26. This pair ___ white shoes is very expensive.\n27. Where ___ your parents going this summer?\n28. We often play football ___ our classmates every weekend.\n29. Nam enjoys ___ to music.\n30. \"- What ___ your brother like doing in his free time? - He likes reading books.\"\nVII. Read and circle the correct answer.\nEvery four years, there is a big football (31) ___ in the world. The first World Cup was (32) ___ Uruguay in 1930. Thirteen countries played in the first World Cup. Now there are 32 countries in the competition. People first saw the World Cup on TV in 1954 when Switzerland (33) ___ the competition. Nowadays, there are about three billion people around the world watching the World Cup on TV. Brazil is one of the most (34) ___ World Cup teams. They have won it five times (35) ___ far.\n31.\nA. match   B. competition   C. player   D. television\n32.\nA. in   B. on   C. at   D. from\n33.\nA. hold   B. play   C. held   D. played\n34.\nA. successfully   B. success   C. succeeded   D. successful\n35.\nA. much   B. so   C. until   D. very\nVIII. Reorder the words to make complete sentences.\n36. going/City/a/ is/to/she/in/nice/in/ stay/hotel/ Da Nang/.\n→\n37. the/afternoon/playground/will/ the/play/in/tomorrow/children/ soccer/school/.\n→\n38. we/talk/because/to/with/learn/we/foreign/English/friends/want/our/.\n→\n39. circus/ did/weekend/go/ the/to/she/last/?\n→\n40. to/she/doctor/work/daughter/take/ will/her/ the/after/.\n→\nIX. Rewrite the following sentences without changing the meaning, using the words given.\n41. I would like you to help me to close the door.\n→\n42. What is the price of this book?\n→\n43. Mr. Nam has fewer days off than Mr. Hung.\n→\n44. The museum is in front of the bank.\n→\n45. She is so short that she cannot take part in the contest.\n→\nX. Read the passage and answer the questions.\nI'm Hoa. It was Huyen's birthday, my best friend, yesterday. She invited her close friends to her birthday party. I bought her a lovely teddy bear at the souvenir shop near my school. Some friends and I arrived at her house early to help her prepare for the party. I arranged the flowers in a vase. Lan and Mai washed the dishes and glasses. The party began at 8 p.m. We ate cakes, sweets and fruit at the party. After that, we sang and danced happily. The party lasted for 2 hours. We had a lot of fun together.\n46. Was it Hoa's birthday yesterday?\n→\n47. Where did Hoa buy a teddy bear for her friend?\n→\n48. What did Hoa do?\n→\n49. Did they dance at the party?\n→\n50. What time did the party end?\n→"};
+  $("enPreset").innerHTML = Object.keys(SAMPLES).map(k => `<option>${k}</option>`).join("");
+  $("enPreset").onchange = () => { $("enSample").value = SAMPLES[$("enPreset").value]; };
+  $("enPreset").onchange();
+
+  $("enDocx").onchange = async ev => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    try {
+      if (!window.mammoth) throw new Error("Chưa tải được thư viện đọc Word, hãy kiểm tra mạng.");
+      const out = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { styleMap: ["u => u"] });
+      const html = out.value.replace(/<img[^>]*>/g, "").replace(/<\/(p|tr|h\d|li)>/g, "\n").replace(/<\/td>/g, "   ").replace(/<(?!\/?u>)[^>]+>/g, "");
+      const box = document.createElement("textarea");
+      box.innerHTML = html.replace(/<(\/?)u>/g, "&lt;$1u&gt;");
+      $("enSample").value = box.value.replace(/\n{2,}/g, "\n").trim();
+      msg("Đã nạp mẫu từ " + file.name + (box.value.includes("<u>") ? "." : ". File này không có gạch chân."));
+    } catch (e) {
+      msg("Lỗi đọc file: " + e.message, "#b91c1c");
+    }
+    ev.target.value = "";
+  };
+
+  const msg = (t, c) => { $("enMsg").textContent = t; $("enMsg").style.color = c || "#334155"; };
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/&lt;(\/?)u&gt;/g, "<$1u>").replace(/\n/g, "<br>");
+  const questions = e => e.sections.flatMap(x => x.questions);
+  const newCode = () => { let c; do { c = "TA-" + Math.floor(1000 + Math.random() * 9000); } while (bank.some(e => e.code === c)); return c; };
+  const valid = e => e && Array.isArray(e.sections) && e.sections.length && e.sections.every(x => Array.isArray(x.questions)
+    && x.questions.every(q => Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && q.options[q.answer] !== undefined));
+
+  function refresh(code) {
+    $("enBank").innerHTML = bank.map(e => `<option value="${esc(e.code)}">${esc(e.code)} - ${esc(e.title)}</option>`).join("") || '<option value="">Chưa có đề</option>';
+    if (code) $("enBank").value = code;
+  }
+  const save = () => set(BANK, JSON.stringify(bank));
+
+  async function callAi(key, prompt) {
+    let error = "";
+    for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok) return JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join(""));
+      error = body?.error?.message || "HTTP " + res.status;
+      if ([400, 401, 403].includes(res.status)) break;
+    }
+    throw new Error(error);
+  }
+
+  $("enMake").onclick = async () => {
+    const key = $("enKey").value.trim();
+    if (!key) return msg("Hãy nhập Gemini API Key.", "#b91c1c");
+    set(KEY, key);
+    const n = Number($("enCount").value), topic = $("enTopic").value.trim();
+    $("enMake").disabled = true;
+    msg("AI đang soạn đề, có thể mất 1–3 phút…");
+    try {
+      const data = await callAi(key, `Soạn đề thi tiếng Anh MỚI cho học sinh lớp 5 thi vào lớp 6, đúng ${n} câu trắc nghiệm, đánh số 1-${n}, theo mẫu dưới đây (giữ đủ các mục và tiêu đề; nếu số câu khác mẫu thì chia theo tỉ lệ).
+MẪU:
+${$("enSample").value}
+Chủ đề: ${topic || "tổng hợp"}.
+Mỗi câu có 4 phương án, đúng 1 đáp án, chia đều A-D. Câu phát âm và câu "đặt câu hỏi cho phần gạch chân" phải gạch chân bằng <u></u>. Câu sửa lỗi sai giữ (A) (B) (C) (D) trong câu. Bài đọc điền khuyết giữ số chỗ trống trong passage. Không chép lại câu của mẫu. Dạng viết lại hoặc đặt câu: phương án là câu hoàn chỉnh. Câu nối: phương án là câu trả lời ở cột B. Bài đọc đặt trong "passage". "explain" là lời giải chi tiết bằng tiếng Việt: vì sao đáp án đúng và vì sao các phương án khác sai. Tự kiểm tra lại đáp án.
+Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","questions":[{"q":"","options":["","","",""],"answer":0,"explain":""}]}]} với answer tính từ 0.`);
+      if (!valid(data)) throw new Error("AI trả về đề không đúng cấu trúc, hãy tạo lại.");
+      data.code = newCode();
+      data.title = topic || "Đề mẫu Tiếng Anh";
+      bank.unshift(data);
+      bank = bank.slice(0, 30);
+      const saved = save();
+      refresh(data.code);
+      open_(data);
+      const count = questions(data).length;
+      msg(`Đã tạo mã đề ${data.code} (${count} câu).` + (count !== n ? ` Lưu ý: yêu cầu ${n} câu.` : "") + (saved ? "" : " Bộ nhớ đầy nên chưa lưu được."), count === n && saved ? "#15803d" : "#b45309");
+    } catch (e) {
+      msg("Lỗi: " + e.message, "#b91c1c");
+    } finally {
+      $("enMake").disabled = false;
+    }
+  };
+
+  function body(e, mode) {
+    let n = 0;
+    return e.sections.map(sec => `<h3>${esc(sec.heading)}</h3>${sec.passage ? `<p>${esc(sec.passage)}</p>` : ""}` + sec.questions.map(q => {
+      const i = n++;
+      return `<div class="q"><p><b>${i + 1}.</b> ${esc(q.q)}</p>` + q.options.map((o, k) => mode === "screen"
+        ? `<label><input type="radio" name="en_${i}" value="${k}"> ${"ABCD"[k]}. ${esc(o)}</label>`
+        : `<div>${"ABCD"[k]}. ${esc(o)}</div>`).join("")
+        + (mode === "key" ? `<p><b>Đáp án: ${"ABCD"[q.answer]}</b><br>Lời giải: ${esc(q.explain)}</p>` : "")
+        + (mode === "screen" ? `<p class="note" id="enNote_${i}" hidden></p>` : "") + "</div>";
+    }).join("")).join("");
+  }
+
+  function open_(e) {
+    exam = e;
+    done = false;
+    $("enExam").innerHTML = `<div class="box"><h2>${esc(e.title)} - Mã đề ${esc(e.code)}</h2>${body(e, "screen")}
+      <div class="row"><button class="primary" id="enSubmit">Nộp bài</button><button id="enRetry">Làm lại</button><button id="enPrint">In đề</button><button id="enWord">Xuất đáp án (Word)</button></div>
+      <p id="enScore" style="font-weight:700"></p></div>`;
+    $("enSubmit").onclick = grade;
+    $("enRetry").onclick = () => open_(exam);
+    $("enPrint").onclick = print_;
+    $("enWord").onclick = word;
+  }
+
+  function grade() {
+    if (done) return;
+    done = true;
+    let right = 0;
+    const qs = questions(exam);
+    qs.forEach((q, i) => {
+      const inputs = [...document.querySelectorAll(`input[name="en_${i}"]`)];
+      const chosen = inputs.findIndex(x => x.checked);
+      if (chosen === q.answer) right++;
+      else if (chosen >= 0) inputs[chosen].parentElement.className = "wrong";
+      inputs[q.answer].parentElement.className = "right";
+      inputs.forEach(x => x.disabled = true);
+      $("enNote_" + i).innerHTML = `Đáp án: <b>${"ABCD"[q.answer]}</b>. ${esc(q.explain)}`;
+      $("enNote_" + i).hidden = false;
+    });
+    $("enScore").textContent = `${$("enName").value.trim() || "Thí sinh"}: đúng ${right}/${qs.length} câu - ${(right * 10 / qs.length).toFixed(1)} điểm`;
+  }
+
+  const page = (title, html) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${title}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.4}p{margin:4px 0}.q{margin-bottom:8px;break-inside:avoid}</style></head><body>${html}</body></html>`;
+
+  function word() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + page(exam.code, `<h2>ĐÁP ÁN VÀ LỜI GIẢI - Mã đề ${esc(exam.code)}</h2>` + body(exam, "key"))], { type: "application/msword" }));
+    a.download = "Dap-an-" + exam.code + ".doc";
+    a.click();
+  }
+
+  function print_() {
+    const w = window.open("", "_blank");
+    if (!w) return msg("Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up.", "#b91c1c");
+    w.document.write(page(exam.code, `<h2>ĐỀ THI TIẾNG ANH - Mã đề ${esc(exam.code)}</h2><p>Họ tên: ................................ Lớp: ........</p>` + body(exam, "print")));
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 300);
+  }
+
+  $("enOpen").onclick = () => {
+    const e = bank.find(x => x.code === $("enBank").value);
+    if (e) open_(e); else msg("Chưa có đề để làm.", "#b91c1c");
+  };
+  $("enDelete").onclick = () => {
+    if (!$("enBank").value || !confirm("Xóa đề " + $("enBank").value + "?")) return;
+    if (exam && exam.code === $("enBank").value) $("enExam").innerHTML = "";
+    bank = bank.filter(x => x.code !== $("enBank").value);
+    save();
+    refresh();
+  };
+  $("enExport").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(bank)], { type: "application/json" }));
+    a.download = "kho-de-tieng-anh.json";
+    a.click();
+  };
+  $("enImport").onchange = async ev => {
+    try {
+      const add = JSON.parse(await ev.target.files[0].text())
+        .filter(e => /^TA-\d{4}$/.test(e.code) && valid(e) && !bank.some(x => x.code === e.code));
+      bank = [...add, ...bank].slice(0, 30);
+      const saved = save();
+      refresh();
+      msg(`Đã nhập ${add.length} đề.` + (saved ? "" : " Bộ nhớ đầy nên chưa lưu được."));
+    } catch (_) {
+      msg("File kho đề không hợp lệ.", "#b91c1c");
+    }
+    ev.target.value = "";
+  };
+  refresh();
+})();
+</script>
 </body>
 
 </html>
