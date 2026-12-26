@@ -450,7 +450,7 @@
     <button type="button" class="app-tab-btn active" data-tab="tab-legacy">Ôn tập &amp; Ngân hàng (Bản gốc)</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exam-gen">Tạo đề thi theo mẫu (Đề 2)</button><button type="button" class="app-tab-btn" data-tab="tab-chinhphuc6">Đề thi Chinh phục lớp 6</button><button type="button" class="app-tab-btn" data-tab="tab-en-gen">Tạo đề thi mẫu Tiếng Anh</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exclamatory">Câu cảm thán &amp; Tiếng Anh tổng hợp</button>
-    <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button>
+    <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button><button type="button" class="app-tab-btn" data-tab="tab-math-ai">AI Toán &amp; Hình học</button>
   </div>
 
   <div id="tab-legacy" class="app-tab-panel active" role="tabpanel">
@@ -7119,6 +7119,200 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
     $("tvResult").select();
     navigator.clipboard.writeText($("tvResult").value).then(() => msg("Đã sao chép."), () => msg("Hãy bấm Ctrl+C để sao chép."));
   };
+})();
+</script>
+<div id="tab-math-ai" class="app-tab-panel" role="tabpanel">
+<style>
+#tab-math-ai .wrap{max-width:920px;margin:20px auto 48px;padding:0 16px;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a}
+#tab-math-ai .box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:16px;margin-bottom:14px}
+#tab-math-ai input,#tab-math-ai select{padding:8px;border:1px solid #94a3b8;border-radius:6px;font:inherit;max-width:100%}
+#tab-math-ai .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+#tab-math-ai button{padding:8px 14px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1e3a8a;font-weight:700;cursor:pointer}
+#tab-math-ai button.primary{background:#1d4ed8;color:#fff}
+#tab-math-ai .q{margin:16px 0}#tab-math-ai .q label{display:block;padding:4px 8px;border-radius:5px}
+#tab-math-ai .q img{max-width:100%;width:320px;background:#fff}
+#tab-math-ai label.right{background:#dcfce7}#tab-math-ai label.wrong{background:#fee2e2}
+#tab-math-ai .note{background:#ecfdf5;padding:8px;border-radius:6px;font-size:13px}
+</style>
+<div class="wrap">
+  <div class="box">
+    <h2>AI tạo bài tập Toán và Hình học</h2>
+    <input id="thTopic" style="width:100%;box-sizing:border-box" placeholder="Chủ đề, ví dụ: diện tích hình thang, phân số, chuyển động đều">
+    <div class="row">
+      <label>Môn <select id="thKind"><option value="toan">Toán</option><option value="hinh">Hình học (có hình)</option><option value="both">Toán và Hình học</option></select></label>
+      <label>Lớp <select id="thGrade"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+      <label>Độ khó <select id="thLevel"><option>Dễ</option><option selected>Trung bình</option><option>Khó</option></select></label>
+      <label>Số câu <input id="thCount" type="number" min="1" max="40" value="10" style="width:75px"></label>
+    </div>
+    <div class="row"><label>Gemini API Key <input id="thKey" type="password"></label><button class="primary" id="thMake">Tạo bài tập</button></div>
+    <p id="thMsg" role="status"></p>
+    <div class="row">Mã đề đã lưu <select id="thBank"></select><button id="thOpen">Mở đề</button><button id="thDelete">Xóa đề</button></div>
+  </div>
+  <div id="thExam"></div>
+</div>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const BANK = "toan_ai_bank_v1";
+  let bank = [], exam = null, done = false;
+  try { bank = JSON.parse(localStorage.getItem(BANK) || "[]"); $("thKey").value = localStorage.getItem("cp6_gemini_key") || ""; } catch (_) {}
+
+  const msg = t => { $("thMsg").textContent = t; };
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+  const L = "ABCD";
+  // Hình SVG hiển thị qua thẻ img nên mã trong hình không thể chạy
+  const svgUrl = svg => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
+  const save = () => { try { localStorage.setItem(BANK, JSON.stringify(bank)); return true; } catch (_) { return false; } };
+  const refresh = code => {
+    $("thBank").innerHTML = bank.map(e => `<option value="${esc(e.code)}">${esc(e.code)} - ${esc(e.title)}</option>`).join("") || '<option value="">Chưa có đề</option>';
+    if (code) $("thBank").value = code;
+  };
+
+  async function ask(key, prompt) {
+    let error = "";
+    for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok) return JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join(""));
+      error = body?.error?.message || "HTTP " + res.status;
+      if ([400, 401, 403].includes(res.status)) break;
+    }
+    throw new Error(error);
+  }
+
+  $("thMake").onclick = async () => {
+    const topic = $("thTopic").value.trim(), key = $("thKey").value.trim();
+    const n = Number($("thCount").value), grade = $("thGrade").value, level = $("thLevel").value, kind = $("thKind").value;
+    if (!topic) return msg("Hãy nhập chủ đề.");
+    if (!Number.isInteger(n) || n < 1 || n > 40) return msg("Số câu phải từ 1 đến 40.");
+    if (!key) return msg("Hãy nhập Gemini API Key.");
+    try { localStorage.setItem("cp6_gemini_key", key); } catch (_) {}
+    $("thMake").disabled = true;
+    msg("AI đang soạn bài và vẽ hình, có thể mất 1–2 phút…");
+    const rule = { toan: "Toán số học, đại số, giải toán có lời văn; chỉ vẽ hình khi cần (tóm tắt, sơ đồ).", hinh: "Hình học; MỌI câu đều có hình vẽ.", both: "Một nửa số học, một nửa hình học; mọi câu hình học đều có hình vẽ." }[kind];
+    try {
+      const data = await ask(key, `Soạn đúng ${n} câu trắc nghiệm Toán lớp ${grade}, chủ đề "${topic}", độ khó: ${level}, đúng chương trình Việt Nam. ${rule}
+Mỗi câu 4 phương án, đúng 1 đáp án. "solution" là lời giải từng bước bằng tiếng Việt, mỗi bước một dòng. Viết công thức bằng ký tự thường (×, :, ², √), không dùng LaTeX. Tự giải lại để kiểm tra đáp án.
+"svg": mã SVG hoàn chỉnh (viewBox="0 0 320 220", nền trắng, nét đen, chữ cỡ 14, ghi đủ tên đỉnh và số đo khớp với đề, không để lộ đáp án), hoặc "" nếu không cần hình.
+Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"answer":0,"solution":""}]} với answer tính từ 0.`);
+      const qs = (data.questions || []).filter(q => q.q && Array.isArray(q.options) && q.options.length === 4 && [0, 1, 2, 3].includes(q.answer));
+      if (!qs.length) throw new Error("AI trả về đề không đúng cấu trúc, hãy tạo lại.");
+      let code;
+      do { code = "TH-" + Math.floor(1000 + Math.random() * 9000); } while (bank.some(e => e.code === code));
+      const e = { code, title: `${topic} - Lớp ${grade} (${level})`, questions: qs };
+      bank = [e, ...bank].slice(0, 30);
+      const saved = save();
+      refresh(code);
+      open_(e);
+      msg(`Đã tạo mã đề ${code}: ${qs.length}/${n} câu.` + (saved ? "" : " Bộ nhớ đầy nên chưa lưu được."));
+    } catch (e) {
+      msg("Lỗi: " + e.message);
+    } finally {
+      $("thMake").disabled = false;
+    }
+  };
+
+  function open_(e) {
+    exam = e;
+    done = false;
+    $("thExam").innerHTML = `<div class="box"><h2>${esc(e.title)} - Mã đề ${esc(e.code)}</h2>`
+      + e.questions.map((q, i) => `<div class="q"><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${q.svg ? `<img alt="Hình vẽ câu ${i + 1}" src="${svgUrl(q.svg)}">` : ""}`
+        + q.options.map((o, k) => `<label><input type="radio" name="th_${i}" value="${k}"> ${L[k]}. ${esc(o)}</label>`).join("")
+        + `<p class="note" id="thNote_${i}" hidden></p></div>`).join("")
+      + `<div class="row"><button class="primary" id="thGrade_">Nộp bài</button><button id="thRetry">Làm lại</button><button id="thPrint">In đề</button><button id="thKeyPrint">In đáp án / PDF</button><button id="thWord">Xuất đáp án (Word)</button></div><p id="thScore" style="font-weight:700"></p></div>`;
+    $("thGrade_").onclick = grade;
+    $("thRetry").onclick = () => open_(exam);
+    $("thPrint").onclick = () => print_(false);
+    $("thKeyPrint").onclick = () => print_(true);
+    $("thWord").onclick = word;
+  }
+
+  function grade() {
+    if (done) return;
+    done = true;
+    let right = 0;
+    exam.questions.forEach((q, i) => {
+      const inputs = [...document.querySelectorAll(`input[name="th_${i}"]`)];
+      const c = inputs.findIndex(x => x.checked);
+      if (c === q.answer) right++;
+      else if (c >= 0) inputs[c].parentElement.className = "wrong";
+      inputs[q.answer].parentElement.className = "right";
+      inputs.forEach(x => x.disabled = true);
+      $("thNote_" + i).innerHTML = `Đáp án: <b>${L[q.answer]}</b><br>${esc(q.solution)}`;
+      $("thNote_" + i).hidden = false;
+    });
+    $("thScore").textContent = `Đúng ${right}/${exam.questions.length} câu - ${(right * 10 / exam.questions.length).toFixed(1)} điểm`;
+  }
+
+  const page = (e, key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${e.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.4}p{margin:4px 0}.q{margin-bottom:10px;break-inside:avoid}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "BÀI TẬP TOÁN"} - Mã đề ${e.code}</h2><p>${esc(e.title)}</p>`
+    + e.questions.map((q, i) => `<div class="q"><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${src[i] ? `<p><img width="300" src="${src[i]}"></p>` : ""}`
+      + q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")
+      + (key ? `<p><b>Đáp án: ${L[q.answer]}</b><br>Lời giải:<br>${esc(q.solution)}</p>` : "") + "</div>").join("") + "</body></html>";
+
+  function print_(key) {
+    const w = window.open("", "_blank");
+    if (!w) return msg("Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up.");
+    w.document.write(page(exam, key, exam.questions.map(q => q.svg ? svgUrl(q.svg) : "")));
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 500);
+  }
+
+  // Word không đọc tốt SVG nên đổi hình sang PNG
+  const toPng = svg => new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 640;
+      c.height = 440;
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, 640, 440);
+      g.drawImage(img, 0, 0, 640, 440);
+      ok(c.toDataURL("image/png").split(",")[1]);
+    };
+    img.onerror = () => ok("");
+    const d = new DOMParser().parseFromString(svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'), "image/svg+xml");
+    d.documentElement.setAttribute("width", "640");
+    d.documentElement.setAttribute("height", "440");
+    img.src = svgUrl(new XMLSerializer().serializeToString(d));
+  });
+
+  async function word() {
+    const e = exam;
+    const pngs = await Promise.all(e.questions.map(q => q.svg ? toPng(q.svg) : ""));
+    const html = page(e, true, pngs.map((p, i) => p ? `hinh${i}.png` : ""));
+    const part = (type, loc, data) => `--PHAN\r\nContent-Type: ${type}\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/de/${loc}\r\n\r\n${data}\r\n`;
+    let binary = "";
+    new TextEncoder().encode(html).forEach(x => binary += String.fromCharCode(x));
+    const doc = 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="PHAN"\r\n\r\n'
+      + part('text/html; charset="utf-8"', "de.htm", btoa(binary).replace(/.{76}/g, "$&\r\n"))
+      + pngs.map((p, i) => p ? part("image/png", `hinh${i}.png`, p.replace(/.{76}/g, "$&\r\n")) : "").join("")
+      + "--PHAN--";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([doc], { type: "application/msword" }));
+    a.download = "Dap-an-" + e.code + ".doc";
+    a.click();
+  }
+
+  $("thOpen").onclick = () => {
+    const e = bank.find(x => x.code === $("thBank").value);
+    if (e) open_(e); else msg("Chưa có đề để mở.");
+  };
+  $("thDelete").onclick = () => {
+    const code = $("thBank").value;
+    if (!code || !confirm("Xóa đề " + code + "?")) return;
+    if (exam?.code === code) $("thExam").innerHTML = "";
+    bank = bank.filter(x => x.code !== code);
+    save();
+    refresh();
+  };
+  refresh();
 })();
 </script>
 </body>
