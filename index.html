@@ -449,6 +449,7 @@
     <button type="button" class="app-tab-btn active" data-tab="tab-legacy">Ôn tập &amp; Ngân hàng (Bản gốc)</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exam-gen">Tạo đề thi theo mẫu (Đề 2)</button><button type="button" class="app-tab-btn" data-tab="tab-chinhphuc6">Đề thi Chinh phục lớp 6</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exclamatory">Câu cảm thán (Tiếng Anh)</button>
+    <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button>
   </div>
 
   <div id="tab-legacy" class="app-tab-panel active" role="tabpanel">
@@ -2090,6 +2091,18 @@
               </div>
             </div>
             ${vi}
+            <div class="speaking-tense-tools" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border);">
+              <label style="font-size:.88rem;font-weight:600;">Thì luyện nói:
+                <select data-speak-tense="${i}" style="padding:6px;border:1px solid var(--border);border-radius:8px;">
+                  <option value="">-- Chọn thì --</option>
+                  <option>Present Simple</option><option>Present Continuous</option><option>Present Perfect</option><option>Present Perfect Continuous</option>
+                  <option>Past Simple</option><option>Past Continuous</option><option>Past Perfect</option><option>Past Perfect Continuous</option>
+                  <option>Future Simple</option><option>Future Continuous</option><option>Future Perfect</option><option>Future Perfect Continuous</option>
+                </select>
+              </label>
+              <label style="font-size:.88rem;"><input type="checkbox" data-speak-question="${i}"> ✓ Luyện đặt câu hỏi</label>
+            </div>
+            <div data-speak-feedback="${i}" style="display:none;margin-top:8px;padding:10px;background:#eff6ff;border-radius:8px;"></div>
           </div>
         `;
       }).join("");
@@ -2107,6 +2120,36 @@
         </div>
         ${sentencesHtml}
       `;
+
+      // Chọn thì và đánh dấu luyện chuyển câu sang dạng nghi vấn cho từng câu nói.
+      const makeQuestion = (sentence, tense) => {
+        let x = sentence.replace(/[.!?]+$/, "").trim();
+        const aux = {
+          "Present Simple": "Do/Does + chủ ngữ + V nguyên mẫu ...?",
+          "Present Continuous": "Am/Is/Are + chủ ngữ + V-ing ...?",
+          "Present Perfect": "Have/Has + chủ ngữ + V3 ...?",
+          "Present Perfect Continuous": "Have/Has + chủ ngữ + been + V-ing ...?",
+          "Past Simple": "Did + chủ ngữ + V nguyên mẫu ...?",
+          "Past Continuous": "Was/Were + chủ ngữ + V-ing ...?",
+          "Past Perfect": "Had + chủ ngữ + V3 ...?",
+          "Past Perfect Continuous": "Had + chủ ngữ + been + V-ing ...?",
+          "Future Simple": "Will + chủ ngữ + V nguyên mẫu ...?",
+          "Future Continuous": "Will + chủ ngữ + be + V-ing ...?",
+          "Future Perfect": "Will + chủ ngữ + have + V3 ...?",
+          "Future Perfect Continuous": "Will + chủ ngữ + have been + V-ing ...?"
+        };
+        let q = x;
+        if (/^(I am|he is|she is|it is|we are|you are|they are)\\b/i.test(x)) q=x.replace(/^(I am|he is|she is|it is|we are|you are|they are)\\b/i,m=>({ "I am":"Am I","he is":"Is he","she is":"Is she","it is":"Is it","we are":"Are we","you are":"Are you","they are":"Are they"}[m.toLowerCase()]||m));
+        else if (/^(I have|you have|we have|they have|he has|she has|it has)\\b/i.test(x)) q=x.replace(/^(I have|you have|we have|they have|he has|she has|it has)\\b/i,m=>m.split(" ")[1]+" "+m.split(" ")[0]);
+        else if (/^(I|you|we|they|he|she|it)\\b/i.test(x)) q=(tense==="Past Simple"?"Did ":tense==="Future Simple"?"Will ":tense==="Present Simple"?"Do/Does ":"")+x;
+        return `<b>Gợi ý câu hỏi (${tense}):</b> ${q}?<br><small>${aux[tense]||"Đảo trợ động từ lên trước chủ ngữ."} Kiểm tra chủ ngữ, trợ động từ và dạng động từ trước khi nói.</small>`;
+      };
+      box.querySelectorAll("[data-speak-tense]").forEach(sel => {
+        const idx=Number(sel.dataset.speakTense), fb=box.querySelector(`[data-speak-feedback="${idx}"]`);
+        const cb=box.querySelector(`[data-speak-question="${idx}"]`);
+        const update=()=>{const t=sel.value; if(t && cb.checked){fb.style.display="block";fb.innerHTML=makeQuestion(topic.sentences[idx].en.replaceAll("{NAME}",name),t);}else{fb.style.display="none";fb.innerHTML="";}};
+        sel.addEventListener("change",update); cb.addEventListener("change",update);
+      });
 
       document.getElementById("btnUseSampleName").onclick = () => {
         document.getElementById("friendName").value = topic.sampleName;
@@ -3092,6 +3135,20 @@ refresh();
       </div>
     </div>
 
+    <div class="card" style="border-left:5px solid #0f766e;">
+      <h2 style="margin-top:0;color:#0f766e;">III. Mẹo nhận biết và viết lại câu cảm thán</h2>
+      <ul>
+        <li><b>Nhấn mạnh danh từ/cụm danh từ:</b> ưu tiên <b>What</b> hoặc <b>Such</b>. Danh từ đếm được số ít cần a/an; số nhiều và không đếm được không dùng a/an.</li>
+        <li><b>Nhấn mạnh tính từ:</b> dùng <b>How + adjective + S + be/linking verb!</b> (How beautiful she is!).</li>
+        <li><b>Nhấn mạnh cách thức/hành động:</b> dùng <b>How + adverb + S + V!</b> hoặc <b>S + V + so + adverb!</b>.</li>
+        <li><b>So và Such:</b> so + adjective/adverb; such + (a/an) + adjective + noun. Trước many, much, few, little thường dùng so.</li>
+        <li><b>Câu hỏi phủ định cảm thán:</b> chọn trợ động từ theo thì và chủ ngữ: Isn't/aren't, doesn't/don't, didn't…; không nhầm động từ be với động từ thường.</li>
+        <li><b>Thán từ:</b> Wow (ngạc nhiên), Ouch (đau), Hurray (vui mừng), Bravo (khen ngợi), What a pity (tiếc nuối).</li>
+        <li><b>If only / Wish:</b> quá khứ đơn cho điều trái hiện tại; quá khứ hoàn thành cho điều tiếc nuối trong quá khứ; could + V cho mong muốn về khả năng.</li>
+      </ul>
+      <div class="passage-box"><b>Cách làm nhanh:</b> Bước 1: tìm từ cần nhấn mạnh (danh từ, tính từ hay trạng từ). Bước 2: chọn What/How/So/Such. Bước 3: kiểm tra a/an và số ít/số nhiều. Bước 4: giữ trật tự chủ ngữ – động từ, không đảo ngữ trong câu cảm thán. Bước 5: kiểm tra dấu chấm than (!).</div>
+    </div>
+
     <!-- PHẦN 2: BÀI TẬP TRẮC NGHIỆM -->
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
@@ -3338,6 +3395,104 @@ refresh();
   renderExclam();
 })();
 </script>
+
+<div id="tab-tenses" class="app-tab-panel" role="tabpanel">
+  <header style="background:linear-gradient(135deg,#4338ca,#7c3aed);">
+    <div class="header-inner"><div><h1>Luyện tập 12 thì trong tiếng Anh</h1><div class="subtitle">Công thức • Cách dùng • Dấu hiệu nhận biết • Bài tập từng thì và tổng hợp</div></div></div>
+  </header>
+  <main>
+    <div class="card">
+      <h2 style="margin-top:0;color:#4338ca">I. Bảng tóm tắt 12 thì</h2>
+      <div id="tenseTheory" class="grammar-topic-grid"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <h2 style="margin:0;color:#4338ca">II. Ngân hàng bài luyện</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="tenseMode" style="padding:8px;border:1px solid var(--border);border-radius:8px">
+            <option value="all">Luyện tổng hợp 12 thì</option>
+            <option value="one">Luyện thì đang chọn</option>
+          </select>
+          <button class="primary" id="tenseStart">Tạo lượt luyện mới (20 câu)</button>
+        </div>
+      </div>
+      <p id="tenseSelectedLabel" style="color:var(--muted)">Đang chọn: Tổng hợp 12 thì</p>
+      <div id="tenseQuiz"></div>
+      <div id="tenseResult" class="explain" style="display:none"></div>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+ const tenses=[
+ ["Present Simple","Hiện tại đơn","S + V(s/es). Phủ định: do/does not + V; hỏi: Do/Does + S + V?","Thói quen, sự thật, lịch trình.","always, usually, often, sometimes, every day, once a week"],
+ ["Present Continuous","Hiện tại tiếp diễn","S + am/is/are + V-ing.","Hành động đang diễn ra hoặc kế hoạch gần đã sắp xếp.","now, right now, at the moment, Look!, Listen!"],
+ ["Present Perfect","Hiện tại hoàn thành","S + have/has + V3/ed.","Trải nghiệm, kết quả hiện tại, việc bắt đầu trong quá khứ còn liên quan hiện tại."," since, for, already, yet, just, ever, never, so far"],
+ ["Present Perfect Continuous","Hiện tại hoàn thành tiếp diễn","S + have/has been + V-ing.","Nhấn mạnh quá trình kéo dài từ quá khứ đến hiện tại.","for, since, all day, lately, recently"],
+ ["Past Simple","Quá khứ đơn","S + V2/ed. Phủ định: did not + V.","Hành động đã kết thúc trong quá khứ.","yesterday, last..., ...ago, in 2010"],
+ ["Past Continuous","Quá khứ tiếp diễn","S + was/were + V-ing.","Đang diễn ra tại một thời điểm quá khứ; hành động nền bị hành động khác xen vào.","at 8 p.m. yesterday, while, when"],
+ ["Past Perfect","Quá khứ hoàn thành","S + had + V3/ed.","Xảy ra trước một hành động/thời điểm khác trong quá khứ.","before, after, by the time, already"],
+ ["Past Perfect Continuous","Quá khứ hoàn thành tiếp diễn","S + had been + V-ing.","Nhấn mạnh quá trình kéo dài trước một mốc quá khứ.","for, since, before, by the time"],
+ ["Future Simple","Tương lai đơn","S + will + V nguyên mẫu.","Dự đoán, quyết định tức thời, lời hứa/đề nghị.","tomorrow, next..., soon, in the future"],
+ ["Future Continuous","Tương lai tiếp diễn","S + will be + V-ing.","Đang diễn ra tại một thời điểm xác định trong tương lai.","at this time tomorrow, at 8 tomorrow"],
+ ["Future Perfect","Tương lai hoàn thành","S + will have + V3/ed.","Hoàn tất trước một mốc tương lai.","by, by the time, before + mốc tương lai"],
+ ["Future Perfect Continuous","Tương lai hoàn thành tiếp diễn","S + will have been + V-ing.","Nhấn mạnh độ dài quá trình tính đến một mốc tương lai.","for ... by, by the time"]
+ ];
+ let selected=0,run=[],answers={},submitted=false;
+ const theory=document.getElementById('tenseTheory'),quiz=document.getElementById('tenseQuiz');
+ theory.innerHTML=tenses.map((t,i)=>`<button class="grammar-topic-btn ${i===0?'active':''}" data-tpick="${i}"><b>${i+1}. ${t[0]}</b><br><small>${t[1]}</small></button>`).join('');
+ function showTheory(){const t=tenses[selected];document.getElementById('tenseSelectedLabel').innerHTML=`<b>${t[0]} – ${t[1]}</b><br><b>Công thức:</b> ${t[2]}<br><b>Cách dùng:</b> ${t[3]}<br><b>Dấu hiệu:</b> ${t[4]}`;theory.querySelectorAll('[data-tpick]').forEach(b=>b.classList.toggle('active',+b.dataset.tpick===selected));}
+ theory.addEventListener('click',e=>{const b=e.target.closest('[data-tpick]');if(!b)return;selected=+b.dataset.tpick;showTheory();if(document.getElementById('tenseMode').value==='one')start();});
+ const raw=[
+ [0,"My father ___ to work every day.",["go","goes","is going","went"],1,"Every day là dấu hiệu thói quen → hiện tại đơn; chủ ngữ số ít dùng goes."],
+ [0,"Water ___ at 100°C.",["boil","boils","is boiling","boiled"],1,"Sự thật khoa học dùng hiện tại đơn; water là chủ ngữ số ít → boils."],
+ [0,"___ she usually ___ breakfast at 6?",["Do / have","Does / has","Does / have","Is / having"],2,"Usually chỉ thói quen; câu hỏi hiện tại đơn: Does + S + V nguyên mẫu."],
+ [1,"Look! The children ___ in the garden.",["play","played","are playing","have played"],2,"Look! báo hiệu hành động đang diễn ra → am/is/are + V-ing."],
+ [1,"I ___ an email at the moment.",["write","wrote","am writing","have written"],2,"At the moment → hiện tại tiếp diễn."],
+ [1,"Why ___ you ___? It is not funny.",["do / laugh","are / laughing","have / laughed","did / laugh"],1,"Hành động đang diễn ra → are + V-ing."],
+ [2,"She ___ here since 2020.",["lives","lived","has lived","is living"],2,"Since + mốc thời gian → hiện tại hoàn thành; she + has + V3."],
+ [2,"I have never ___ sushi.",["eat","ate","eaten","eating"],2,"Have never + V3; eat có V3 là eaten."],
+ [2,"They ___ just ___ the room.",["have / cleaned","has / clean","did / cleaned","are / clean"],0,"Just thường dùng hiện tại hoàn thành; they + have + V3."],
+ [3,"He ___ for two hours, so he is tired.",["studies","studied","has been studying","is study"],2,"Nhấn mạnh quá trình kéo dài đến hiện tại; for two hours → hiện tại hoàn thành tiếp diễn."],
+ [3,"It ___ since early morning.",["rains","rained","has been raining","is rain"],2,"Since early morning và quá trình liên tục → has been raining."],
+ [3,"How long ___ you ___ English?",["have / been learning","do / learn","did / learned","are / learn"],0,"How long hỏi quá trình kéo dài đến hiện tại → have been + V-ing."],
+ [4,"We ___ our grandparents last Sunday.",["visit","visited","have visited","are visiting"],1,"Last Sunday là thời điểm quá khứ đã kết thúc → quá khứ đơn."],
+ [4,"She ___ the phone two minutes ago.",["answers","answered","has answered","is answering"],1,"Ago là dấu hiệu quá khứ đơn."],
+ [4,"They ___ not ___ the match yesterday.",["do / watch","did / watched","did / watch","have / watched"],2,"Yesterday → quá khứ đơn; phủ định did not + V nguyên mẫu."],
+ [5,"At 9 p.m. last night, I ___ a book.",["read","was reading","am reading","have read"],1,"At + giờ + mốc quá khứ → hành động đang diễn ra: was/were + V-ing."],
+ [5,"While I ___, the phone rang.",["slept","was sleeping","am sleeping","have slept"],1,"While thường giới thiệu hành động đang diễn ra trong quá khứ."],
+ [5,"They ___ football when it started to rain.",["played","were playing","are playing","have played"],1,"Hành động đang diễn ra bị hành động khác xen vào → quá khứ tiếp diễn."],
+ [6,"The train ___ before we arrived.",["left","has left","had left","was leaving"],2,"Tàu rời đi trước khi chúng tôi đến → quá khứ hoàn thành."],
+ [6,"By the time she called, I ___ dinner.",["finished","have finished","had finished","finish"],2,"By the time + mốc quá khứ → hành động xảy ra trước dùng had + V3."],
+ [6,"He ___ never ___ abroad before 2022.",["has / been","had / been","was / be","did / be"],1,"Before 2022 là mốc quá khứ; trải nghiệm trước mốc đó dùng had + V3."],
+ [7,"They ___ for an hour before the bus came.",["waited","had been waiting","have waited","are waiting"],1,"Quá trình kéo dài trước một sự kiện quá khứ → had been + V-ing."],
+ [7,"She was tired because she ___ all day.",["worked","has worked","had been working","works"],2,"Nguyên nhân kéo dài trước thời điểm quá khứ → quá khứ hoàn thành tiếp diễn."],
+ [7,"How long ___ he ___ there before he moved?",["has / lived","had / been living","is / living","did / lives"],1,"Before he moved chỉ mốc quá khứ; nhấn mạnh quá trình → had been + V-ing."],
+ [8,"I think it ___ tomorrow.",["rains","rained","will rain","is raining yesterday"],2,"I think + dự đoán tương lai → will + V."],
+ [8,"Don't worry. I ___ you.",["help","helped","will help","am helped"],2,"Lời hứa/quyết định tức thời → will + V."],
+ [8,"They ___ visit Hue next week.",["will","are","did","have"],0,"Next week chỉ tương lai; will + V nguyên mẫu."],
+ [9,"This time tomorrow, we ___ to Da Nang.",["travel","will be travelling","travelled","have travelled"],1,"This time tomorrow → tương lai tiếp diễn."],
+ [9,"At 8 p.m. tonight, she ___ for her test.",["will study","will be studying","studied","has studied"],1,"Một hành động đang diễn ra tại giờ xác định trong tương lai → will be + V-ing."],
+ [9,"Don't call at noon. I ___ then.",["will be working","work","worked","have worked"],0,"At noon (mốc tương lai) diễn tả hành động đang diễn ra → will be working."],
+ [10,"By Friday, I ___ the report.",["finish","will finish","will have finished","finished"],2,"By Friday nhấn mạnh hoàn tất trước mốc tương lai → will have + V3."],
+ [10,"They ___ the bridge by next year.",["complete","completed","will have completed","are completing"],2,"By next year → tương lai hoàn thành."],
+ [10,"By the time you arrive, we ___ dinner.",["will have cooked","cook","cooked","have cooked"],0,"By the time + hiện tại đơn, mệnh đề chính dùng tương lai hoàn thành."],
+ [11,"By June, she ___ here for ten years.",["will work","will have been working","has worked","worked"],1,"For ten years by a mốc tương lai → tương lai hoàn thành tiếp diễn."],
+ [11,"Next month, I ___ at this school for five years.",["will have been teaching","teach","taught","am teaching"],0,"Nhấn mạnh thời lượng đến mốc tương lai → will have been + V-ing."],
+ [11,"By midnight, they ___ for twelve hours.",["will have been driving","drive","drove","are driving"],0,"By midnight + for twelve hours → tương lai hoàn thành tiếp diễn."]
+ ];
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ function start(){let mode=document.getElementById('tenseMode').value;let pool=raw.filter(q=>mode==='all'||q[0]===selected);run=shuffle(pool.slice()).slice(0,Math.min(20,pool.length)).map(q=>{let opts=q[2].map((v,i)=>({v,ok:i===q[3]}));shuffle(opts);return {t:q[0],q:q[1],opts,note:q[4]};});answers={};submitted=false;document.getElementById('tenseResult').style.display='none';render();}
+ function render(){quiz.innerHTML=run.map((q,i)=>`<div class="card" style="margin:12px 0"><div class="q-meta"><b>Câu ${i+1} • ${tenses[q.t][0]}</b><span>${tenses[q.t][1]}</span></div><div class="q-text">${q.q}</div><div class="options">${q.opts.map((o,j)=>`<button class="opt ${submitted&&o.ok?'correct':''} ${submitted&&answers[i]===j&&!o.ok?'wrong':''}" data-tanswer="${i},${j}" ${submitted?'disabled':''}>${'ABCD'[j]}. ${o.v}</button>`).join('')}</div>${submitted?`<div class="explain ${answers[i]!==q.opts.findIndex(o=>o.ok)?'wrong-explain':''}"><b>${answers[i]===q.opts.findIndex(o=>o.ok)?'Chính xác!':'Chưa đúng. Đáp án: '+q.opts.find(o=>o.ok).v}</b><br>${q.note}<br><b>Cách nhận biết:</b> ${tenses[q.t][4]}<br><b>Cách dùng:</b> ${tenses[q.t][3]}</div>`:''}</div>`).join('')+(submitted?'':`<button class="primary" id="tenseSubmit">Nộp bài và xem giải thích</button>`);
+ quiz.querySelectorAll('[data-tanswer]').forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.tanswer.split(',').map(Number);answers[i]=j;render();});
+ const sub=document.getElementById('tenseSubmit');if(sub)sub.onclick=()=>{submitted=true;render();let score=run.filter((q,i)=>answers[i]===q.opts.findIndex(o=>o.ok)).length;let r=document.getElementById('tenseResult');r.style.display='block';r.innerHTML=`<b>Kết quả: ${score}/${run.length} (${Math.round(score*100/run.length)}%)</b> • ${run.length-score} câu cần ôn lại.`;r.scrollIntoView({behavior:'smooth',block:'center'});};
+ }
+ document.getElementById('tenseStart').onclick=start;
+ document.getElementById('tenseMode').onchange=()=>{document.getElementById('tenseSelectedLabel').textContent=document.getElementById('tenseMode').value==='all'?'Đang chọn: Tổng hợp 12 thì':'Chọn một thì trong bảng lý thuyết phía trên.';};
+ showTheory();start();
+})();
+</script>
+
 </body>
 
 </html>
