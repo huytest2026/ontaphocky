@@ -142,6 +142,7 @@
       font-size: 1rem;
       font-weight: 500;
     }
+    .opt.selected { background: #dbeafe; border-color: #2563eb; color: #1e40af; box-shadow: 0 0 0 2px rgba(37,99,235,.12); font-weight: 700; }
     .opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
     .opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
     .explain {
@@ -3498,8 +3499,8 @@ refresh();
  ];
  function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
  function start(){let mode=document.getElementById('tenseMode').value;let pool=raw.filter(q=>mode==='all'||q[0]===selected);run=shuffle(pool.slice()).slice(0,Math.min(20,pool.length)).map(q=>{let opts=q[2].map((v,i)=>({v,ok:i===q[3]}));shuffle(opts);return {t:q[0],q:q[1],opts,note:q[4]};});answers={};submitted=false;document.getElementById('tenseResult').style.display='none';render();}
- function render(){quiz.innerHTML=run.map((q,i)=>`<div class="card" style="margin:12px 0"><div class="q-meta"><b>Câu ${i+1} • ${tenses[q.t][0]}</b><span>${tenses[q.t][1]}</span></div><div class="q-text">${q.q}</div><div class="options">${q.opts.map((o,j)=>`<button class="opt ${submitted&&o.ok?'correct':''} ${submitted&&answers[i]===j&&!o.ok?'wrong':''}" data-tanswer="${i},${j}" ${submitted?'disabled':''}>${'ABCD'[j]}. ${o.v}</button>`).join('')}</div>${submitted?`<div class="explain ${answers[i]!==q.opts.findIndex(o=>o.ok)?'wrong-explain':''}"><b>${answers[i]===q.opts.findIndex(o=>o.ok)?'Chính xác!':'Chưa đúng. Đáp án: '+q.opts.find(o=>o.ok).v}</b><br>${q.note}<br><b>Cách nhận biết:</b> ${tenses[q.t][4]}<br><b>Cách dùng:</b> ${tenses[q.t][3]}</div>`:''}</div>`).join('')+(submitted?'':`<button class="primary" id="tenseSubmit">Nộp bài và xem giải thích</button>`);
- quiz.querySelectorAll('[data-tanswer]').forEach(b=>b.onclick=()=>{let [i,j]=b.dataset.tanswer.split(',').map(Number);answers[i]=j;render();});
+ function render(){quiz.innerHTML=run.map((q,i)=>`<div class="card" style="margin:12px 0"><div class="q-meta"><b>Câu ${i+1} • ${tenses[q.t][0]}</b><span>${tenses[q.t][1]}</span></div><div class="q-text">${q.q}</div><div class="options">${q.opts.map((o,j)=>`<button type="button" class="opt ${!submitted&&answers[i]===j?'selected':''} ${submitted&&o.ok?'correct':''} ${submitted&&answers[i]===j&&!o.ok?'wrong':''}" data-tanswer="${i},${j}" ${submitted?'disabled':''}>${'ABCD'[j]}. ${o.v}</button>`).join('')}</div>${submitted?`<div class="explain ${answers[i]!==q.opts.findIndex(o=>o.ok)?'wrong-explain':''}"><b>${answers[i]===q.opts.findIndex(o=>o.ok)?'Chính xác!':'Chưa đúng. Đáp án: '+q.opts.find(o=>o.ok).v}</b><br>${q.note}<br><b>Cách nhận biết:</b> ${tenses[q.t][4]}<br><b>Cách dùng:</b> ${tenses[q.t][3]}</div>`:''}</div>`).join('')+(submitted?'':`<button type="button" class="primary" id="tenseSubmit">Nộp bài và xem giải thích</button>`);
+ quiz.querySelectorAll('[data-tanswer]').forEach(b=>b.onclick=(event)=>{event.preventDefault();event.stopPropagation();let [i,j]=b.dataset.tanswer.split(',').map(Number);answers[i]=j;render();});
  const sub=document.getElementById('tenseSubmit');if(sub)sub.onclick=()=>{submitted=true;render();let score=run.filter((q,i)=>answers[i]===q.opts.findIndex(o=>o.ok)).length;let r=document.getElementById('tenseResult');r.style.display='block';r.innerHTML=`<b>Kết quả: ${score}/${run.length} (${Math.round(score*100/run.length)}%)</b> • ${run.length-score} câu cần ôn lại.`;r.scrollIntoView({behavior:'smooth',block:'center'});};
  }
  document.getElementById('tenseStart').onclick=start;
