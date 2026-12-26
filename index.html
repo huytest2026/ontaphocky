@@ -7315,6 +7315,262 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
   refresh();
 })();
 </script>
+<!-- ===== MENU 4 NHÓM + KHO ĐỀ CHUNG + DUYỆT ĐỀ ===== -->
+<style>
+.grp-row{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.grp-btn{padding:8px 16px;border-radius:8px;border:0;background:#334155;color:#fff;font-weight:700;cursor:pointer}
+.grp-btn.on{background:#f59e0b;color:#111827}
+.hub{max-width:920px;margin:20px auto 48px;padding:0 16px;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a}
+.hub .box{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:14px;margin-bottom:12px}
+.hub input:not([type=radio]),.hub textarea{padding:8px;border:1px solid #94a3b8;border-radius:6px;font:inherit;box-sizing:border-box;max-width:100%}
+.hub textarea,.hub .wide{width:100%}
+.hub button,.hub .btn{padding:7px 12px;border-radius:6px;border:1px solid #93c5fd;background:#eff6ff;color:#1e3a8a;font-weight:700;cursor:pointer}
+.hub .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.hub img{width:300px;max-width:100%}
+.hub label.opt{display:block;padding:4px}.hub .right{background:#dcfce7}.hub .wrong{background:#fee2e2}
+</style>
+<div id="tab-bank" class="app-tab-panel"><div class="hub">
+  <div class="box"><h2>Kho đề chung</h2><p>Chọn <b>Duyệt &amp; sửa</b>, kiểm tra xong thì <b>Phát hành</b>. Học sinh chỉ làm được đề đã phát hành ở mục “Học sinh làm bài”.</p>
+    <input id="hubFind" class="wide" placeholder="Tìm theo mã đề hoặc tên đề"></div>
+  <div id="hubEditor"></div><div id="hubList"></div>
+</div></div>
+<div id="tab-take" class="app-tab-panel"><div class="hub">
+  <div class="box"><h2>Học sinh làm bài</h2><div class="row"><input id="hubCode" placeholder="Mã đề"><input id="hubName" placeholder="Họ và tên"><button id="hubStart">Vào làm bài</button></div><p id="hubTakeMsg"></p></div>
+  <div id="hubExam"></div>
+</div></div>
+<div id="tab-settings" class="app-tab-panel"><div class="hub">
+  <div class="box"><h2>Gemini API Key (dùng chung)</h2><div class="row"><input id="hubKey" type="password" style="flex:1"><button id="hubSaveKey">Lưu khóa</button></div></div>
+  <div class="box"><h2>Sao lưu và khôi phục</h2><p>Gồm kho đề, đề đã phát hành và tiến độ học. Không chứa API Key.</p>
+    <div class="row"><button id="hubBackup">Sao lưu toàn bộ</button><label class="btn">Khôi phục từ file<input type="file" id="hubRestore" accept=".json" hidden></label></div></div>
+  <p id="hubMsg" role="status"></p>
+</div></div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { alert("Bộ nhớ trình duyệt đầy, chưa lưu được."); return false; } };
+  const SOURCES = { cp6_ai_exam_bank_v1: "Chinh phục lớp 6", ta_mau_bank_v1: "Đề mẫu Tiếng Anh", toan_ai_bank_v1: "AI Toán & Hình học", emp_cp6_exams_v1: "Đề TA chinh phục 6" };
+  const DRAFT = "hub_drafts_v1", PUB = "hub_published_v1", L = "ABCDEFGH";
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/&lt;(\/?)u&gt;/g, "<$1u>").replace(/&lt;br\s*\/?&gt;/g, "<br>").replace(/\n/g, "<br>");
+  const raw = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const img = svg => svg ? `<img alt="Hình vẽ" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'))}">` : "";
+
+  // Đưa mọi định dạng đề về một dạng chung (không sửa dữ liệu gốc)
+  function normalize(e) {
+    const conv = q => {
+      const options = (q.options || []).map(o => String(o).replace(/^\s*[A-H][.)]\s+/, ""));
+      let answer = typeof q.answer === "string" && /^[A-H]$/i.test(q.answer) ? L.indexOf(q.answer.toUpperCase()) : Number(q.answer);
+      return { q: q.q ?? q.question ?? q.prompt ?? "", svg: q.svg || "", options, answer, explain: q.explain ?? q.explanation ?? q.solution ?? "", guessed: !!q.guessed };
+    };
+    let sections = e.sections;
+    if (!sections) {
+      sections = [];
+      (e.questions || []).forEach(q => {
+        const heading = q.section || "";
+        let s = sections[sections.length - 1];
+        if (!s || s.heading !== heading) sections.push(s = { heading, passage: q.passage || "", questions: [] });
+        s.questions.push(q);
+      });
+    }
+    return { code: String(e.code), title: e.title || "Đề " + e.code, sections: sections.map(s => ({ heading: s.heading || "", passage: s.passage || "", questions: (s.questions || []).map(conv) })) };
+  }
+
+  const allItems = () => Object.keys(SOURCES).flatMap(src => read(src).filter(e => e && e.code).map(e => ({ id: src + "|" + e.code, src, exam: e })));
+  const published = id => read(PUB).find(p => p.id === id);
+  const current = it => read(DRAFT).find(d => d.id === it.id) || published(it.id) || { id: it.id, ...normalize(it.exam) };
+
+  function list() {
+    const f = $("hubFind").value.trim().toLowerCase();
+    const items = allItems().filter(it => (it.exam.code + " " + it.exam.title).toLowerCase().includes(f));
+    $("hubList").innerHTML = items.map(it => {
+      const p = published(it.id), d = read(DRAFT).find(x => x.id === it.id);
+      return `<div class="box"><b>${esc(p ? p.code : it.exam.code)}</b> – ${esc(current(it).title)}<div>${SOURCES[it.src]} · ${p ? "✅ Đã phát hành" + (d ? " (có bản sửa chưa phát hành)" : "") : "📝 Bản nháp"}</div>
+      <div class="row">${[["edit", "Duyệt & sửa"], ["print", "In đề"], ["key", "In đáp án / PDF"], ...(p ? [["unpub", "Gỡ phát hành"]] : []), ["del", "Xóa"]].map(([a, t]) => `<button data-a="${a}" data-id="${raw(it.id)}">${t}</button>`).join("")}</div></div>`;
+    }).join("") || '<div class="box">Chưa có đề. Hãy tạo đề ở mục Toán hoặc Tiếng Anh.</div>';
+  }
+
+  function edit(it) {
+    const e = JSON.parse(JSON.stringify(current(it)));
+    const draw = () => {
+      $("hubEditor").innerHTML = `<div class="box" style="border:2px solid #f59e0b"><h3>Duyệt đề ${esc(e.code)}</h3><input class="wide" data-f="title" value="${raw(e.title)}">`
+        + e.sections.map((s, i) => `<hr><textarea rows="2" data-s="${i}" data-f="heading" placeholder="Tiêu đề mục">${raw(s.heading)}</textarea><textarea rows="${s.passage ? 6 : 1}" data-s="${i}" data-f="passage" placeholder="Đoạn văn (nếu có)">${raw(s.passage)}</textarea>`
+          + s.questions.map((q, j) => `<div class="box"><div class="row"><b>Câu ${j + 1}</b><button data-rm="${i}.${j}">Bỏ câu</button></div>${q.guessed ? "<p>⚠ Phần gạch chân do AI bổ sung, cần kiểm tra.</p>" : ""}${img(q.svg)}
+            <textarea rows="2" data-s="${i}" data-q="${j}" data-f="q">${raw(q.q)}</textarea>`
+            + q.options.map((o, k) => `<div class="row"><input type="radio" name="hub_${i}_${j}" data-s="${i}" data-q="${j}" data-f="answer" value="${k}" ${q.answer === k ? "checked" : ""} aria-label="Đáp án đúng ${L[k]}">${L[k]}<input style="flex:1" data-s="${i}" data-q="${j}" data-o="${k}" value="${raw(o)}"></div>`).join("")
+            + `<textarea rows="2" data-s="${i}" data-q="${j}" data-f="explain" placeholder="Lời giải">${raw(q.explain)}</textarea></div>`).join("")).join("")
+        + `<div class="row"><button id="hubDraft">Lưu nháp</button><button id="hubPublish">✅ Phát hành</button><button id="hubClose">Đóng</button></div></div>`;
+      $("hubDraft").onclick = () => { if (write(DRAFT, [e, ...read(DRAFT).filter(d => d.id !== e.id)])) { alert("Đã lưu nháp."); list(); } };
+      $("hubClose").onclick = () => { $("hubEditor").innerHTML = ""; };
+      $("hubPublish").onclick = () => {
+        const qs = e.sections.flatMap(s => s.questions);
+        const bad = qs.map((q, n) => q.options.length && (!q.options.every(o => o.trim()) || !(q.answer >= 0 && q.answer < q.options.length)) ? n + 1 : 0).filter(Boolean);
+        if (!qs.length || bad.length) return alert("Chưa phát hành được. Kiểm tra phương án và đáp án ở câu: " + (bad.join(", ") || "đề không có câu hỏi"));
+        const others = read(PUB).filter(p => p.id !== e.id);
+        const base = e.code;
+        for (let n = 2; others.some(p => p.code === e.code); n++) e.code = base + "-" + n;
+        if (!write(PUB, [e, ...others])) return;
+        write(DRAFT, read(DRAFT).filter(d => d.id !== e.id));
+        $("hubEditor").innerHTML = "";
+        list();
+        alert("Đã phát hành. Mã đề: " + e.code);
+      };
+    };
+    $("hubEditor").oninput = ev => {
+      const t = ev.target, { s, q, f, o } = t.dataset;
+      if (s === undefined) { if (f) e[f] = t.value; return; }
+      const sec = e.sections[s];
+      if (q === undefined) sec[f] = t.value;
+      else if (o !== undefined) sec.questions[q].options[o] = t.value;
+      else sec.questions[q][f] = f === "answer" ? Number(t.value) : t.value;
+    };
+    $("hubEditor").onclick = ev => {
+      const r = ev.target.dataset.rm;
+      if (!r) return;
+      const [i, j] = r.split(".").map(Number);
+      e.sections[i].questions.splice(j, 1);
+      draw();
+    };
+    draw();
+    $("hubEditor").scrollIntoView();
+  }
+
+  function printExam(e, key) {
+    const w = window.open("", "_blank");
+    if (!w) return alert("Hãy cho phép pop-up để in.");
+    let n = 0;
+    w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${esc(e.code)}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}img{width:300px}.q{break-inside:avoid;margin-bottom:8px}p{margin:4px 0}</style><h2>${key ? "ĐÁP ÁN" : "ĐỀ THI"} - Mã đề ${esc(e.code)}</h2><p>${esc(e.title)}</p>`
+      + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => `<div class="q"><p><b>Câu ${++n}.</b> ${esc(q.q)}</p>${img(q.svg)}${q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")}${key && q.options.length ? `<p><b>Đáp án: ${L[q.answer]}</b><br>${esc(q.explain)}</p>` : ""}</div>`).join("")).join(""));
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  }
+
+  $("hubFind").oninput = list;
+  $("hubList").onclick = ev => {
+    const { a, id } = ev.target.dataset;
+    const it = a && allItems().find(x => x.id === id);
+    if (!it) return;
+    if (a === "edit") return edit(it);
+    if (a === "print" || a === "key") return printExam(current(it), a === "key");
+    if (!confirm(a === "del" ? "Xóa hẳn đề này?" : "Gỡ phát hành đề này?")) return;
+    write(PUB, read(PUB).filter(p => p.id !== id));
+    if (a === "del") {
+      write(it.src, read(it.src).filter(x => String(x.code) !== String(it.exam.code)));
+      write(DRAFT, read(DRAFT).filter(d => d.id !== id));
+      $("hubEditor").innerHTML = "";
+    }
+    list();
+  };
+
+  $("hubStart").onclick = () => {
+    const e = read(PUB).find(p => p.code.toLowerCase() === $("hubCode").value.trim().toLowerCase());
+    $("hubTakeMsg").textContent = e ? "" : "Không có đề đã phát hành với mã này.";
+    if (!e) return;
+    const qs = e.sections.flatMap(s => s.questions);
+    let n = 0;
+    $("hubExam").innerHTML = `<div class="box"><h2>${esc(e.title)}</h2>` + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => {
+      const i = n++;
+      return `<div><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${img(q.svg)}` + (q.options.length ? q.options.map((o, k) => `<label class="opt"><input type="radio" name="take_${i}" value="${k}"> ${L[k]}. ${esc(o)}</label>`).join("") : '<textarea rows="3" placeholder="Câu tự luận, không tính điểm"></textarea>') + `<p id="takeNote_${i}"></p></div>`;
+    }).join("")).join("") + '<button id="hubSubmit">Nộp bài</button><p id="hubScore" style="font-weight:700"></p></div>';
+    $("hubSubmit").onclick = () => {
+      let right = 0, total = 0;
+      qs.forEach((q, i) => {
+        if (!q.options.length) return;
+        total++;
+        const inputs = [...document.querySelectorAll(`input[name="take_${i}"]`)];
+        const c = inputs.findIndex(x => x.checked);
+        if (c === q.answer) right++;
+        else if (c >= 0) inputs[c].parentElement.classList.add("wrong");
+        inputs[q.answer].parentElement.classList.add("right");
+        inputs.forEach(x => x.disabled = true);
+        $("takeNote_" + i).innerHTML = `Đáp án: <b>${L[q.answer]}</b>. ${esc(q.explain)}`;
+      });
+      $("hubScore").textContent = `${$("hubName").value.trim() || "Thí sinh"}: đúng ${right}/${total}` + (total ? `, ${(right * 10 / total).toFixed(1)} điểm` : "");
+      $("hubSubmit").disabled = true;
+    };
+  };
+
+  // ----- API Key dùng chung -----
+  const K1 = "cp6_gemini_key", K2 = "emp_gemini_api_key_v2";
+  const fill = k => ["hubKey", "enKey", "cp6GemKey", "tvKey", "thKey"].forEach(id => { if ($(id)) $(id).value = k; });
+  function setKey(k) {
+    [K1, K2].forEach(x => k ? localStorage.setItem(x, k) : localStorage.removeItem(x));
+    fill(k);
+    $("empFrame")?.contentWindow?.updateApiStatusBadge?.();
+  }
+  try { setKey(localStorage.getItem(K1) || localStorage.getItem(K2) || ""); } catch (_) {}
+  window.addEventListener("storage", ev => { if (ev.key === K1 || ev.key === K2) setKey(ev.newValue || ""); });
+  $("hubSaveKey").onclick = () => { setKey($("hubKey").value.trim()); $("hubMsg").textContent = "Đã lưu khóa cho toàn bộ ứng dụng."; };
+  ["enKey", "cp6GemKey", "tvKey", "thKey"].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    if (el.parentElement.tagName === "LABEL") el.parentElement.style.display = "none";
+    else { el.style.display = "none"; if (el.previousSibling?.nodeType === 3) el.previousSibling.textContent = ""; }
+  });
+  if ($("cp6SaveKey")) $("cp6SaveKey").style.display = "none";
+
+  // ----- Sao lưu / khôi phục -----
+  const secret = k => /gemini|api_?key/i.test(k);
+  $("hubBackup").onclick = () => {
+    const data = {};
+    Object.keys(localStorage).filter(k => !secret(k)).forEach(k => data[k] = localStorage.getItem(k));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "on-tap", data })], { type: "application/json" }));
+    a.download = "sao-luu-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  };
+  $("hubRestore").onchange = async ev => {
+    try {
+      const file = JSON.parse(await ev.target.files[0].text());
+      if (file.app !== "on-tap") throw new Error();
+      if (confirm("Khôi phục sẽ ghi đè kho đề và tiến độ hiện tại. Tiếp tục?")) {
+        Object.entries(file.data).forEach(([k, v]) => { if (!secret(k) && typeof v === "string") localStorage.setItem(k, v); });
+        location.reload();
+      }
+    } catch (_) { $("hubMsg").textContent = "Không khôi phục được: file không hợp lệ hoặc bộ nhớ đầy."; }
+    ev.target.value = "";
+  };
+
+  // ----- Menu 4 nhóm -----
+  const bar = document.querySelector(".app-tab-bar");
+  const show = id => {
+    bar.querySelectorAll(".app-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+    document.querySelectorAll(".app-tab-panel").forEach(p => p.classList.toggle("active", p.id === id));
+    if (id === "tab-bank") list();
+  };
+  [["tab-bank", "Kho đề & duyệt đề"], ["tab-take", "Học sinh làm bài"], ["tab-settings", "Cài đặt & sao lưu"]].forEach(([id, text]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "app-tab-btn"; b.dataset.tab = id; b.textContent = text;
+    b.onclick = () => show(id);
+    bar.appendChild(b);
+  });
+  const GROUPS = [
+    ["Toán", ["tab-legacy", "tab-exam-gen", "tab-math-ai"], "math"],
+    ["Tiếng Anh", ["tab-chinhphuc6", "tab-en-gen", "tab-exclamatory", "tab-tenses"]],
+    ["Tiếng Việt", ["tab-legacy"], "vietnamese"],
+    ["Ngân hàng đề", ["tab-bank", "tab-take", "tab-settings"]]
+  ];
+  const tab = id => bar.querySelector(`.app-tab-btn[data-tab="${id}"]`);
+  tab("tab-legacy").textContent = "Ôn tập (Toán, Tiếng Việt, môn khác)";
+  const row = document.createElement("div");
+  row.className = "grp-row";
+  bar.prepend(row);
+  function pick(i, open) {
+    const [, ids, subject] = GROUPS[i];
+    [...row.children].forEach((b, k) => b.classList.toggle("on", k === i));
+    bar.querySelectorAll(".app-tab-btn").forEach(b => b.style.display = ids.includes(b.dataset.tab) ? "" : "none");
+    if (!open) return;
+    tab(ids[0]).click();
+    if (subject) document.querySelector(`#subjectTabs button[data-sub="${subject}"]`)?.click();
+  }
+  GROUPS.forEach(([name], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "grp-btn"; b.textContent = name;
+    b.onclick = () => pick(i, true);
+    row.appendChild(b);
+  });
+  pick(0, false);
+})();
+</script>
 </body>
 
 </html>
