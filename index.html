@@ -2690,6 +2690,21 @@
 <button class="cp6-btn alt" id="cp6LoadBank">Mở đề theo mã</button><button class="cp6-btn light" id="cp6DeleteBank">Xóa đề đã chọn</button>
 <span id="cp6AiStatus" style="font-weight:700;color:#334155"></span>
 </div>
+<div class="cp6-card" id="cp6PhotoImport" style="margin-top:16px;border:2px solid #0e7490;background:#f0fdfa">
+<h3 style="margin-top:0;color:#0f766e">📷 AI CHUYỂN ẢNH / PDF ĐỀ THI THÀNH ĐỀ TRẮC NGHIỆM</h3>
+<p>Chụp ảnh đề thi bằng điện thoại hoặc chọn ảnh/PDF có sẵn. AI sẽ đọc nội dung, giữ thứ tự và cách chia phần của đề gốc, chuyển thành câu hỏi trắc nghiệm để luyện trực tuyến.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+<label>Ảnh hoặc PDF đề thi <input id="cp6SourceFiles" type="file" accept="image/*,application/pdf" multiple capture="environment" style="display:block;max-width:100%;padding:9px;background:white;border:1px solid #cbd5e1;border-radius:8px"></label>
+<label>Tên đề <input id="cp6SourceTitle" placeholder="VD: Đề khảo sát Tiếng Anh số 01" style="padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-width:230px"></label>
+<button class="cp6-btn" id="cp6ReadSource">🤖 AI đọc đề và chuyển đổi</button>
+</div>
+<p style="font-size:12px;color:#475569">Dùng Gemini API Key đã lưu ở phía trên. Có thể chọn nhiều ảnh hoặc PDF nhiều trang. Khuyến nghị ảnh rõ nét, chụp thẳng, đủ sáng; tổng dung lượng tối đa 20 MB/lượt.</p>
+<div id="cp6SourceStatus" role="status" style="font-weight:700;margin:8px 0"></div>
+<label style="display:block;font-weight:700;margin:8px 0">Kiểm tra / chỉnh sửa dữ liệu AI nhận diện (JSON) trước khi lưu mã đề</label>
+<textarea id="cp6SourceJson" rows="12" spellcheck="false" placeholder="Kết quả AI sẽ hiển thị tại đây để bạn kiểm tra trước khi lưu..." style="width:100%;padding:12px;border:1px solid #94a3b8;border-radius:9px;font:13px/1.5 ui-monospace,monospace"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="cp6-btn" id="cp6SaveSourceExam" disabled>💾 Tạo mã đề và lưu ngân hàng</button><button class="cp6-btn light" id="cp6ClearSource">Xóa bản xem trước</button></div>
+<div id="cp6SourcePreview" style="margin-top:12px"></div>
+</div>
 <div id="cp6AiExam" style="margin-top:14px"></div><div id="cp6AiResult" class="cp6-result" style="display:none"></div>
 </div>
 <div id="cp6Score" class="cp6-result" style="display:none"></div></main></div>
@@ -3490,6 +3505,64 @@ refresh();
  document.getElementById('tenseStart').onclick=start;
  document.getElementById('tenseMode').onchange=()=>{document.getElementById('tenseSelectedLabel').textContent=document.getElementById('tenseMode').value==='all'?'Đang chọn: Tổng hợp 12 thì':'Chọn một thì trong bảng lý thuyết phía trên.';};
  showTheory();start();
+})();
+</script>
+
+<script>
+/* AI image/PDF exam importer for Chinh phuc lop 6 */
+(function(){
+ const $=id=>document.getElementById(id); if(!$('cp6ReadSource')) return;
+ let draft=null;
+ const bankKey='cp6_ai_exam_bank_v1';
+ const status=(m,bad=false)=>{const e=$('cp6SourceStatus');e.textContent=m;e.style.color=bad?'#b91c1c':'#0f766e';};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const v=String(r.result||'');resolve({mime:file.type|| (file.name.toLowerCase().endsWith('.pdf')?'application/pdf':'image/jpeg'),data:v.split(',')[1],name:file.name});};r.onerror=()=>reject(new Error('Không đọc được tệp '+file.name));r.readAsDataURL(file);});}
+ function normalize(raw){
+  if(!Array.isArray(raw)) throw Error('Dữ liệu AI không phải một danh sách câu hỏi.');
+  const qs=raw.map((q,i)=>{
+   let opts=Array.isArray(q.options)?q.options:(Array.isArray(q.choices)?q.choices:[]);
+   opts=opts.map(x=>String(x).replace(/^\s*[A-Da-d][.)、:]\s*/, '').trim()).filter(Boolean);
+   let ans=q.answerIndex??q.answer??q.correctAnswer??0;
+   if(typeof ans==='string'){let m=ans.trim().match(/^([A-D])/i);ans=m?'ABCD'.indexOf(m[1].toUpperCase()):Number(ans);}
+   ans=Number(ans); if(!Number.isInteger(ans)||ans<0||ans>=opts.length) ans=0;
+   return {section:String(q.section||q.part||'Phần chưa xác định'),question:String(q.question||q.text||'').trim(),options:opts,answer:ans,explanation:String(q.explanation||q.reason||'').trim(),answerGenerated:!!q.answerGenerated,sourceNote:String(q.sourceNote||'').trim()};
+  }).filter(q=>q.question&&q.options.length>=2);
+  if(!qs.length) throw Error('Không tìm thấy câu hỏi trắc nghiệm hợp lệ.');
+  return qs;
+ }
+ $('cp6ReadSource').onclick=async()=>{
+  const files=Array.from($('cp6SourceFiles').files||[]),api=$('cp6GemKey').value.trim();
+  if(!files.length){status('Vui lòng chọn ít nhất một ảnh hoặc tệp PDF đề thi.',true);return;}
+  if(!api){status('Bạn cần nhập và lưu Gemini API Key ở phần AI phía trên trước khi đọc ảnh/PDF.',true);return;}
+  const total=files.reduce((a,f)=>a+f.size,0);if(total>20*1024*1024){status('Tổng dung lượng vượt quá 20 MB. Hãy giảm dung lượng hoặc chia đề thành nhiều lượt.',true);return;}
+  if(files.some(f=>!(f.type.startsWith('image/')||f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')))){status('Chỉ hỗ trợ ảnh JPG, PNG, WEBP và PDF.',true);return;}
+  $('cp6ReadSource').disabled=true;$('cp6SaveSourceExam').disabled=true;status('Đang tải và đọc '+files.length+' tệp bằng AI...');
+  try{
+   const loaded=await Promise.all(files.map(readFile));
+   const prompt=`Bạn là hệ thống số hóa đề thi tiếng Anh dành cho học sinh Việt Nam ôn thi vào lớp 6. Hãy đọc TOÀN BỘ ảnh/PDF đính kèm, theo đúng thứ tự trang và chuyển các câu hỏi thành đề thi trắc nghiệm trực tuyến.\n\nYÊU CẦU BẮT BUỘC:\n1. Giữ nguyên nội dung câu hỏi, số liệu, câu văn, đoạn đọc, thứ tự câu và thứ tự 8 phần nếu tài liệu có: I Phát âm; II Trắc nghiệm; III Chia động từ; IV Nối câu/giao tiếp; V Điền từ; VI Sắp xếp câu; VII Viết lại câu; VIII Đọc hiểu. Nếu đề gốc có cách chia phần khác, giữ tên phần gốc.\n2. Chuyển câu tự luận/điền từ/sắp xếp/viết lại thành câu trắc nghiệm 4 lựa chọn A-D, trong đó chỉ có một đáp án đúng rõ ràng. Không làm thay đổi mục tiêu kiến thức. Với câu đọc hiểu, giữ nguyên đoạn văn và gắn đoạn văn vào question.\n3. Nếu đề có hình ảnh, biểu đồ hoặc sơ đồ, mô tả đầy đủ chi tiết nhìn thấy trong nội dung câu hỏi để học sinh hiểu được câu. Không tự bịa phần hình bị mờ/thiếu.\n4. Nếu tài liệu có đáp án, dùng đáp án trong tài liệu. Nếu không có đáp án, tự giải và chọn đáp án đúng; đặt answerGenerated=true để đánh dấu đáp án do AI suy luận. Nếu không thể xác định chắc chắn, vẫn tạo câu nhưng ghi rõ trong explanation và sourceNote.\n5. Các lựa chọn phải khác nhau, không có hai đáp án đúng; không thêm lựa chọn ngoài nội dung hợp lý. Giải thích bằng tiếng Việt ngắn gọn.\n6. Không tự thêm câu hỏi không có trong tài liệu, không bỏ qua câu đọc được. Nếu chữ không đọc rõ, ghi [không rõ trong ảnh] trong sourceNote.\n7. Chỉ trả về JSON hợp lệ, không markdown, theo cấu trúc: {"title":"Tên đề","questions":[{"section":"I. Phát âm","question":"Nội dung câu hỏi; gồm cả đoạn văn nếu cần","options":["...","...","...","..."],"answerIndex":0,"explanation":"Giải thích tiếng Việt","answerGenerated":false,"sourceNote":"Ghi chú OCR nếu có"}]}. answerIndex bắt đầu từ 0.`;
+   const parts=[{text:prompt}];loaded.forEach(f=>parts.push({inline_data:{mime_type:f.mime,data:f.data}}));
+   const model='gemini-2.0-flash';
+   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(api),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:16000}})});
+   const data=await res.json();if(!res.ok)throw Error(data.error?.message||('Gemini trả lỗi HTTP '+res.status));
+   const txt=data.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'';if(!txt)throw Error('AI không trả về nội dung. Có thể đề quá dài; hãy chia nhỏ tệp.');
+   let parsed;try{parsed=JSON.parse(txt)}catch(e){const clean=txt.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');parsed=JSON.parse(clean)}
+   const questions=normalize(parsed.questions||parsed);draft={title:String(parsed.title||$('cp6SourceTitle').value||files[0].name.replace(/\.[^.]+$/,'')),questions,sourceFiles:loaded.map(x=>x.name)};
+   $('cp6SourceTitle').value=draft.title;$('cp6SourceJson').value=JSON.stringify({title:draft.title,questions},null,2);$('cp6SaveSourceExam').disabled=false;
+   $('cp6SourcePreview').innerHTML='<div class="cp6-card"><b>AI nhận diện được '+questions.length+' câu hỏi.</b><br>'+questions.map((q,i)=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+(i+1)+'. ['+esc(q.section)+']</b> '+esc(q.question.slice(0,220))+(q.answerGenerated?' <em>(Đáp án AI suy luận – cần kiểm tra)</em>':'')+'</div>').join('')+'</div>';
+   status('Đã đọc xong. Vui lòng kiểm tra nội dung và đáp án trong khung JSON trước khi lưu mã đề.');
+  }catch(e){status('Không thể chuyển đổi: '+e.message,true);}finally{$('cp6ReadSource').disabled=false;}
+ };
+ $('cp6SaveSourceExam').onclick=()=>{
+  try{
+   let obj=JSON.parse($('cp6SourceJson').value);let questions=normalize(obj.questions||obj);if(questions.some(q=>q.options.length<2))throw Error('Mỗi câu cần ít nhất 2 lựa chọn.');
+   const code='CP6-IMG-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+   const exam={code,title:String(obj.title||$('cp6SourceTitle').value||'Đề thi từ ảnh/PDF'),created:new Date().toLocaleString('vi-VN'),source:'image-pdf-ai',sourceFiles:draft?.sourceFiles||[],questions};
+   let b=[];try{b=JSON.parse(localStorage.getItem(bankKey)||'[]')}catch(e){}b.unshift(exam);localStorage.setItem(bankKey,JSON.stringify(b.slice(0,100)));
+   const sel=$('cp6BankSelect');sel.innerHTML='<option value="">-- Chọn mã đề --</option>'+b.slice(0,100).map(x=>'<option value="'+esc(x.code)+'">'+esc(x.code+' • '+x.title)+'</option>').join('');sel.value=code;
+   $('cp6LoadBank').click();status('Đã lưu thành công mã đề '+code+'. Bạn có thể mở lại trong Ngân hàng đề đã tạo.');
+  }catch(e){status('Chưa thể lưu: '+e.message,true);}
+ };
+ $('cp6ClearSource').onclick=()=>{draft=null;$('cp6SourceJson').value='';$('cp6SourcePreview').innerHTML='';$('cp6SaveSourceExam').disabled=true;$('cp6SourceFiles').value='';status('Đã xóa bản xem trước.');};
 })();
 </script>
 
