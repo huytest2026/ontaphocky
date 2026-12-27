@@ -7467,11 +7467,17 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
     <div class="row"><select id="vcTopic"></select><label>Số từ mới <select id="vcNum"><option>5</option><option>8</option></select></label><button id="vcStart">Bắt đầu buổi học</button></div>
     <div class="row"><input id="vcCustom" placeholder="Chủ đề khác (AI tạo từ)"><button id="vcAdd">AI thêm chủ đề</button></div>
     <p id="vcStat"></p><p id="vcMsg" role="status"></p></div>
+  <div id="vcStage"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start">
+  <div class="box" id="vcMine"><h3>Bài viết của em</h3>
+    <p id="vcNeed">Em hãy tự viết đoạn văn 20–50 từ trước, rồi đối chiếu với bài của AI.</p><p id="vcChips"></p>
+    <textarea id="vcText" rows="10" placeholder="Write your paragraph here..."></textarea><p id="vcCount"></p>
+    <button id="vcCheck">AI chữa bài</button><div id="vcResult" style="white-space:pre-wrap"></div></div>
   <div class="box"><h3>AI viết đoạn văn tiếng Anh</h3>
-    <div class="row"><input id="vcWTopic" style="flex:1" placeholder="Chủ đề (để trống = chủ đề đang chọn ở trên)"><label>Số từ <input id="vcWLen" type="number" min="20" max="300" step="10" value="80" style="width:80px"></label><button id="vcWMake">AI viết</button></div>
+    <div class="row"><input id="vcWTopic" style="flex:1" placeholder="Chủ đề (để trống = chủ đề đang chọn ở trên)"><label>Số từ <input id="vcWLen" type="number" min="20" max="300" step="5" value="40" style="width:80px"></label><button id="vcWMake">AI viết</button></div>
     <p id="vcWMsg" role="status"></p><div id="vcWOut" style="line-height:1.7"></div><div id="vcWVi" style="color:#475569"></div>
     <div class="row"><button id="vcWSay">🔊 Nghe</button><button id="vcWStop">Dừng</button></div></div>
-  <div id="vcStage"></div>
+  </div>
 </div></div>
 <script>
 (function () {
@@ -7609,29 +7615,36 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     throw new Error(error);
   }
 
-  // Bước 4: viết đoạn văn dùng từ vừa học
-  function write(topic, list, missed) {
-    const need = Math.min(5, list.length);
-    $("vcStage").innerHTML = `<div class="box"><h3>Viết đoạn văn: ${esc(topic)}</h3><p>Luyện từ sai ${missed} câu. Viết 40–120 từ, dùng ít nhất ${need} từ vừa học.</p><p id="vcChips"></p><textarea id="vcText" rows="8"></textarea><p id="vcCount"></p><button id="vcCheck">AI chữa bài</button><div id="vcResult" style="white-space:pre-wrap"></div></div>`;
-    const state = () => {
-      const t = $("vcText").value, used = list.filter(c => reg(c.w).test(t)).length, count = t.split(/\s+/).filter(Boolean).length;
-      $("vcChips").innerHTML = list.map(c => reg(c.w).test(t) ? `<b class="right">✓ ${esc(c.w)}</b>` : esc(c.w)).join(" · ");
-      $("vcCount").textContent = `${count} từ · đã dùng ${used}/${list.length} từ mới`;
-      return { t, used, count };
-    };
-    $("vcText").oninput = state;
-    state();
-    $("vcCheck").onclick = async () => {
-      const { t, used, count } = state(), out = $("vcResult");
-      if (count < 40 || count > 120 || used < need) { out.textContent = `Cần 40–120 từ và ít nhất ${need} từ vừa học.`; return; }
-      $("vcCheck").disabled = true;
-      out.textContent = "AI đang chữa bài…";
-      try {
-        out.textContent = await ai(`Bạn là giáo viên tiếng Anh tiểu học. Chữa đoạn văn chủ đề "${topic}" của học sinh bên dưới. Trả lời bằng tiếng Việt, không dùng Markdown: 1) các lỗi và cách sửa, 2) điểm trên 10 theo ngữ pháp, từ vựng, mạch lạc, 3) lời khuyên, 4) một đoạn văn mẫu ngắn.\nBài của học sinh:\n${t}`);
-      } catch (e) { out.textContent = "Lỗi: " + e.message; }
-      $("vcCheck").disabled = false;
-    };
+  // Bước 4: học sinh viết đoạn văn (khung luôn hiển thị)
+  let target = [], subject = "";
+  function state() {
+    const t = $("vcText").value, used = target.filter(c => reg(c.w).test(t)).length, count = t.split(/\s+/).filter(Boolean).length;
+    $("vcChips").innerHTML = target.map(c => reg(c.w).test(t) ? `<b class="right">✓ ${esc(c.w)}</b>` : esc(c.w)).join(" · ");
+    $("vcCount").textContent = `${count} từ` + (target.length ? ` · đã dùng ${used}/${target.length} từ mới` : "");
+    return { t, used, count };
   }
+  function write(topic, list, missed) {
+    target = list;
+    subject = topic;
+    $("vcStage").innerHTML = `<div class="box">Luyện xong, sai ${missed} câu. Bây giờ em viết đoạn văn ở khung “Bài viết của em” bên dưới.</div>`;
+    $("vcNeed").textContent = `Chủ đề: ${topic}. Viết 20–50 từ, dùng ít nhất ${Math.min(5, list.length)} từ vừa học.`;
+    state();
+    $("vcMine").scrollIntoView({ behavior: "smooth" });
+  }
+  $("vcText").value = st.draft || "";
+  $("vcText").oninput = () => { st.draft = $("vcText").value; save(); state(); };
+  state();
+  $("vcCheck").onclick = async () => {
+    const { t, used, count } = state(), out = $("vcResult"), need = Math.min(5, target.length);
+    if (count < 20 || count > 50 || used < need) { out.textContent = "Cần viết 20–50 từ" + (need ? ` và dùng ít nhất ${need} từ vừa học.` : "."); return; }
+    $("vcCheck").disabled = true;
+    out.textContent = "AI đang chữa bài…";
+    const model = paragraph ? `\nSo sánh với đoạn văn tham khảo sau và chỉ ra cách diễn đạt hay em nên học:\n${paragraph}` : "\nCuối cùng viết một đoạn văn mẫu ngắn để em đối chiếu.";
+    try {
+      out.textContent = await ai(`Bạn là giáo viên tiếng Anh tiểu học. Chữa đoạn văn của học sinh, chủ đề "${subject || $("vcWTopic").value.trim() || $("vcTopic").value}". Trả lời bằng tiếng Việt, không dùng Markdown: các lỗi và cách sửa, điểm trên 10, lời khuyên.${model}\nBài của học sinh:\n${t}`);
+    } catch (e) { out.textContent = "Lỗi: " + e.message; }
+    $("vcCheck").disabled = false;
+  };
 
   $("vcStart").onclick = () => { msg(""); const t = $("vcTopic").value, n = Number($("vcNum").value); review(() => learn(t, n)); };
   $("vcAdd").onclick = async () => {
