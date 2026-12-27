@@ -7474,7 +7474,7 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
     <textarea id="vcText" rows="10" placeholder="Write your paragraph here..."></textarea><p id="vcCount"></p>
     <button id="vcCheck">AI chữa bài</button><div id="vcResult" style="white-space:pre-wrap"></div></div>
   <div class="box"><h3>AI viết đoạn văn tiếng Anh</h3>
-    <div class="row"><input id="vcWTopic" style="flex:1" placeholder="Chủ đề (để trống = chủ đề đang chọn ở trên)"><label>Số từ <input id="vcWLen" type="number" min="20" max="300" step="5" value="40" style="width:80px"></label><button id="vcWMake">AI viết</button></div>
+    <div class="row"><input id="vcWTopic" style="flex:1" placeholder="Bối cảnh thêm, không bắt buộc (đoạn văn luôn dùng từ vừa học)"><label>Số từ <input id="vcWLen" type="number" min="20" max="300" step="5" value="40" style="width:80px"></label><button id="vcWMake">AI viết</button></div>
     <p id="vcWMsg" role="status"></p><div id="vcWOut" style="line-height:1.7"></div><div id="vcWVi" style="color:#475569"></div>
     <div class="row"><button id="vcWSay">🔊 Nghe</button><button id="vcWStop">Dừng</button></div></div>
   </div>
@@ -7595,6 +7595,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     $("vcStage").querySelectorAll(".vcSay").forEach(b => b.onclick = () => say(list[b.dataset.i].w));
     $("vcPractice").onclick = () => quiz(list, "Luyện từ mới", wrong => {
       list.forEach(c => st.cards[c.w] = { ...c, box: 0, due: day(1) });
+      st.last = { topic, words: list.map(c => c.w) };
       if (!st.days.includes(day())) st.days.push(day());
       save(); info();
       write(topic, list, wrong.length);
@@ -7667,23 +7668,30 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   let paragraph = "";
   const countEn = t => t.split(/\s+/).filter(x => /[A-Za-z0-9]/.test(x)).length;
   $("vcWMake").onclick = async () => {
-    const chosen = $("vcTopic").value, topic = $("vcWTopic").value.trim() || chosen, n = Number($("vcWLen").value);
+    const n = Number($("vcWLen").value);
     const note = t => { $("vcWMsg").textContent = t; };
     if (!(n >= 20 && n <= 300)) return note("Số từ phải từ 20 đến 300.");
-    // Ưu tiên dùng các từ đã học của chủ đề đang chọn
-    const list = $("vcWTopic").value.trim() ? [] : mix(words(chosen)).sort((a, b) => !!st.cards[b.w] - !!st.cards[a.w]).slice(0, Math.min(8, Math.ceil(n / 15)));
+    // Các từ của buổi học gần nhất (dữ liệu cũ: lấy các từ học sau cùng)
+    let list = (st.last?.words || []).map(w => st.cards[w]).filter(Boolean);
+    if (!list.length) list = Object.values(st.cards).slice(-5);
+    if (!list.length) return note("Em chưa học từ nào. Hãy bấm “Bắt đầu buổi học” trước.");
+    const topic = $("vcWTopic").value.trim() || st.last?.topic || "daily life";
+    const missing = text => list.filter(c => !reg(c.w).test(text));
     $("vcWMake").disabled = true;
     note("AI đang viết…");
     try {
-      const prompt = `Write ONE English paragraph about "${topic}" for Vietnamese pupils in grade 5-6, about ${n} words, simple sentences.${list.length ? " Use these words: " + list.map(c => c.w).join(", ") + "." : ""} Then on a new line write ### and then the Vietnamese translation. No title, no Markdown.`;
+      const prompt = `Write ONE English paragraph about "${topic}" for Vietnamese pupils in grade 5-6, about ${n} words, simple sentences. The paragraph must be built around the words just learned and use EVERY one of them: ${list.map(c => c.w + " (" + c.vi + ")").join(", ")}. Then on a new line write ### and then the Vietnamese translation. No title, no Markdown.`;
       let [en, vi] = (await ai(prompt)).split("###").map(x => x.trim());
-      if (Math.abs(countEn(en) - n) > n * .15) [en, vi] = (await ai(prompt + ` Your previous paragraph had ${countEn(en)} words; rewrite it with about ${n} words:\n${en}`)).split("###").map(x => x.trim());
+      if (missing(en).length || Math.abs(countEn(en) - n) > n * .15) {
+        [en, vi] = (await ai(prompt + ` Your previous paragraph had ${countEn(en)} words and missed: ${missing(en).map(c => c.w).join(", ") || "none"}. Rewrite it with about ${n} words using all the words:\n${en}`)).split("###").map(x => x.trim());
+      }
       paragraph = en;
       let html = esc(en);
       list.forEach(c => { html = html.replace(new RegExp(reg(c.w).source, "gi"), "<b>$&</b>"); });
       $("vcWOut").innerHTML = html;
       $("vcWVi").textContent = vi || "";
-      note(`Đã viết ${countEn(en)} từ.`);
+      const lost = missing(en).map(c => c.w);
+      note(`Đã viết ${countEn(en)} từ, dùng ${list.length - lost.length}/${list.length} từ vừa học.` + (lost.length ? " Còn thiếu: " + lost.join(", ") + "." : ""));
     } catch (e) { note("Lỗi: " + e.message); }
     $("vcWMake").disabled = false;
   };
