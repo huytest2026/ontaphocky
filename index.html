@@ -7467,6 +7467,10 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
     <div class="row"><select id="vcTopic"></select><label>Số từ mới <select id="vcNum"><option>5</option><option>8</option></select></label><button id="vcStart">Bắt đầu buổi học</button></div>
     <div class="row"><input id="vcCustom" placeholder="Chủ đề khác (AI tạo từ)"><button id="vcAdd">AI thêm chủ đề</button></div>
     <p id="vcStat"></p><p id="vcMsg" role="status"></p></div>
+  <div class="box"><h3>AI viết đoạn văn tiếng Anh</h3>
+    <div class="row"><input id="vcWTopic" style="flex:1" placeholder="Chủ đề (để trống = chủ đề đang chọn ở trên)"><label>Số từ <input id="vcWLen" type="number" min="20" max="300" step="10" value="80" style="width:80px"></label><button id="vcWMake">AI viết</button></div>
+    <p id="vcWMsg" role="status"></p><div id="vcWOut" style="line-height:1.7"></div><div id="vcWVi" style="color:#475569"></div>
+    <div class="row"><button id="vcWSay">🔊 Nghe</button><button id="vcWStop">Dừng</button></div></div>
   <div id="vcStage"></div>
 </div></div>
 <script>
@@ -7646,6 +7650,32 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     } catch (e) { msg("Lỗi: " + e.message); }
     $("vcAdd").disabled = false;
   };
+  // ----- AI viết đoạn văn theo chủ đề, độ dài tùy chọn -----
+  let paragraph = "";
+  const countEn = t => t.split(/\s+/).filter(x => /[A-Za-z0-9]/.test(x)).length;
+  $("vcWMake").onclick = async () => {
+    const chosen = $("vcTopic").value, topic = $("vcWTopic").value.trim() || chosen, n = Number($("vcWLen").value);
+    const note = t => { $("vcWMsg").textContent = t; };
+    if (!(n >= 20 && n <= 300)) return note("Số từ phải từ 20 đến 300.");
+    // Ưu tiên dùng các từ đã học của chủ đề đang chọn
+    const list = $("vcWTopic").value.trim() ? [] : mix(words(chosen)).sort((a, b) => !!st.cards[b.w] - !!st.cards[a.w]).slice(0, Math.min(8, Math.ceil(n / 15)));
+    $("vcWMake").disabled = true;
+    note("AI đang viết…");
+    try {
+      const prompt = `Write ONE English paragraph about "${topic}" for Vietnamese pupils in grade 5-6, about ${n} words, simple sentences.${list.length ? " Use these words: " + list.map(c => c.w).join(", ") + "." : ""} Then on a new line write ### and then the Vietnamese translation. No title, no Markdown.`;
+      let [en, vi] = (await ai(prompt)).split("###").map(x => x.trim());
+      if (Math.abs(countEn(en) - n) > n * .15) [en, vi] = (await ai(prompt + ` Your previous paragraph had ${countEn(en)} words; rewrite it with about ${n} words:\n${en}`)).split("###").map(x => x.trim());
+      paragraph = en;
+      let html = esc(en);
+      list.forEach(c => { html = html.replace(new RegExp(reg(c.w).source, "gi"), "<b>$&</b>"); });
+      $("vcWOut").innerHTML = html;
+      $("vcWVi").textContent = vi || "";
+      note(`Đã viết ${countEn(en)} từ.`);
+    } catch (e) { note("Lỗi: " + e.message); }
+    $("vcWMake").disabled = false;
+  };
+  $("vcWSay").onclick = () => { if (paragraph) say(paragraph); };
+  $("vcWStop").onclick = () => window.speechSynthesis?.cancel();
   topics(); info();
 })();
 </script>
