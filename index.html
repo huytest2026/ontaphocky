@@ -2659,6 +2659,13 @@
         <button type="button" class="light" id="genBtnPdf">In đáp án / Lưu PDF</button>
         <span id="genCodeBadge" style="margin-left:auto;font-size:12.5px;font-weight:700;color:#1e3a8a;">Mã đề: ---</span>
       </div>
+      <div class="exam-toolbar">
+        <input id="genAiTopic" placeholder="Chủ đề/yêu cầu (không bắt buộc)" style="flex:1;min-width:200px;padding:7px">
+        <select id="genAiLevel"><option>Dễ</option><option selected>Trung bình</option><option>Khó</option></select>
+        <button type="button" class="primary" id="genBtnAi">✨ AI tạo đề theo mẫu</button>
+        <select id="genAiSaved"></select>
+        <span id="genAiMsg" role="status" style="width:100%;font-size:13px"></span>
+      </div>
 
       <div class="exam-paper">
         <div class="exam-head-grid">
@@ -2801,7 +2808,7 @@
       }
 
       function pick(slot, count, mode, used) {
-        let pool = GEN_BANK.filter(q => q.slot === slot && !used.has(q.id));
+        let pool = activeBank.filter(q => q.slot === slot && !used.has(q.id));
         if (mode === "aligned") {
           const ap = pool.filter(q => q.aligned);
           if (ap.length >= count) pool = ap;
@@ -2812,6 +2819,7 @@
       }
 
       let curExam = null;
+      let activeBank = GEN_BANK;
 
       function generateExam() {
         const mode = document.getElementById("genPoolMode").value;
@@ -2932,6 +2940,7 @@
 
       function solutionHtml() {
         const item = (q, i) => `<p><b>Câu ${i + 1} (${q.points.toFixed(1)} điểm).</b> ${q.prompt}</p>`
+          + (q.shape && GEN_SVG[q.shape] ? `<p>${GEN_SVG[q.shape]}</p>` : "")
           + (q.type === "mcq" ? `<p>${q.options.map((o, k) => "ABCD"[k] + ". " + o).join(" &nbsp;&nbsp; ")}</p>` : "")
           + (q.items ? `<p>${q.items.map(x => x.label).join(" &nbsp;&nbsp; ")}</p>` : "")
           + (q.rows ? `<p>${q.rows.map(x => x.left).join("<br>")}</p>` : "")
@@ -2964,6 +2973,99 @@
         setTimeout(() => w.print(), 300);
       });
 
+      // ===== AI TẠO ĐỀ THEO MẪU =====
+      const AI_STORE = "gen_ai_exams_v1";
+      const $g = id => document.getElementById(id);
+      const aiRead = () => { try { return JSON.parse(localStorage.getItem(AI_STORE) || "[]"); } catch (_) { return []; } };
+      const aiEsc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const SLOTS = { mcq: 5, mcq_geo: 1, calc: 1, convert: 1, tf_geo: 1, word_geo: 1, smart_calc: 1 };
+
+      function aiList(code) {
+        $g("genAiSaved").innerHTML = '<option value="">Đề AI đã lưu</option>' + aiRead().map(e => `<option value="${aiEsc(e.code)}">${aiEsc(e.code)}</option>`).join("");
+        $g("genAiSaved").value = code || "";
+      }
+
+      // Dựng đề AI bằng đúng khung của đề mẫu (dùng lại chấm điểm, xuất đáp án)
+      function showAiExam(saved) {
+        const text = t => aiEsc(t).replace(/\n/g, "<br>");
+        const num = t => String(t).replace(/\s+/g, "");
+        activeBank = saved.questions.map((q, n) => {
+          const out = { id: "ai" + (n + 1), slot: q.slot, aligned: true, type: GEN_BANK.find(x => x.slot === q.slot).type, prompt: text(q.prompt), explain: "<br>" + text(q.explain) };
+          if (q.svg) {
+            out.shape = saved.code + "_" + n;
+            const svg = q.svg.includes("xmlns=") ? q.svg : q.svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+            GEN_SVG[out.shape] = `<img alt="Hình vẽ" style="width:300px;max-width:100%" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
+          }
+          if (q.options) { out.options = q.options.map(aiEsc); out.answer = q.answer; }
+          if (q.items) out.items = q.items.map(x => ({ label: aiEsc(x.label), answer: num(x.answer) }));
+          if (q.rows) out.rows = q.rows.map(x => ({ left: aiEsc(x.left), answer: num(x.answer) }));
+          if (q.statements) out.statements = q.statements.map(x => ({ text: aiEsc(x.text), answer: x.answer }));
+          if (q.answerText) out.answerText = aiEsc(q.answerText);
+          return out;
+        });
+        generateExam();
+        activeBank = GEN_BANK;
+        curExam.code = saved.code;
+        $g("genCodeBadge").textContent = "Mã đề: " + saved.code;
+        $g("genSheetCode").textContent = saved.code;
+        $g("genPoolInfo").textContent = "Đề do AI soạn theo mẫu - cần giáo viên kiểm tra";
+      }
+
+      function aiValid(qs) {
+        const has = (a, n) => Array.isArray(a) && a.length === n;
+        return Array.isArray(qs) && Object.entries(SLOTS).every(([slot, n]) => qs.filter(q => q.slot === slot).length === n)
+          && qs.every(q => SLOTS[q.slot] && q.prompt
+            && (!q.slot.startsWith("mcq") || (has(q.options, 4) && [0, 1, 2, 3].includes(q.answer)))
+            && (q.slot !== "calc" || (has(q.items, 4) && q.items.every(x => x.label && x.answer !== undefined)))
+            && (q.slot !== "convert" || (has(q.rows, 4) && q.rows.every(x => x.left && x.answer !== undefined)))
+            && (q.slot !== "tf_geo" || (has(q.statements, 2) && q.statements.every(x => x.text && ["Đ", "S"].includes(x.answer))))
+            && (!["word_geo", "smart_calc"].includes(q.slot) || q.answerText));
+      }
+
+      $g("genBtnAi").addEventListener("click", async () => {
+        const msg = t => { $g("genAiMsg").textContent = t; };
+        const key = localStorage.getItem("cp6_gemini_key");
+        if (!key) return msg("Chưa có API Key. Vào Ngân hàng đề → Cài đặt & sao lưu để nhập.");
+        $g("genBtnAi").disabled = true;
+        msg("AI đang soạn đề, có thể mất 1–2 phút…");
+        const prompt = `Soạn MỘT đề Toán lớp 5 MỚI theo đúng mẫu JSON dưới đây: cùng "slot", cùng dạng bài, số lượng mỗi slot: ${JSON.stringify(SLOTS)}; calc có 4 phép tính, convert có 4 dòng, tf_geo có 2 ý (answer "Đ" hoặc "S"). Đổi số liệu và câu chữ, không chép lại mẫu.
+MẪU: ${JSON.stringify(GEN_BANK.map(({ id, aligned, shape, points, ...q }) => q))}
+Chủ đề/yêu cầu: ${$g("genAiTopic").value.trim() || "ôn tập học kì 1"}. Độ khó: ${$g("genAiLevel").value}.
+Các slot mcq_geo, tf_geo, word_geo có thêm "svg" (viewBox="0 0 320 220", nét đen, ghi tên đỉnh và số đo khớp đề, không lộ đáp án); đề bài vẫn phải ghi đủ số liệu. "explain" là lời giải từng bước, mỗi bước một dòng. Đáp án calc và convert chỉ là số, dùng dấu phẩy thập phân, không đơn vị. Không dùng LaTeX. Tự tính lại mọi đáp án.
+Chỉ trả về JSON: {"questions":[...]}`;
+        try {
+          let data, error = "";
+          for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+            const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+            });
+            const body = await res.json().catch(() => null);
+            if (res.ok) { data = JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join("")); break; }
+            error = body?.error?.message || "HTTP " + res.status;
+            if ([400, 401, 403].includes(res.status)) break;
+          }
+          if (!data) throw new Error(error);
+          if (!aiValid(data.questions)) throw new Error("Đề AI trả về chưa đúng mẫu, hãy bấm tạo lại.");
+          const saved = { code: "AI-T5-" + Math.floor(1000 + Math.random() * 9000), questions: data.questions };
+          showAiExam(saved);
+          try {
+            localStorage.setItem(AI_STORE, JSON.stringify([saved, ...aiRead()].slice(0, 20)));
+            msg("Đã tạo đề " + saved.code + ". Hãy kiểm tra đáp án trước khi giao.");
+          } catch (_) { msg("Đã tạo đề " + saved.code + " nhưng bộ nhớ đầy nên chưa lưu được."); }
+          aiList(saved.code);
+        } catch (e) {
+          msg("Lỗi: " + e.message);
+        } finally {
+          $g("genBtnAi").disabled = false;
+        }
+      });
+      $g("genAiSaved").addEventListener("change", ev => {
+        const e = aiRead().find(x => x.code === ev.target.value);
+        if (e) showAiExam(e);
+      });
+      aiList();
       generateExam();
     })();
   </script>
