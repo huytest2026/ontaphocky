@@ -2707,7 +2707,7 @@
     }).join("")).join("");
   };
   const figures = () => exam.sections.flatMap(s => s.questions).map(q => q.svg ? svgUrl(q.svg) : "");
-  const page = (key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${exam.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}p{margin:4px 0}.q{break-inside:avoid;margin-bottom:8px}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "ĐỀ THI TOÁN"} - Mã đề ${exam.code}</h2><p>${key ? esc(exam.title) : "Họ tên: ............................ Lớp: ........"}</p>${body(key, src)}</body></html>`;
+  const page = (key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${exam.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}p{margin:4px 0}.q{break-inside:avoid;margin-bottom:8px}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "ĐỀ THI TOÁN"} - Mã đề ${exam.code}</h2><p>${key ? esc(exam.title) : "Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ........"}</p>${body(key, src)}</body></html>`;
 
   $("mfMake").onclick = async () => {
     const files = [...$("mfFile").files], key = localStorage.getItem("cp6_gemini_key");
@@ -2821,7 +2821,7 @@ Chỉ trả về JSON: {"sections":[{"heading":"","questions":[{"q":"","svg":"",
         </div>
         <h2 style="text-align:center;margin:8px 0 10px;font-size:19px;">ĐỀ KIỂM TRA CUỐI HỌC KÌ I</h2>
         <div style="display:flex;flex-wrap:wrap;gap:18px;font-size:13.5px;margin-bottom:12px;">
-          <div><strong>Họ và tên:</strong> ...........................................</div>
+          <div><strong>Họ và tên:</strong> Trần Ngọc Bảo Huy</div>
           <div><strong>Lớp:</strong> 5/...</div>
           <div><strong>Mã đề:</strong> <span id="genSheetCode">---</span></div>
         </div>
@@ -2866,7 +2866,7 @@ Chỉ trả về JSON: {"sections":[{"heading":"","questions":[{"q":"","svg":"",
     <p id="enMsg" role="status"></p>
   </div>
   <div class="box">
-    <div class="row">Mã đề <select id="enBank"></select><input id="enName" placeholder="Họ tên thí sinh"><button class="primary" id="enOpen">Vào làm bài</button></div>
+    <div class="row">Mã đề <select id="enBank"></select><input id="enName" placeholder="Họ tên thí sinh" value="Trần Ngọc Bảo Huy"><button class="primary" id="enOpen">Vào làm bài</button></div>
     <div class="row"><button id="enExport">Xuất kho đề</button><label class="btn">Nhập kho đề<input type="file" id="enImport" accept=".json" hidden></label><button id="enDelete">Xóa đề</button></div>
   </div>
   <div id="enExam"></div>
@@ -6977,7 +6977,7 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
             if (!w) return msg('Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up.', 'text-rose-600');
             const body = withKey
                 ? '<p>' + questions().filter(q => q.options?.length).map(q => `<b>${fmt(q.number)}.</b> ${'ABCDEFGH'[q.answer]}`).join(' &nbsp; ') + '</p>'
-                : '<p>Họ tên: ........................................ Lớp: ............ Điểm: ............</p>'
+                : '<p>Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ............ Điểm: ............</p>'
                   + exam.sections.map(sec => `<h3>${fmt(sec.heading)}</h3>${sec.passage ? `<p>${fmt(sec.passage)}</p>` : ''}`
                     + (sec.questions || []).map(q => `<div class="q"><p><b>${fmt(q.number)}.</b> ${fmt(q.q)}</p>`
                         + (q.options?.length
@@ -7316,7 +7316,7 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
   function print_() {
     const w = window.open("", "_blank");
     if (!w) return msg("Trình duyệt đang chặn cửa sổ in. Hãy cho phép pop-up.", "#b91c1c");
-    w.document.write(page(exam.code, `<h2>ĐỀ THI TIẾNG ANH - Mã đề ${esc(exam.code)}</h2><p>Họ tên: ................................ Lớp: ........</p>` + body(exam, "print")));
+    w.document.write(page(exam.code, `<h2>ĐỀ THI TIẾNG ANH - Mã đề ${esc(exam.code)}</h2><p>Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ........</p>` + body(exam, "print")));
     w.document.close();
     w.focus();
     setTimeout(() => w.print(), 300);
@@ -7543,7 +7543,7 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
     $("thScore").textContent = `Đúng ${right}/${exam.questions.length} câu - ${(right * 10 / exam.questions.length).toFixed(1)} điểm`;
   }
 
-  const page = (e, key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${e.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.4}p{margin:4px 0}.q{margin-bottom:10px;break-inside:avoid}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "BÀI TẬP TOÁN"} - Mã đề ${e.code}</h2><p>${esc(e.title)}</p>`
+  const page = (e, key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${e.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.4}p{margin:4px 0}.q{margin-bottom:10px;break-inside:avoid}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "BÀI TẬP TOÁN"} - Mã đề ${e.code}</h2><p>${esc(e.title)}</p>${key ? "" : "<p>Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ........</p>"}`
     + e.questions.map((q, i) => `<div class="q"><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${src[i] ? `<p><img width="300" src="${src[i]}"></p>` : ""}`
       + q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")
       + (key ? `<p><b>Đáp án: ${L[q.answer]}</b><br>Lời giải:<br>${esc(q.solution)}</p>` : "") + "</div>").join("") + "</body></html>";
@@ -7847,6 +7847,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   topics(); info();
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <!-- ===== MENU 4 NHÓM + KHO ĐỀ CHUNG + DUYỆT ĐỀ ===== -->
 <style>
 .grp-row{display:flex;gap:8px;flex-wrap:wrap;width:100%}
@@ -7867,8 +7868,11 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   <div id="hubEditor"></div><div id="hubList"></div>
 </div></div>
 <div id="tab-take" class="app-tab-panel"><div class="hub">
-  <div class="box"><h2>Học sinh làm bài</h2><div class="row"><input id="hubCode" placeholder="Mã đề"><input id="hubName" placeholder="Họ và tên"><button id="hubStart">Vào làm bài</button></div><p id="hubTakeMsg"></p></div>
+  <div class="box"><h2>Học sinh làm bài</h2><div class="row"><input id="hubCode" placeholder="Mã đề"><input id="hubName" placeholder="Họ và tên" value="Trần Ngọc Bảo Huy"><button id="hubStart">Vào làm bài</button></div><div class="row"><label>Thời gian (phút, 0 = không giới hạn) <input id="hubMinutes" type="number" min="0" step="any" value="30" style="width:80px"></label><label><input type="checkbox" id="hubMix" checked> Trộn câu và đáp án</label><button id="hubRedo">Ôn lại câu sai</button></div><p id="hubTakeMsg"></p></div>
   <div id="hubExam"></div>
+</div></div>
+<div id="tab-scores" class="app-tab-panel"><div class="hub">
+  <div class="box"><h2>Sổ điểm</h2><div class="row"><button id="hubXlsx">Xuất Excel</button><button id="hubClearLog">Xóa sổ điểm</button></div></div><div id="hubScores"></div>
 </div></div>
 <div id="tab-settings" class="app-tab-panel"><div class="hub">
   <div class="box"><h2>Gemini API Key (dùng chung)</h2><div class="row"><input id="hubKey" type="password" style="flex:1"><button id="hubSaveKey">Lưu khóa</button></div></div>
@@ -7970,7 +7974,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     const w = window.open("", "_blank");
     if (!w) return alert("Hãy cho phép pop-up để in.");
     let n = 0;
-    w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${esc(e.code)}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}img{width:300px}.q{break-inside:avoid;margin-bottom:8px}p{margin:4px 0}</style><h2>${key ? "ĐÁP ÁN" : "ĐỀ THI"} - Mã đề ${esc(e.code)}</h2><p>${esc(e.title)}</p>`
+    w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${esc(e.code)}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}img{width:300px}.q{break-inside:avoid;margin-bottom:8px}p{margin:4px 0}</style><h2>${key ? "ĐÁP ÁN" : "ĐỀ THI"} - Mã đề ${esc(e.code)}</h2><p>${esc(e.title)}</p>${key ? "" : "<p>Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ........</p>"}`
       + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => `<div class="q"><p><b>Câu ${++n}.</b> ${esc(q.q)}</p>${img(q.svg)}${q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")}${key ? `<p><b>Đáp án:${q.options.length ? " " + L[q.answer] : ""}</b><br>${esc(q.explain)}</p>` : ""}</div>`).join("")).join(""));
     w.document.close();
     setTimeout(() => w.print(), 500);
@@ -7993,33 +7997,124 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     list();
   };
 
+  // ----- Thi có đồng hồ, sổ điểm, ôn câu sai -----
+  const LOG = "hub_results_v1", WRONG = "hub_wrong_v1";
+  let timer = null;
+  const flat = t => String(t).toLowerCase().replace(/[^\p{L}\p{N},×:+\-²³=]/gu, "");
+  const keyOf = (q, passage) => flat(passage + "|" + q.q + "|" + [...q.options].sort().join("|") + "|" + q.svg);
+  const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  // Không đảo phương án khi vị trí A, B, C, D có ý nghĩa
+  const fixed = q => /\(A\)/.test(q.q) || q.options.some(o => /^[A-D]$|cả [A-D]|[A-D] (và|and) [A-D]|all of the above|đều (đúng|sai)/i.test(o.trim()));
+  function shuffled(sec) {
+    const list = sec.passage ? sec.questions : mix(sec.questions);
+    return { ...sec, questions: list.map(q => {
+      if (!q.options.length || fixed(q)) return q;
+      const order = mix(q.options.map((_, k) => k));
+      return { ...q, options: order.map(k => q.options[k]), answer: order.indexOf(q.answer) };
+    }) };
+  }
+  const wrongLabel = () => { $("hubRedo").textContent = `Ôn lại câu sai (${read(WRONG).length})`; };
+
+  function start(e, practice) {
+    clearInterval(timer);
+    const sections = $("hubMix").checked ? e.sections.map(shuffled) : e.sections;
+    const qs = sections.flatMap(s => s.questions.map(q => ({ q, sec: s })));
+    const minutes = Math.max(0, Number($("hubMinutes").value) || 0);
+    const began = Date.now(), end = began + minutes * 60000;
+    let n = 0, done = false;
+    $("hubExam").innerHTML = `<div class="box"><h2>${esc(e.title)}</h2><p id="hubClock" style="position:sticky;top:0;background:#fef3c7;padding:8px;font-weight:700" ${minutes ? "" : "hidden"}></p>`
+      + sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => {
+        const i = n++;
+        return `<div><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${img(q.svg)}` + (q.options.length ? q.options.map((o, k) => `<label class="opt"><input type="radio" name="take_${i}" value="${k}"> ${L[k]}. ${esc(o)}</label>`).join("") : `<textarea id="takeText_${i}" rows="3" placeholder="Câu tự luận, không tính điểm"></textarea>`) + `<p id="takeNote_${i}"></p></div>`;
+      }).join("")).join("") + '<button id="hubSubmit">Nộp bài</button><p id="hubScore" style="font-weight:700"></p></div>';
+
+    function submit(auto) {
+      if (done || !$("hubSubmit")) return;
+      const picked = qs.map((_, i) => { const x = document.querySelector(`input[name="take_${i}"]:checked`); return x ? Number(x.value) : -1; });
+      const empty = qs.filter((x, i) => x.q.options.length && picked[i] < 0).length;
+      if (!auto && empty && !confirm(`Còn ${empty} câu chưa làm. Vẫn nộp bài?`)) return;
+      done = true;
+      clearInterval(timer);
+      let right = 0, total = 0, wrong = read(WRONG);
+      const types = {};
+      qs.forEach(({ q, sec }, i) => {
+        const box = $("takeText_" + i);
+        if (box) { box.disabled = true; $("takeNote_" + i).innerHTML = "Đáp án tham khảo: " + esc(q.explain); return; }
+        total++;
+        const ok = picked[i] === q.answer;
+        const name = (sec.type || sec.heading || e.title).slice(0, 90);
+        types[name] = types[name] || [0, 0];
+        types[name][1]++;
+        const inputs = [...document.querySelectorAll(`input[name="take_${i}"]`)];
+        inputs.forEach(x => x.disabled = true);
+        inputs[q.answer].parentElement.classList.add("right");
+        const key = keyOf(q, sec.passage);
+        const old = wrong.find(w => w.key === key);
+        if (ok) {
+          right++; types[name][0]++;
+          if (old && practice && ++old.streak >= 2) wrong = wrong.filter(w => w !== old);
+        } else {
+          if (picked[i] >= 0) inputs[picked[i]].parentElement.classList.add("wrong");
+          if (old) old.streak = 0;
+          else wrong.push({ key, q, passage: sec.passage, type: name, streak: 0 });
+        }
+        $("takeNote_" + i).innerHTML = `Đáp án đúng: <b>${L[q.answer]}. ${esc(q.options[q.answer])}</b><br>${esc(q.explain)}`;
+      });
+      const score = total ? Math.round(right * 100 / total) / 10 : 0;
+      const secs = Math.round(((minutes ? Math.min(Date.now(), end) : Date.now()) - began) / 1000);
+      if (total) write(LOG, [...read(LOG), { time: Date.now(), code: e.code, title: e.title, right, total, score, secs, types }].slice(-500));
+      write(WRONG, wrong.slice(-300));
+      wrongLabel();
+      $("hubScore").textContent = `${auto ? "Hết giờ! " : ""}${$("hubName").value.trim() || "Em"}: đúng ${right}/${total}, ${score.toFixed(1)} điểm`;
+      $("hubSubmit").disabled = true;
+      $("hubScore").scrollIntoView({ block: "center" });
+    }
+    $("hubSubmit").onclick = () => submit(false);
+    if (!minutes) return;
+    const tick = () => {
+      if (!$("hubClock")) return clearInterval(timer);
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      $("hubClock").textContent = `⏱ Còn lại ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+      if (!left) submit(true);
+    };
+    timer = setInterval(tick, 500);
+    tick();
+  }
+
   $("hubStart").onclick = () => {
     const e = read(PUB).find(p => p.code.toLowerCase() === $("hubCode").value.trim().toLowerCase());
     $("hubTakeMsg").textContent = e ? "" : "Không có đề đã phát hành với mã này.";
-    if (!e) return;
-    const qs = e.sections.flatMap(s => s.questions);
-    let n = 0;
-    $("hubExam").innerHTML = `<div class="box"><h2>${esc(e.title)}</h2>` + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => {
-      const i = n++;
-      return `<div><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${img(q.svg)}` + (q.options.length ? q.options.map((o, k) => `<label class="opt"><input type="radio" name="take_${i}" value="${k}"> ${L[k]}. ${esc(o)}</label>`).join("") : '<textarea rows="3" placeholder="Câu tự luận, không tính điểm"></textarea>') + `<p id="takeNote_${i}"></p></div>`;
-    }).join("")).join("") + '<button id="hubSubmit">Nộp bài</button><p id="hubScore" style="font-weight:700"></p></div>';
-    $("hubSubmit").onclick = () => {
-      let right = 0, total = 0;
-      qs.forEach((q, i) => {
-        if (!q.options.length) return;
-        total++;
-        const inputs = [...document.querySelectorAll(`input[name="take_${i}"]`)];
-        const c = inputs.findIndex(x => x.checked);
-        if (c === q.answer) right++;
-        else if (c >= 0) inputs[c].parentElement.classList.add("wrong");
-        inputs[q.answer].parentElement.classList.add("right");
-        inputs.forEach(x => x.disabled = true);
-        $("takeNote_" + i).innerHTML = `Đáp án: <b>${L[q.answer]}</b>. ${esc(q.explain)}`;
-      });
-      $("hubScore").textContent = `${$("hubName").value.trim() || "Thí sinh"}: đúng ${right}/${total}` + (total ? `, ${(right * 10 / total).toFixed(1)} điểm` : "");
-      $("hubSubmit").disabled = true;
-    };
+    if (e) start(e, false);
   };
+  $("hubRedo").onclick = () => {
+    const list = mix(read(WRONG)).slice(0, 20);
+    $("hubTakeMsg").textContent = list.length ? "Làm đúng một câu 2 lần ôn liên tiếp thì câu đó được gỡ khỏi danh sách." : "Chưa có câu sai nào.";
+    if (list.length) start({ code: "ON-SAI", title: "Ôn lại câu sai", sections: list.map(w => ({ heading: w.type, type: w.type, passage: w.passage, questions: [w.q] })) }, true);
+  };
+  wrongLabel();
+
+  const when = t => new Date(t).toLocaleString("vi-VN");
+  function weak() {
+    const sum = {};
+    read(LOG).forEach(r => Object.entries(r.types).forEach(([name, [a, b]]) => { sum[name] = sum[name] || [0, 0]; sum[name][0] += a; sum[name][1] += b; }));
+    return Object.entries(sum).map(([name, [a, b]]) => [name, a, b, Math.round(a * 100 / b)]).sort((x, y) => x[3] - y[3]);
+  }
+  function scores() {
+    const log = read(LOG).slice().reverse();
+    const table = (head, rows) => `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><tr>${head.map(h => `<th style="text-align:left;border-bottom:2px solid #cbd5e1;padding:4px">${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td style="border-bottom:1px solid #e2e8f0;padding:4px">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    $("hubScores").innerHTML = !log.length ? '<div class="box">Chưa có lần làm bài nào.</div>'
+      : `<div class="box"><h3>Dạng cần luyện thêm (yếu nhất ở trên)</h3>${table(["Dạng", "Đúng", "Số câu", "Tỉ lệ %"], weak())}</div><div class="box"><h3>Các lần làm bài</h3>${table(["Thời gian", "Mã đề", "Tên đề", "Đúng", "Điểm", "Phút"], log.map(r => [when(r.time), r.code, r.title, r.right + "/" + r.total, r.score, (r.secs / 60).toFixed(1)]))}</div>`;
+  }
+  $("hubXlsx").onclick = () => {
+    const log = read(LOG);
+    if (!log.length) return alert("Chưa có dữ liệu để xuất.");
+    if (!window.XLSX) return alert("Chưa tải được thư viện Excel, hãy kiểm tra mạng rồi tải lại trang.");
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Thời gian", "Mã đề", "Tên đề", "Số câu đúng", "Tổng số câu", "Điểm", "Phút"], ...log.map(r => [when(r.time), r.code, r.title, r.right, r.total, r.score, Math.round(r.secs / 6) / 10])]), "Sổ điểm");
+    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet([["Dạng", "Số câu đúng", "Tổng số câu", "Tỉ lệ %"], ...weak()]), "Dạng cần luyện");
+    XLSX.writeFile(book, "so-diem.xlsx");
+  };
+  $("hubClearLog").onclick = () => { if (confirm("Xóa toàn bộ sổ điểm?")) { write(LOG, []); scores(); } };
 
   // ----- API Key dùng chung -----
   const K1 = "cp6_gemini_key", K2 = "emp_gemini_api_key_v2";
@@ -8068,8 +8163,9 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     bar.querySelectorAll(".app-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
     document.querySelectorAll(".app-tab-panel").forEach(p => p.classList.toggle("active", p.id === id));
     if (id === "tab-bank") list();
+    if (id === "tab-scores") scores();
   };
-  [["tab-bank", "Kho đề & duyệt đề"], ["tab-take", "Học sinh làm bài"], ["tab-settings", "Cài đặt & sao lưu"]].forEach(([id, text]) => {
+  [["tab-bank", "Kho đề & duyệt đề"], ["tab-take", "Học sinh làm bài"], ["tab-scores", "Sổ điểm"], ["tab-settings", "Cài đặt & sao lưu"]].forEach(([id, text]) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "app-tab-btn"; b.dataset.tab = id; b.textContent = text;
     b.onclick = () => show(id);
@@ -8079,7 +8175,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     ["Toán", ["tab-legacy", "tab-exam-gen", "tab-math-ai"], "math"],
     ["Tiếng Anh", ["tab-chinhphuc6", "tab-en-gen", "tab-exclamatory", "tab-tenses", "tab-vocab"]],
     ["Tiếng Việt", ["tab-legacy"], "vietnamese"],
-    ["Ngân hàng đề", ["tab-bank", "tab-take", "tab-settings"]]
+    ["Ngân hàng đề", ["tab-bank", "tab-take", "tab-scores", "tab-settings"]]
   ];
   const tab = id => bar.querySelector(`.app-tab-btn[data-tab="${id}"]`);
   tab("tab-legacy").textContent = "Ôn tập (Toán, Tiếng Việt, môn khác)";
