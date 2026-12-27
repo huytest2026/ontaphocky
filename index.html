@@ -450,7 +450,7 @@
     <button type="button" class="app-tab-btn active" data-tab="tab-legacy">Ôn tập &amp; Ngân hàng (Bản gốc)</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exam-gen">Tạo đề thi theo mẫu (Đề 2)</button><button type="button" class="app-tab-btn" data-tab="tab-chinhphuc6">Đề thi Chinh phục lớp 6</button><button type="button" class="app-tab-btn" data-tab="tab-en-gen">Tạo đề thi mẫu Tiếng Anh</button>
     <button type="button" class="app-tab-btn" data-tab="tab-exclamatory">Câu cảm thán &amp; Tiếng Anh tổng hợp</button>
-    <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button><button type="button" class="app-tab-btn" data-tab="tab-math-ai">AI Toán &amp; Hình học</button>
+    <button type="button" class="app-tab-btn" data-tab="tab-tenses">Luyện các thì (Tiếng Anh)</button><button type="button" class="app-tab-btn" data-tab="tab-vocab">Từ vựng mỗi ngày</button><button type="button" class="app-tab-btn" data-tab="tab-math-ai">AI Toán &amp; Hình học</button>
   </div>
 
   <div id="tab-legacy" class="app-tab-panel active" role="tabpanel">
@@ -7462,6 +7462,193 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
   refresh();
 })();
 </script>
+<div id="tab-vocab" class="app-tab-panel"><div class="hub">
+  <div class="box"><h2>Từ vựng mỗi ngày</h2>
+    <div class="row"><select id="vcTopic"></select><label>Số từ mới <select id="vcNum"><option>5</option><option>8</option></select></label><button id="vcStart">Bắt đầu buổi học</button></div>
+    <div class="row"><input id="vcCustom" placeholder="Chủ đề khác (AI tạo từ)"><button id="vcAdd">AI thêm chủ đề</button></div>
+    <p id="vcStat"></p><p id="vcMsg" role="status"></p></div>
+  <div id="vcStage"></div>
+</div></div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const DATA = {
+    "Gia đình": `parent|/ˈpeərənt/|danh từ|bố hoặc mẹ|My parent works in a hospital.
+grandmother|/ˈɡrænmʌðə/|danh từ|bà|My grandmother tells great stories.
+cousin|/ˈkʌzn/|danh từ|anh chị em họ|My cousin lives in Hue.
+uncle|/ˈʌŋkl/|danh từ|chú, bác, cậu|My uncle is a farmer.
+kind|/kaɪnd/|tính từ|tốt bụng|She is kind to everyone.
+help|/help/|động từ|giúp đỡ|I help my mum after school.
+dinner|/ˈdɪnə/|danh từ|bữa tối|We have dinner at seven.
+together|/təˈɡeðə/|trạng từ|cùng nhau|We cook together on Sundays.
+visit|/ˈvɪzɪt/|động từ|đến thăm|I visit my grandparents every month.
+weekend|/ˌwiːkˈend/|danh từ|cuối tuần|We go out at the weekend.`,
+    "Trường học": `library|/ˈlaɪbrəri/|danh từ|thư viện|I read books in the library.
+subject|/ˈsʌbdʒɪkt/|danh từ|môn học|English is my favourite subject.
+classmate|/ˈklɑːsmeɪt/|danh từ|bạn cùng lớp|My classmate is very funny.
+homework|/ˈhəʊmwɜːk/|danh từ|bài tập về nhà|I do my homework in the evening.
+learn|/lɜːn/|động từ|học|We learn new words every day.
+playground|/ˈpleɪɡraʊnd/|danh từ|sân chơi|The children run in the playground.
+uniform|/ˈjuːnɪfɔːm/|danh từ|đồng phục|Our uniform is blue and white.
+difficult|/ˈdɪfɪkəlt/|tính từ|khó|This exercise is difficult.
+break|/breɪk/|danh từ|giờ ra chơi|We talk at break.
+borrow|/ˈbɒrəʊ/|động từ|mượn|Can I borrow your ruler?`,
+    "Môi trường": `environment|/ɪnˈvaɪrənmənt/|danh từ|môi trường|We must protect the environment.
+rubbish|/ˈrʌbɪʃ/|danh từ|rác|Put the rubbish in the bin.
+recycle|/ˌriːˈsaɪkl/|động từ|tái chế|We recycle old paper.
+plant|/plɑːnt/|động từ|trồng|Students plant trees in spring.
+clean|/kliːn/|tính từ|sạch|The beach is clean.
+pollution|/pəˈluːʃn/|danh từ|sự ô nhiễm|Air pollution is bad for us.
+save|/seɪv/|động từ|tiết kiệm|Please save water.
+forest|/ˈfɒrɪst/|danh từ|rừng|Many animals live in the forest.
+dirty|/ˈdɜːti/|tính từ|bẩn|The river is dirty.
+protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
+  };
+  const KEY = "vocab_v1", GAP = [1, 3, 7, 14, 30];
+  let st = { cards: {}, days: [], custom: {} };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) { msg("Bộ nhớ đầy, chưa lưu được tiến độ."); } };
+  const msg = t => { $("vcMsg").textContent = t; };
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const day = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString("sv");
+  const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const reg = w => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(s|es|d|ed|ing)?\\b", "i");
+  const words = topic => st.custom[topic] || DATA[topic].split("\n").map(l => { const [w, ipa, pos, vi, ex] = l.split("|"); return { w, ipa, pos, vi, ex }; });
+  const pool = () => [...Object.keys(DATA), ...Object.keys(st.custom)].flatMap(words);
+  const say = t => { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = .85; speechSynthesis.speak(u); } };
+
+  function info() {
+    let streak = 0, i = st.days.includes(day()) ? 0 : -1;
+    while (st.days.includes(day(i))) { streak++; i--; }
+    const cards = Object.values(st.cards);
+    $("vcStat").textContent = `Đã học ${cards.length} từ · Đến hạn ôn ${cards.filter(c => c.due <= day()).length} · Chuỗi ${streak} ngày`;
+  }
+  function topics() {
+    $("vcTopic").innerHTML = [...Object.keys(DATA), ...Object.keys(st.custom)].map(t => `<option>${esc(t)}</option>`).join("");
+  }
+
+  // Hỏi lần lượt từng từ, trả về danh sách từ sai
+  function quiz(list, title, done) {
+    const queue = mix(list), wrong = [];
+    let i = 0;
+    const next = () => {
+      if (i >= queue.length) return done(wrong);
+      const c = queue[i], type = i % 3;
+      const choices = type === 0 ? mix([c.vi, ...mix([...new Set(pool().map(x => x.vi))].filter(v => v !== c.vi)).slice(0, 3)]) : null;
+      const ask = type === 0 ? `Từ <b>${esc(c.w)}</b> nghĩa là gì?` : type === 1 ? "Nghe và viết lại từ." : `Điền từ (${esc(c.vi)}): ${reg(c.w).test(c.ex) ? esc(c.ex.replace(reg(c.w), "_____")) : "_____"}`;
+      $("vcStage").innerHTML = `<div class="box"><h3>${title} ${i + 1}/${queue.length}</h3><p>${ask}</p>`
+        + (type === 1 ? '<button id="vcHear">🔊 Nghe</button> ' : "")
+        + (choices ? choices.map(v => `<button class="vcOpt" data-v="${esc(v)}">${esc(v)}</button>`).join(" ") : '<div class="row"><input id="vcAns" autocomplete="off" autocapitalize="off"><button id="vcOk">Trả lời</button></div>')
+        + '<p id="vcFb"></p></div>';
+      const check = value => {
+        const right = value.trim().toLowerCase() === (type === 0 ? c.vi : c.w).toLowerCase();
+        if (!right) wrong.push(c);
+        $("vcStage").querySelectorAll("button, input").forEach(x => x.disabled = true);
+        $("vcFb").innerHTML = `${right ? "✅ Đúng." : "❌ Chưa đúng."} <b>${esc(c.w)}</b> ${esc(c.ipa)} – ${esc(c.vi)} <button id="vcNext">Tiếp</button>`;
+        $("vcNext").onclick = () => { i++; next(); };
+      };
+      if (type === 1) { $("vcHear").onclick = () => say(c.w); say(c.w); }
+      if (choices) $("vcStage").querySelectorAll(".vcOpt").forEach(b => b.onclick = () => check(b.dataset.v));
+      else {
+        $("vcOk").onclick = () => check($("vcAns").value);
+        $("vcAns").onkeydown = e => { if (e.key === "Enter") check($("vcAns").value); };
+      }
+    };
+    next();
+  }
+
+  // Bước 1: kiểm tra từ cũ, phải đạt mới được học từ mới
+  function review(then) {
+    const cards = Object.values(st.cards);
+    if (!cards.length) return then();
+    const due = cards.filter(c => c.due <= day()).sort((a, b) => a.due.localeCompare(b.due));
+    const list = (due.length ? due : mix(cards)).slice(0, 10);
+    quiz(list, "Kiểm tra từ cũ", wrong => {
+      list.forEach(c => {
+        const ok = !wrong.includes(c);
+        c.box = ok ? Math.min(c.box + 1, GAP.length - 1) : 0;
+        c.due = day(GAP[c.box]);
+      });
+      save(); info();
+      const passed = (list.length - wrong.length) / list.length >= .7;
+      const retry = items => quiz(items, "Luyện lại từ sai", again => again.length ? retry(again) : then());
+      $("vcStage").innerHTML = `<div class="box"><p>Đúng ${list.length - wrong.length}/${list.length} từ cũ. ${passed ? "Đạt!" : "Chưa đạt 70%, cần luyện lại các từ sai."}</p><button id="vcGo">${passed ? "Học từ mới" : "Luyện lại"}</button></div>`;
+      $("vcGo").onclick = () => passed ? then() : retry(wrong);
+    });
+  }
+
+  // Bước 2 và 3: thẻ từ mới rồi luyện
+  function learn(topic, n) {
+    const list = words(topic).filter(c => !st.cards[c.w]).slice(0, n);
+    if (!list.length) { $("vcStage").innerHTML = '<div class="box">Đã ôn xong. Chủ đề này hết từ mới, hãy chọn chủ đề khác.</div>'; return; }
+    $("vcStage").innerHTML = list.map((c, i) => `<div class="box"><b>${esc(c.w)}</b> ${esc(c.ipa)} <i>(${esc(c.pos)})</i> <button class="vcSay" data-i="${i}">🔊</button><div>${esc(c.vi)}</div><div>${esc(c.ex)}</div></div>`).join("") + '<button id="vcPractice">Em đã nhớ, luyện tập</button>';
+    $("vcStage").querySelectorAll(".vcSay").forEach(b => b.onclick = () => say(list[b.dataset.i].w));
+    $("vcPractice").onclick = () => quiz(list, "Luyện từ mới", wrong => {
+      list.forEach(c => st.cards[c.w] = { ...c, box: 0, due: day(1) });
+      if (!st.days.includes(day())) st.days.push(day());
+      save(); info();
+      write(topic, list, wrong.length);
+    });
+  }
+
+  async function ai(prompt) {
+    const key = localStorage.getItem("cp6_gemini_key");
+    if (!key) throw new Error("Chưa có API Key. Nhập ở Ngân hàng đề → Cài đặt & sao lưu.");
+    let error = "";
+    for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+      const body = await res.json().catch(() => null);
+      if (res.ok) return body.candidates[0].content.parts.map(p => p.text || "").join("").replace(/^```(json)?|```$/gm, "").trim();
+      error = body?.error?.message || "HTTP " + res.status;
+      if ([400, 401, 403].includes(res.status)) break;
+    }
+    throw new Error(error);
+  }
+
+  // Bước 4: viết đoạn văn dùng từ vừa học
+  function write(topic, list, missed) {
+    const need = Math.min(5, list.length);
+    $("vcStage").innerHTML = `<div class="box"><h3>Viết đoạn văn: ${esc(topic)}</h3><p>Luyện từ sai ${missed} câu. Viết 40–120 từ, dùng ít nhất ${need} từ vừa học.</p><p id="vcChips"></p><textarea id="vcText" rows="8"></textarea><p id="vcCount"></p><button id="vcCheck">AI chữa bài</button><div id="vcResult" style="white-space:pre-wrap"></div></div>`;
+    const state = () => {
+      const t = $("vcText").value, used = list.filter(c => reg(c.w).test(t)).length, count = t.split(/\s+/).filter(Boolean).length;
+      $("vcChips").innerHTML = list.map(c => reg(c.w).test(t) ? `<b class="right">✓ ${esc(c.w)}</b>` : esc(c.w)).join(" · ");
+      $("vcCount").textContent = `${count} từ · đã dùng ${used}/${list.length} từ mới`;
+      return { t, used, count };
+    };
+    $("vcText").oninput = state;
+    state();
+    $("vcCheck").onclick = async () => {
+      const { t, used, count } = state(), out = $("vcResult");
+      if (count < 40 || count > 120 || used < need) { out.textContent = `Cần 40–120 từ và ít nhất ${need} từ vừa học.`; return; }
+      $("vcCheck").disabled = true;
+      out.textContent = "AI đang chữa bài…";
+      try {
+        out.textContent = await ai(`Bạn là giáo viên tiếng Anh tiểu học. Chữa đoạn văn chủ đề "${topic}" của học sinh bên dưới. Trả lời bằng tiếng Việt, không dùng Markdown: 1) các lỗi và cách sửa, 2) điểm trên 10 theo ngữ pháp, từ vựng, mạch lạc, 3) lời khuyên, 4) một đoạn văn mẫu ngắn.\nBài của học sinh:\n${t}`);
+      } catch (e) { out.textContent = "Lỗi: " + e.message; }
+      $("vcCheck").disabled = false;
+    };
+  }
+
+  $("vcStart").onclick = () => { msg(""); const t = $("vcTopic").value, n = Number($("vcNum").value); review(() => learn(t, n)); };
+  $("vcAdd").onclick = async () => {
+    const topic = $("vcCustom").value.trim();
+    if (!topic) return msg("Hãy nhập chủ đề.");
+    $("vcAdd").disabled = true;
+    msg("AI đang tạo từ vựng…");
+    try {
+      const have = pool().map(c => c.w).join(", ");
+      const list = JSON.parse(await ai(`Tạo 16 từ vựng tiếng Anh lớp 5-6 chủ đề "${topic}", không trùng: ${have}. Chỉ trả về mảng JSON: [{"w":"từ tiếng Anh","ipa":"/.../","pos":"loại từ tiếng Việt","vi":"nghĩa","ex":"câu ví dụ ngắn chứa đúng từ đó"}]`)).filter(c => c.w && c.vi && c.ex);
+      if (!list.length) throw new Error("AI không trả về từ nào.");
+      st.custom[topic] = list;
+      save(); topics();
+      $("vcTopic").value = topic;
+      msg(`Đã thêm ${list.length} từ.`);
+    } catch (e) { msg("Lỗi: " + e.message); }
+    $("vcAdd").disabled = false;
+  };
+  topics(); info();
+})();
+</script>
 <!-- ===== MENU 4 NHÓM + KHO ĐỀ CHUNG + DUYỆT ĐỀ ===== -->
 <style>
 .grp-row{display:flex;gap:8px;flex-wrap:wrap;width:100%}
@@ -7692,7 +7879,7 @@ Chỉ trả về JSON: {"questions":[{"q":"","svg":"","options":["","","",""],"a
   });
   const GROUPS = [
     ["Toán", ["tab-legacy", "tab-exam-gen", "tab-math-ai"], "math"],
-    ["Tiếng Anh", ["tab-chinhphuc6", "tab-en-gen", "tab-exclamatory", "tab-tenses"]],
+    ["Tiếng Anh", ["tab-chinhphuc6", "tab-en-gen", "tab-exclamatory", "tab-tenses", "tab-vocab"]],
     ["Tiếng Việt", ["tab-legacy"], "vietnamese"],
     ["Ngân hàng đề", ["tab-bank", "tab-take", "tab-settings"]]
   ];
