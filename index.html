@@ -2645,6 +2645,153 @@
 </div>
 
   <div id="tab-exam-gen" class="app-tab-panel" role="tabpanel">
+<div id="mfBox" class="hub"><style>@media print{#mfBox{display:none}}</style>
+  <div class="box"><h2>AI tạo đề Toán theo file mẫu</h2>
+    <div class="row"><input type="file" id="mfFile" accept=".pdf,.docx,image/*" multiple></div>
+    <div class="row"><input id="mfNote" style="flex:1" placeholder="Yêu cầu thêm: lớp, chủ đề, độ khó (không bắt buộc)"><button id="mfMake">✨ Tạo đề theo mẫu</button></div>
+    <p id="mfMsg" role="status"></p>
+    <div id="mfOut" hidden><div class="row"><b id="mfCode"></b><button id="mfPrint">In đề</button><button id="mfKey">In đáp án / PDF</button><button id="mfWord">Xuất đáp án (Word)</button></div><div id="mfView"></div></div>
+  </div>
+</div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const BANK = "math_file_bank_v1", HISTORY = "gen_ai_history_v1", L = "ABCDEFGH";
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; } };
+  const msg = t => { $("mfMsg").textContent = t; };
+  const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "<br>");
+  const plain = t => String(t).toLowerCase().replace(/[^\p{L}\p{N},×:+\-²³=]/gu, "");
+  const svgUrl = svg => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.includes("xmlns=") ? svg : svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'));
+  let exam = null;
+
+  const dataUrl = file => new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = () => fail(new Error("Không đọc được file " + file.name));
+    r.readAsDataURL(file);
+  });
+  async function toParts(file) {
+    if (/\.docx$/i.test(file.name)) {
+      if (!window.mammoth) throw new Error("Chưa tải được thư viện đọc Word, hãy kiểm tra mạng.");
+      const images = [];
+      const out = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { convertImage: mammoth.images.imgElement(async im => {
+        if (/^image\/(png|jpe?g|webp)$/.test(im.contentType)) images.push({ inlineData: { mimeType: im.contentType, data: await im.read("base64") } });
+        return { src: "" };
+      }) });
+      return [{ text: "ĐỀ MẪU (HTML):\n" + out.value }, ...images];
+    }
+    if (!/^(application\/pdf|image\/)/.test(file.type)) throw new Error("Chỉ nhận PDF, .docx hoặc ảnh. File .doc cũ hãy lưu lại thành .docx.");
+    return [{ inlineData: { mimeType: file.type, data: (await dataUrl(file)).split(",")[1] } }];
+  }
+
+  async function ask(key, parts) {
+    let error = "";
+    for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } }) });
+      const body = await res.json().catch(() => null);
+      if (res.ok) return JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join(""));
+      error = body?.error?.message || "HTTP " + res.status;
+      if ([400, 401, 403].includes(res.status)) break;
+    }
+    throw new Error(error);
+  }
+
+  const body = (key, src) => {
+    let n = 0;
+    return exam.sections.map(s => `<h3>${esc(s.heading)}</h3>` + s.questions.map(q => {
+      const i = n++;
+      return `<div class="q"><p><b>Câu ${i + 1}.</b> ${esc(q.q)}</p>${src[i] ? `<p><img width="300" alt="Hình vẽ" src="${src[i]}"></p>` : ""}`
+        + q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")
+        + (key ? `<p><b>Đáp án:${q.options.length ? " " + L[q.answer] : ""}</b><br>${esc(q.explain)}</p>` : q.options.length ? "" : "<p>..............................................................</p>".repeat(4))
+        + "</div>";
+    }).join("")).join("");
+  };
+  const figures = () => exam.sections.flatMap(s => s.questions).map(q => q.svg ? svgUrl(q.svg) : "");
+  const page = (key, src) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${exam.code}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}p{margin:4px 0}.q{break-inside:avoid;margin-bottom:8px}</style></head><body><h2>${key ? "ĐÁP ÁN VÀ LỜI GIẢI" : "ĐỀ THI TOÁN"} - Mã đề ${exam.code}</h2><p>${key ? esc(exam.title) : "Họ tên: ............................ Lớp: ........"}</p>${body(key, src)}</body></html>`;
+
+  $("mfMake").onclick = async () => {
+    const files = [...$("mfFile").files], key = localStorage.getItem("cp6_gemini_key");
+    if (!files.length) return msg("Hãy chọn file đề mẫu.");
+    if (files.reduce((a, f) => a + f.size, 0) > 14e6) return msg("Tổng dung lượng file phải dưới 14 MB.");
+    if (!key) return msg("Chưa có API Key. Vào Ngân hàng đề → Cài đặt & sao lưu để nhập.");
+    $("mfMake").disabled = true;
+    msg("AI đang đọc đề mẫu và soạn đề mới, có thể mất 1–3 phút…");
+    try {
+      const sample = (await Promise.all(files.map(toParts))).flat();
+      const old = read(HISTORY);
+      const prompt = `Đọc đề Toán mẫu đính kèm và soạn MỘT đề MỚI đúng form: cùng các phần, cùng số câu, cùng dạng (câu trắc nghiệm giữ trắc nghiệm, câu tự luận giữ tự luận), cùng độ khó; đổi số liệu và bối cảnh, không chép lại.
+Yêu cầu thêm: ${$("mfNote").value.trim() || "không có"}.
+Không dùng lại các bài đã ra: ${old.slice(-150).join(" | ") || "không có"}.
+Câu tự luận: "options" là [] và "explain" ghi đáp số cùng lời giải từng bước. Câu trắc nghiệm: 4 phương án, "answer" tính từ 0, "explain" là lời giải. Câu cần hình thì "svg" là SVG hoàn chỉnh (viewBox="0 0 320 220", nét đen, số đo khớp đề, không lộ đáp án), nếu không thì "". Không dùng LaTeX. Tự giải lại để kiểm tra.
+Chỉ trả về JSON: {"sections":[{"heading":"","questions":[{"q":"","svg":"","options":[],"answer":0,"explain":""}]}]}`;
+      const seen = new Set(old.map(plain));
+      let data, repeated = [];
+      for (let attempt = 0; attempt < 2; attempt++) {
+        data = await ask(key, [...sample, { text: prompt + (repeated.length ? "\nThay các câu bị trùng này: " + repeated.join(" | ") : "") }]);
+        const qs = (data.sections || []).flatMap(s => s.questions || []);
+        if (!qs.length || !qs.every(q => q.q && Array.isArray(q.options) && (!q.options.length || (q.answer >= 0 && q.answer < q.options.length)))) throw new Error("Đề AI trả về chưa đúng cấu trúc, hãy tạo lại.");
+        repeated = qs.map(q => q.q).filter(t => seen.has(plain(t)) && /\d/.test(t));
+        if (!repeated.length) break;
+      }
+      if (repeated.length) throw new Error("Đề vẫn trùng câu đã ra, hãy đổi yêu cầu rồi tạo lại.");
+      data.code = "TF-" + Math.floor(1000 + Math.random() * 9000);
+      data.title = "Đề Toán theo mẫu " + files[0].name;
+      exam = data;
+      let note = "";
+      try {
+        localStorage.setItem(BANK, JSON.stringify([data, ...read(BANK)].slice(0, 20)));
+        localStorage.setItem(HISTORY, JSON.stringify([...old, ...data.sections.flatMap(s => s.questions.map(q => q.q))].slice(-3000)));
+      } catch (_) { note = " Bộ nhớ đầy nên chưa lưu được."; }
+      $("mfCode").textContent = "Mã đề " + data.code;
+      $("mfView").innerHTML = body(false, figures());
+      $("mfOut").hidden = false;
+      msg("Đã tạo đề. Hãy kiểm tra trước khi giao (Ngân hàng đề → Duyệt & sửa)." + note);
+    } catch (e) {
+      msg("Lỗi: " + e.message);
+    } finally {
+      $("mfMake").disabled = false;
+    }
+  };
+
+  function print_(key) {
+    const w = window.open("", "_blank");
+    if (!w) return msg("Hãy cho phép pop-up để in.");
+    w.document.write(page(key, figures()));
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  }
+  $("mfPrint").onclick = () => print_(false);
+  $("mfKey").onclick = () => print_(true);
+
+  // Word: đổi hình sang PNG và đóng gói kèm trong file .doc
+  const toPng = url => new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 640; c.height = 440;
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, 640, 440);
+      g.drawImage(img, 0, 0, 640, 440);
+      ok(c.toDataURL("image/png").split(",")[1]);
+    };
+    img.onerror = () => ok("");
+    img.src = url;
+  });
+  $("mfWord").onclick = async () => {
+    const pngs = await Promise.all(figures().map(u => u ? toPng(u) : ""));
+    const wrap = t => t.replace(/.{76}/g, "$&\r\n");
+    let bin = "";
+    new TextEncoder().encode(page(true, pngs.map((p, i) => p ? `hinh${i}.png` : ""))).forEach(x => bin += String.fromCharCode(x));
+    const part = (type, name, data) => `--PHAN\r\nContent-Type: ${type}\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/de/${name}\r\n\r\n${wrap(data)}\r\n`;
+    const doc = 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="PHAN"\r\n\r\n' + part('text/html; charset="utf-8"', "de.htm", btoa(bin))
+      + pngs.map((p, i) => p ? part("image/png", `hinh${i}.png`, p) : "").join("") + "--PHAN--";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([doc], { type: "application/msword" }));
+    a.download = "Dap-an-" + exam.code + ".doc";
+    a.click();
+  };
+})();
+</script>
     <div class="exam-wrap">
       <div class="exam-toolbar">
         <select id="genPoolMode">
@@ -7734,7 +7881,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   const $ = id => document.getElementById(id);
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { alert("Bộ nhớ trình duyệt đầy, chưa lưu được."); return false; } };
-  const SOURCES = { cp6_ai_exam_bank_v1: "Chinh phục lớp 6", ta_mau_bank_v1: "Đề mẫu Tiếng Anh", toan_ai_bank_v1: "AI Toán & Hình học", emp_cp6_exams_v1: "Đề TA chinh phục 6" };
+  const SOURCES = { cp6_ai_exam_bank_v1: "Chinh phục lớp 6", ta_mau_bank_v1: "Đề mẫu Tiếng Anh", toan_ai_bank_v1: "AI Toán & Hình học", emp_cp6_exams_v1: "Đề TA chinh phục 6", math_file_bank_v1: "Toán theo file mẫu" };
   const DRAFT = "hub_drafts_v1", PUB = "hub_published_v1", L = "ABCDEFGH";
   const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/&lt;(\/?)u&gt;/g, "<$1u>").replace(/&lt;br\s*\/?&gt;/g, "<br>").replace(/\n/g, "<br>");
   const raw = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -7824,7 +7971,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     if (!w) return alert("Hãy cho phép pop-up để in.");
     let n = 0;
     w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>${esc(e.code)}</title><style>body{font-family:'Times New Roman',serif;font-size:13pt}img{width:300px}.q{break-inside:avoid;margin-bottom:8px}p{margin:4px 0}</style><h2>${key ? "ĐÁP ÁN" : "ĐỀ THI"} - Mã đề ${esc(e.code)}</h2><p>${esc(e.title)}</p>`
-      + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => `<div class="q"><p><b>Câu ${++n}.</b> ${esc(q.q)}</p>${img(q.svg)}${q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")}${key && q.options.length ? `<p><b>Đáp án: ${L[q.answer]}</b><br>${esc(q.explain)}</p>` : ""}</div>`).join("")).join(""));
+      + e.sections.map(s => `<h3>${esc(s.heading)}</h3><p>${esc(s.passage)}</p>` + s.questions.map(q => `<div class="q"><p><b>Câu ${++n}.</b> ${esc(q.q)}</p>${img(q.svg)}${q.options.map((o, k) => `<p>${L[k]}. ${esc(o)}</p>`).join("")}${key ? `<p><b>Đáp án:${q.options.length ? " " + L[q.answer] : ""}</b><br>${esc(q.explain)}</p>` : ""}</div>`).join("")).join(""));
     w.document.close();
     setTimeout(() => w.print(), 500);
   }
