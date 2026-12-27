@@ -2907,7 +2907,12 @@
         box.textContent = `Điểm tự chấm: ${sc.toFixed(2)} / ${(3 + autoMax).toFixed(1)} (phần trình bày dài 3,0 điểm đối chiếu hướng dẫn).`;
       }
 
-      document.getElementById("genBtnNew").addEventListener("click", generateExam);
+      document.getElementById("genBtnNew").addEventListener("click", () => {
+        // Có API Key: luôn soạn đề mới không trùng. Chưa có: dùng ngân hàng sẵn (sẽ lặp câu).
+        if (localStorage.getItem("cp6_gemini_key")) return document.getElementById("genBtnAi").click();
+        generateExam();
+        document.getElementById("genAiMsg").textContent = "Chưa có API Key nên đề lấy từ ngân hàng ít câu và SẼ trùng câu cũ. Hãy nhập khóa ở Cài đặt để tạo đề không trùng.";
+      });
       document.getElementById("genBtnAns").addEventListener("click", () => {
         document.querySelectorAll("#tab-exam-gen .ans-note").forEach(n => n.classList.toggle("show"));
       });
@@ -3022,6 +3027,35 @@
             && (!["word_geo", "smart_calc"].includes(q.slot) || q.answerText));
       }
 
+      // ----- Chống trùng bài toán giữa các đề -----
+      const AI_HISTORY = "gen_ai_history_v1";
+      const plain = t => String(t ?? "").toLowerCase().replace(/[^\p{L}\p{N},×:+\-²³=]/gu, "");
+      function units(q) {
+        if (q.slot === "calc") return q.items.map(x => String(x.label).replace(/^\s*[a-d]\)\s*/i, ""));
+        if (q.slot === "convert") return q.rows.map(x => String(x.left));
+        const extra = q.statements ? q.statements.map(x => x.text).join(" ") : (/\d/.test(q.prompt) ? "" : [...(q.options || [])].sort().join(" "));
+        return [(q.prompt + " " + extra).trim()];
+      }
+      // Trùng khi giống nội dung, hoặc bài toán dùng lại đúng bộ từ 3 số liệu trở lên
+      function keysOf(text) {
+        const nums = (text.match(/\d+(?:[ .]\d{3})*(?:,\d+)?/g) || []).map(x => x.replace(/[ .]/g, "")).sort();
+        return nums.length >= 3 ? [plain(text), "so:" + nums.join("|")] : [plain(text)];
+      }
+      function history() {
+        let old = [];
+        try { old = JSON.parse(localStorage.getItem(AI_HISTORY) || "[]"); } catch (_) {}
+        return [...new Set([...GEN_BANK.flatMap(units), ...aiRead().flatMap(e => e.questions.flatMap(units)), ...old])];
+      }
+      function duplicates(qs) {
+        const seen = new Set(history().flatMap(keysOf));
+        return qs.flatMap(units).filter(text => {
+          const keys = keysOf(text);
+          const dup = keys.some(k => seen.has(k));
+          keys.forEach(k => seen.add(k));
+          return dup;
+        });
+      }
+
       $g("genBtnAi").addEventListener("click", async () => {
         const msg = t => { $g("genAiMsg").textContent = t; };
         const key = localStorage.getItem("cp6_gemini_key");
@@ -3033,21 +3067,32 @@ MẪU: ${JSON.stringify(GEN_BANK.map(({ id, aligned, shape, points, ...q }) => q
 Chủ đề/yêu cầu: ${$g("genAiTopic").value.trim() || "ôn tập học kì 1"}. Độ khó: ${$g("genAiLevel").value}.
 Các slot mcq_geo, tf_geo, word_geo có thêm "svg" (viewBox="0 0 320 220", nét đen, ghi tên đỉnh và số đo khớp đề, không lộ đáp án); đề bài vẫn phải ghi đủ số liệu. "explain" là lời giải từng bước, mỗi bước một dòng. Đáp án calc và convert chỉ là số, dùng dấu phẩy thập phân, không đơn vị. Không dùng LaTeX. Tự tính lại mọi đáp án.
 Chỉ trả về JSON: {"questions":[...]}`;
+        const old = history().slice(-250);
+        const avoid = "\nTUYỆT ĐỐI không dùng lại bài toán, bối cảnh hay bộ số liệu đã ra sau đây:\n- " + old.join("\n- ");
         try {
-          let data, error = "";
-          for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
-            const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
-            });
-            const body = await res.json().catch(() => null);
-            if (res.ok) { data = JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join("")); break; }
-            error = body?.error?.message || "HTTP " + res.status;
-            if ([400, 401, 403].includes(res.status)) break;
+          let data, error = "", repeated = [];
+          for (let attempt = 1; attempt <= 3 && !data; attempt++) {
+            const retry = repeated.length ? "\nLần trước bị trùng các bài này, phải thay bằng số liệu và bối cảnh khác:\n- " + repeated.join("\n- ") : "";
+            let result;
+            for (const model of ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"]) {
+              const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt + avoid + retry }] }], generationConfig: { responseMimeType: "application/json", temperature: 1 } })
+              });
+              const body = await res.json().catch(() => null);
+              if (res.ok) { result = JSON.parse(body.candidates[0].content.parts.map(p => p.text || "").join("")); break; }
+              error = body?.error?.message || "HTTP " + res.status;
+              if ([400, 401, 403].includes(res.status)) break;
+            }
+            if (!result) throw new Error(error);
+            if (!aiValid(result.questions)) { error = "Đề AI trả về chưa đúng mẫu, hãy bấm tạo lại."; continue; }
+            repeated = duplicates(result.questions);
+            if (!repeated.length) data = result;
+            else { error = "Đề AI vẫn trùng bài đã ra, hãy đổi chủ đề rồi tạo lại."; msg("Phát hiện bài trùng, đang soạn lại…"); }
           }
           if (!data) throw new Error(error);
-          if (!aiValid(data.questions)) throw new Error("Đề AI trả về chưa đúng mẫu, hãy bấm tạo lại.");
+          try { localStorage.setItem(AI_HISTORY, JSON.stringify([...new Set([...history(), ...data.questions.flatMap(units)])].slice(-3000))); } catch (_) {}
           const saved = { code: "AI-T5-" + Math.floor(1000 + Math.random() * 9000), questions: data.questions };
           showAiExam(saved);
           try {
