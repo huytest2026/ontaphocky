@@ -7030,9 +7030,13 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
             <option value="all">Luyện tổng hợp 12 thì</option>
             <option value="one">Luyện thì đang chọn</option>
           </select>
-          <button class="primary" id="tenseStart">Tạo lượt luyện mới (20 câu)</button>
+          <label>Số câu <input id="tenseCount" type="number" min="1" max="60" value="20" style="padding:8px;border:1px solid var(--border);border-radius:8px;width:70px"></label>
+          <select id="tenseLevel" style="padding:8px;border:1px solid var(--border);border-radius:8px" aria-label="Mức độ khó"><option>Dễ</option><option selected>Trung bình</option><option>Khó</option></select>
+          <button class="primary" id="tenseStart">Tạo lượt luyện mới</button>
         </div>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="primary" id="tensePrint">In đề</button><button type="button" class="primary" id="tenseKey">In đáp án / PDF</button><button type="button" class="primary" id="tenseWord">Xuất đáp án (Word)</button></div>
+      <p id="tenseMsg" role="status"></p>
       <p id="tenseSelectedLabel" style="color:var(--muted)">Đang chọn: Tổng hợp 12 thì</p>
       <div id="tenseQuiz"></div>
       <div id="tenseResult" class="explain" style="display:none"></div>
@@ -7099,12 +7103,61 @@ Chỉ trả về JSON: {"title":"","sections":[{"heading":"","passage":"","quest
  [11,"By midnight, they ___ for twelve hours.",["will have been driving","drive","drove","are driving"],0,"By midnight + for twelve hours → tương lai hoàn thành tiếp diễn."]
  ];
  function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
- function start(){let mode=document.getElementById('tenseMode').value;let pool=raw.filter(q=>mode==='all'||q[0]===selected);run=shuffle(pool.slice()).slice(0,Math.min(20,pool.length)).map(q=>{let opts=q[2].map((v,i)=>({v,ok:i===q[3]}));shuffle(opts);return {t:q[0],q:q[1],opts,note:q[4]};});answers={};submitted=false;document.getElementById('tenseResult').style.display='none';render();}
+ function start(){ticket++;label="";tMsg("");let mode=document.getElementById('tenseMode').value;let pool=raw.filter(q=>mode==='all'||q[0]===selected);run=shuffle(pool.slice()).slice(0,Math.min(wanted(),pool.length)).map(q=>{let opts=q[2].map((v,i)=>({v,ok:i===q[3]}));shuffle(opts);return {t:q[0],q:q[1],opts,note:q[4]};});answers={};submitted=false;document.getElementById('tenseResult').style.display='none';render();}
  function render(){quiz.innerHTML=run.map((q,i)=>`<div class="card" style="margin:12px 0"><div class="q-meta"><b>Câu ${i+1} • ${tenses[q.t][0]}</b><span>${tenses[q.t][1]}</span></div><div class="q-text">${q.q}</div><div class="options">${q.opts.map((o,j)=>`<button type="button" class="opt ${!submitted&&answers[i]===j?'selected':''} ${submitted&&o.ok?'correct':''} ${submitted&&answers[i]===j&&!o.ok?'wrong':''}" data-tanswer="${i},${j}" ${submitted?'disabled':''}>${'ABCD'[j]}. ${o.v}</button>`).join('')}</div>${submitted?`<div class="explain ${answers[i]!==q.opts.findIndex(o=>o.ok)?'wrong-explain':''}"><b>${answers[i]===q.opts.findIndex(o=>o.ok)?'Chính xác!':'Chưa đúng. Đáp án: '+q.opts.find(o=>o.ok).v}</b><br>${q.note}<br><b>Cách nhận biết:</b> ${tenses[q.t][4]}<br><b>Cách dùng:</b> ${tenses[q.t][3]}</div>`:''}</div>`).join('')+(submitted?'':`<button type="button" class="primary" id="tenseSubmit">Nộp bài và xem giải thích</button>`);
  quiz.querySelectorAll('[data-tanswer]').forEach(b=>b.onclick=(event)=>{event.preventDefault();event.stopPropagation();let [i,j]=b.dataset.tanswer.split(',').map(Number);answers[i]=j;render();});
  const sub=document.getElementById('tenseSubmit');if(sub)sub.onclick=()=>{submitted=true;render();let score=run.filter((q,i)=>answers[i]===q.opts.findIndex(o=>o.ok)).length;let r=document.getElementById('tenseResult');r.style.display='block';r.innerHTML=`<b>Kết quả: ${score}/${run.length} (${Math.round(score*100/run.length)}%)</b> • ${run.length-score} câu cần ôn lại.`;r.scrollIntoView({behavior:'smooth',block:'center'});};
  }
- document.getElementById('tenseStart').onclick=start;
+ // ----- Số câu, độ khó (AI), in đề, xuất đáp án -----
+ const $t=id=>document.getElementById(id);
+ let ticket=0,label='';
+ const wanted=()=>Math.min(60,Math.max(1,Math.floor(Number($t('tenseCount').value))||20));
+ const tMsg=m=>{$t('tenseMsg').textContent=m;};
+ const tEsc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ async function aiStart(){
+  const key=localStorage.getItem('cp6_gemini_key'),n=wanted(),level=$t('tenseLevel').value,mode=$t('tenseMode').value,one=selected,my=++ticket;
+  if(!key){start();return tMsg(`Chưa có API Key nên lấy từ ngân hàng sẵn: ${run.length}/${n} câu, không phân mức độ. Nhập khóa ở Ngân hàng đề → Cài đặt để đủ số câu và đúng độ khó.`);}
+  let old=[];try{old=JSON.parse(localStorage.getItem('tense_history_v1')||'[]');}catch(_){}
+  $t('tenseStart').disabled=true;tMsg('AI đang soạn câu hỏi…');
+  const scope=mode==='all'?`tổng hợp 12 thì, chia đều các thì: ${tenses.map((t,i)=>i+'='+t[0]).join(', ')}`:`chỉ thì ${tenses[one][0]} (t=${one})`;
+  const guide={'Dễ':'câu ngắn, có dấu hiệu nhận biết rõ ràng','Trung bình':'câu có ngữ cảnh, gồm khẳng định, phủ định, câu hỏi','Khó':'ít hoặc không có dấu hiệu trực tiếp, phải suy luận từ ngữ cảnh, phân biệt các thì dễ nhầm'}[level];
+  const prompt=`Soạn đúng ${n} câu trắc nghiệm MỚI về thì tiếng Anh cho học sinh tiểu học, phạm vi: ${scope}. Mức độ ${level}: ${guide}. Mỗi câu có chỗ trống ___, 4 phương án khác nhau, chỉ 1 đúng. "note" giải thích ngắn bằng tiếng Việt, không nhắc chữ A, B, C, D. Không lặp các câu: ${old.slice(-150).join(' | ')||'không có'}.
+Chỉ trả về JSON: {"questions":[{"t":0,"q":"","options":["","","",""],"answer":0,"note":""}]} với t là số thứ tự thì (0-11), answer tính từ 0.`;
+  try{
+   let data,error='';
+   for(const model of ['gemini-3.8-flash','gemini-2.5-flash','gemini-flash-latest']){
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+    const body=await res.json().catch(()=>null);
+    if(res.ok){data=JSON.parse(body.candidates[0].content.parts.map(p=>p.text||'').join(''));break;}
+    error=body?.error?.message||'HTTP '+res.status;
+    if([400,401,403].includes(res.status))break;
+   }
+   if(!data)throw new Error(error);
+   const seen=new Set();
+   const good=(data.questions||[]).filter(q=>{const ok=q.q&&!seen.has(q.q)&&Array.isArray(q.options)&&new Set(q.options).size===4&&[0,1,2,3].includes(q.answer)&&tenses[q.t]&&(mode==='all'||q.t===one);if(ok)seen.add(q.q);return ok;}).slice(0,n);
+   if(!good.length)throw new Error('AI trả về câu hỏi không đúng cấu trúc, hãy tạo lại.');
+   if(my!==ticket)return;
+   run=good.map(q=>({t:q.t,q:tEsc(q.q),note:tEsc(q.note||''),opts:shuffle(q.options.map((v,i)=>({v:tEsc(v),ok:i===q.answer})))}));
+   label=level;answers={};submitted=false;$t('tenseResult').style.display='none';render();
+   try{localStorage.setItem('tense_history_v1',JSON.stringify([...old,...good.map(q=>q.q)].slice(-500)));}catch(_){}
+   tMsg(`Đã tạo ${run.length}/${n} câu, mức ${level}. Nên kiểm tra đáp án trước khi in.`);
+  }catch(e){tMsg('Lỗi: '+e.message);}
+  finally{$t('tenseStart').disabled=false;}
+ }
+ function page(key){
+  const title=$t('tenseMode').value==='all'?'Tổng hợp 12 thì':[...new Set(run.map(q=>tenses[q.t][0]))].join(', ');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${key?'Dap an':'De'} thi tieng Anh</title><style>body{font-family:'Times New Roman',serif;font-size:13pt;line-height:1.4}p{margin:4px 0}.q{margin-bottom:8px;break-inside:avoid}</style></head><body><h2>${key?'ĐÁP ÁN':'BÀI LUYỆN'}: ${title}${label?' - Mức '+label:''}</h2>${key?'':'<p>Họ tên: Trần Ngọc Bảo Huy &nbsp; Lớp: ........ &nbsp; Điểm: ........</p>'}`
+   +run.map((q,i)=>`<div class="q"><p><b>${i+1}.</b> ${q.q}</p><p>${q.opts.map((o,j)=>'ABCD'[j]+'. '+o.v).join(' &nbsp;&nbsp;&nbsp; ')}</p>${key?`<p><b>Đáp án: ${'ABCD'[q.opts.findIndex(o=>o.ok)]}</b> (${tenses[q.t][0]}). ${q.note}</p>`:''}</div>`).join('')+'</body></html>';
+ }
+ function printPage(key){
+  const w=window.open('','_blank');
+  if(!w)return tMsg('Hãy cho phép pop-up để in.');
+  w.document.write(page(key));w.document.close();setTimeout(()=>w.print(),300);
+ }
+ $t('tensePrint').onclick=()=>printPage(false);
+ $t('tenseKey').onclick=()=>printPage(true);
+ $t('tenseWord').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+page(true)],{type:'application/msword'}));a.download='Dap-an-12-thi.doc';a.click();};
+ $t('tenseStart').onclick=aiStart;
  document.getElementById('tenseMode').onchange=()=>{document.getElementById('tenseSelectedLabel').textContent=document.getElementById('tenseMode').value==='all'?'Đang chọn: Tổng hợp 12 thì':'Chọn một thì trong bảng lý thuyết phía trên.';};
  showTheory();start();
 })();
