@@ -8698,6 +8698,68 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   refresh();
 })();
 </script>
+<button type="button" id="gsOpen" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:20px;border:0;background:#15803d;color:#fff;cursor:pointer">☁ Google Sheet</button>
+<div id="gsBox" style="display:none;position:fixed;left:12px;bottom:60px;z-index:9999;width:min(420px,92vw);box-sizing:border-box;padding:14px;background:#fff;color:#0f172a;border:1px solid #94a3b8;border-radius:12px;box-shadow:0 8px 24px #0004">
+<b>Lưu trên Google Sheet</b>
+<p><input id="gsUrl" placeholder="Địa chỉ Web app (…/exec)" style="width:100%;padding:8px;box-sizing:border-box"></p>
+<p><input id="gsSecret" type="password" placeholder="Mã bí mật" style="width:100%;padding:8px;box-sizing:border-box"></p>
+<p><button type="button" id="gsSave">⬆ Lưu lên Sheet</button> <button type="button" id="gsLoad">⬇ Tải về máy này</button></p>
+<p id="gsMsg"></p></div>
+<script>
+(function () {
+  const $ = i => document.getElementById(i), msg = t => $("gsMsg").textContent = t;
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const allowed = k => !/gemini|api|^gs_/i.test(k);
+  $("gsUrl").value = localStorage.getItem("gs_url") || ""; $("gsSecret").value = localStorage.getItem("gs_secret") || "";
+  $("gsOpen").onclick = () => $("gsBox").style.display = $("gsBox").style.display === "none" ? "" : "none";
+  function payload() {
+    const data = [], bank = [], exams = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), v = localStorage.getItem(k);
+      if (!allowed(k) || v.startsWith("AIza")) continue;
+      for (let at = 0, n = 0; at < v.length || n === 0; n++) { // mỗi ô Sheet tối đa 50.000 ký tự
+        let end = Math.min(at + 40000, v.length);
+        if (end < v.length && /[\uD800-\uDBFF]/.test(v[end - 1])) end--;
+        data.push([k, n, v.slice(at, end)]); at = end;
+      }
+    }
+    const cells = o => [0, 1, 2, 3].map(j => String((o || [])[j] ?? ""));
+    const addExam = (code, sub, q, o, a, s) => q && exams.push([String(code), sub, exams.filter(r => r[0] === String(code)).length + 1, q, ...cells(o), o && o.length ? "ABCD"[a] || "" : s || ""]);
+    for (const [sub, d] of Object.entries(read("kb_bank_v1") || {})) {
+      (d.q || []).forEach(x => bank.push([sub, x.q, ...cells(x.o), "ABCD"[x.a]]));
+      (d.ex || []).forEach(e => e.q.forEach(x => addExam(e.code, sub, x.q, x.o, x.a, x.s)));
+    }
+    (read("tv_exam_bank_v1") || []).forEach(e => (e.questions || []).forEach(x => addExam(e.code || e.id, "vietnamese", x.q, x.options, x.answer, x.sample || x.explain)));
+    return { data, bank, exams };
+  }
+  async function call(body) {
+    const url = $("gsUrl").value.trim(), secret = $("gsSecret").value;
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || !secret) throw new Error("Hãy điền đúng địa chỉ Web app (kết thúc bằng /exec) và mã bí mật.");
+    localStorage.setItem("gs_url", url); localStorage.setItem("gs_secret", secret);
+    const r = await (await fetch(url, { method: "POST", body: JSON.stringify({ ...body, secret }) })).json();
+    if (r.error) throw new Error(r.error);
+    return r;
+  }
+  $("gsSave").onclick = async () => {
+    if (!confirm("Ghi đè dữ liệu trên Google Sheet bằng dữ liệu của máy này?")) return;
+    msg("Đang lưu…");
+    try { const p = payload(); await call({ action: "save", ...p }); msg(`Đã lưu: ${p.bank.length} câu ngân hàng, ${p.exams.length} dòng đề thi.`); }
+    catch (e) { msg("Lỗi: " + e.message); }
+  };
+  $("gsLoad").onclick = async () => {
+    if (!confirm("Ghi đè dữ liệu trên máy này bằng dữ liệu từ Google Sheet?")) return;
+    msg("Đang tải…");
+    try {
+      const rows = (await call({ action: "load" })).data, all = {};
+      if (!rows.length) return msg("Sheet chưa có dữ liệu.");
+      rows.sort((a, b) => a[1] - b[1]).forEach(([k, , v]) => all[k] = (all[k] || "") + v);
+      Object.entries(all).forEach(([k, v]) => { if (allowed(k)) localStorage.setItem(k, v); });
+      location.reload();
+    } catch (e) { msg("Lỗi: " + e.message); }
+  };
+  window.gsPayload = payload;
+})();
+</script>
 </body>
 
 </html>
