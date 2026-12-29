@@ -478,6 +478,7 @@
         <button data-sub="it">Tin học</button>
         <button data-sub="history">Sử &amp; Địa</button>
         <button data-sub="science">Khoa học</button>
+        <button data-sub="tech">Công nghệ</button>
         <button data-sub="english">Tiếng Anh</button>
       </div>
       <div class="modes" id="modeTabs">
@@ -8557,7 +8558,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
 </section>
 <script>
 (function () {
-  const $ = i => document.getElementById(i), KEY = "kb_bank_v1", names = { it: "Tin học", history: "Lịch sử và Địa lí" };
+  const $ = i => document.getElementById(i), KEY = "kb_bank_v1", names = { it: "Tin học", history: "Lịch sử và Địa lí", tech: "Công nghệ" };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let db, sub = "it", part = null;
   try { db = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { db = {}; }
@@ -8612,7 +8613,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
   $("kbMake").onclick = () => {
     const d = db[sub], n = Math.min(+$("kbQ").value || 20, d.q.length);
     if (!n) return msg("Ngân hàng chưa có câu nào.");
-    let code; do code = (sub === "it" ? "TH-" : "SD-") + Math.floor(1000 + Math.random() * 9000); while (d.ex.some(e => e.code === code));
+    let code; do code = { it: "TH-", history: "SD-", tech: "CN-" }[sub] + Math.floor(1000 + Math.random() * 9000); while (d.ex.some(e => e.code === code));
     const q = shuffle([...d.q]).slice(0, n).map(x => { const o = shuffle([0, 1, 2, 3]); return { q: x.q, o: o.map(i => x.o[i]), a: o.indexOf(x.a) }; });
     d.ex.push({ code, q, school: $("kbSchool").value, name: $("kbName").value, time: $("kbTime").value });
     save(); refresh(); msg(`Đã tạo đề ${code} gồm ${n} câu.`);
