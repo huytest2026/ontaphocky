@@ -725,9 +725,13 @@ Gợi ý đáp án: ...
   $("tveStart").onclick = () => open_(false);
 
   // Hiện cùng phần Tiếng Việt
-  const write = $("tvWrite"), sync = () => $("tvExam").style.display = write.style.display;
-  new MutationObserver(sync).observe(write, { attributes: true, attributeFilter: ["style", "class"] });
-  sync(); refresh();
+  // #tvWrite nằm phía sau script này nên phải đợi trang dựng xong
+  refresh();
+  document.addEventListener("DOMContentLoaded", () => {
+    const write = $("tvWrite"), sync = () => $("tvExam").style.display = write.style.display;
+    new MutationObserver(sync).observe(write, { attributes: true, attributeFilter: ["style", "class"] });
+    sync();
+  });
 })();
 </script>
 
