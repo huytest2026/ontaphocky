@@ -8703,7 +8703,7 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
 <b>Lưu trên Google Sheet</b>
 <p><input id="gsUrl" placeholder="Địa chỉ Web app (…/exec)" style="width:100%;padding:8px;box-sizing:border-box"></p>
 <p><input id="gsSecret" type="password" placeholder="Mã bí mật" style="width:100%;padding:8px;box-sizing:border-box"></p>
-<p><button type="button" id="gsSave">⬆ Lưu lên Sheet</button> <button type="button" id="gsLoad">⬇ Tải về máy này</button></p>
+<p><button type="button" id="gsSync">🔄 Đồng bộ (gộp)</button></p>
 <p id="gsMsg"></p></div>
 <script>
 (function () {
@@ -8740,23 +8740,51 @@ protect|/prəˈtekt/|động từ|bảo vệ|Parks protect wild animals.`
     if (r.error) throw new Error(r.error);
     return r;
   }
-  $("gsSave").onclick = async () => {
-    if (!confirm("Ghi đè dữ liệu trên Google Sheet bằng dữ liệu của máy này?")) return;
-    msg("Đang lưu…");
-    try { const p = payload(); await call({ action: "save", ...p }); msg(`Đã lưu: ${p.bank.length} câu ngân hàng, ${p.exams.length} dòng đề thi.`); }
-    catch (e) { msg("Lỗi: " + e.message); }
-  };
-  $("gsLoad").onclick = async () => {
-    if (!confirm("Ghi đè dữ liệu trên máy này bằng dữ liệu từ Google Sheet?")) return;
-    msg("Đang tải…");
+  // Gộp dữ liệu Sheet (b) vào dữ liệu máy (a), không bỏ mục nào
+  const texts = e => (Array.isArray(e.q) ? e.q : e.questions || []).map(x => x.q).join("|");
+  const isExam = x => Array.isArray(x.q) || Array.isArray(x.questions);
+  const idOf = x => !x || typeof x !== "object" ? JSON.stringify(x) : isExam(x) ? "e:" + texts(x) : typeof x.q === "string" ? "q:" + x.q.trim().toLowerCase() : x.id != null ? "i:" + x.id : JSON.stringify(x);
+  function merge(a, b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const out = [...a], seen = new Map(a.map(x => [idOf(x), x])), codes = new Set(a.map(x => x && x.code).filter(Boolean));
+      for (const x of b) {
+        const old = seen.get(idOf(x));
+        if (old !== undefined) { if (old && old.best !== undefined || x && x.best !== undefined) old.best = Math.max(old.best ?? 0, x.best ?? 0); continue; }
+        if (x && x.code) { // hai đề khác nhau trùng mã: đổi mã đề đến sau
+          const base = x.code; let n = 2; while (codes.has(x.code)) x.code = base + "-" + n++; codes.add(x.code);
+        }
+        out.push(x); seen.set(idOf(x), x);
+      }
+      return out;
+    }
+    if (typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+      const out = { ...a };
+      for (const k of Object.keys(b)) out[k] = merge(a[k], b[k]);
+      return out;
+    }
+    return a;
+  }
+  $("gsSync").onclick = async () => {
+    $("gsSync").disabled = true; msg("Đang đồng bộ…");
     try {
-      const rows = (await call({ action: "load" })).data, all = {};
-      if (!rows.length) return msg("Sheet chưa có dữ liệu.");
-      rows.sort((a, b) => a[1] - b[1]).forEach(([k, , v]) => all[k] = (all[k] || "") + v);
-      Object.entries(all).forEach(([k, v]) => { if (allowed(k)) localStorage.setItem(k, v); });
-      location.reload();
-    } catch (e) { msg("Lỗi: " + e.message); }
+      const rows = (await call({ action: "load" })).data, remote = {};
+      rows.sort((x, y) => x[1] - y[1]).forEach(([k, , v]) => remote[k] = (remote[k] || "") + v);
+      for (const [k, v] of Object.entries(remote)) {
+        if (!allowed(k)) continue;
+        const mine = localStorage.getItem(k);
+        if (mine === null) localStorage.setItem(k, v);
+        else if (/bank|exam|history|vocab/i.test(k)) {
+          try { localStorage.setItem(k, JSON.stringify(merge(JSON.parse(mine), JSON.parse(v)))); } catch (e) { if (e.name !== "SyntaxError") throw e; }
+        }
+      }
+      const p = payload(); await call({ action: "save", ...p });
+      msg(`Đã gộp: ${p.bank.length} câu ngân hàng. Đang tải lại trang…`);
+      setTimeout(() => location.reload(), 1500);
+    } catch (e) { msg("Lỗi: " + e.message); $("gsSync").disabled = false; }
   };
+  window.gsMerge = merge;
   window.gsPayload = payload;
 })();
 </script>
