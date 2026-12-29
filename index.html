@@ -1567,6 +1567,7 @@
       sub: "all",
       mode: "instant",
       wrongOnly: false,
+      examAnswers: {},
       sound: true,
       index: 0,
       answers: {},
@@ -1683,6 +1684,32 @@
         osc.start();
         osc.stop(ctx.currentTime + 0.16);
       } catch (_) {}
+    }
+
+    let optOrders = new WeakMap();
+    // Thứ tự hiển thị đáp án (lưu chỉ số gốc), giữ nguyên trong suốt một lượt làm
+    function displayOrder(item) {
+      let order = optOrders.get(item);
+      if (!order) {
+        order = shuffleArray(item.opts.map((_, i) => i));
+        const last = i => /đáp án trên|ý trên|of the above/i.test(item.opts[i]) ? 1 : 0;
+        order.sort((a, b) => last(a) - last(b));
+        optOrders.set(item, order);
+      }
+      return order;
+    }
+    function letterOf(item, idx) { return "ABCD"[displayOrder(item).indexOf(idx)]; }
+    // Bỏ chữ cái đáp án cũ trong lời giải vì đáp án đã được xáo trộn
+    function cleanNote(t) {
+      return String(t || "")
+        .replace(/\s*\(Đáp án [ABCD]\)/g, "")
+        .replace(/Đáp án [ABCD] trong [Đđ]ề( \d+)?/g, "Theo đề$1")
+        .replace(/Đáp án [ABCD]:/g, "Đáp án đúng:");
+    }
+    function explainHtml(item, picked) {
+      if (picked === item.ans) return `<div class="explain"><strong>Chính xác!</strong> ${cleanNote(item.note)}</div>`;
+      const chosen = picked === undefined ? "Em chưa chọn đáp án." : `Em chọn: ${letterOf(item, picked)}. ${item.opts[picked]}`;
+      return `<div class="explain wrong-explain"><strong>Chưa đúng.</strong><br/>${chosen}<br/><strong>Đáp án đúng: ${letterOf(item, item.ans)}. ${item.opts[item.ans]}</strong><br/><strong>Giải thích:</strong> ${cleanNote(item.note)}</div>`;
     }
 
     function shuffleArray(arr) {
@@ -1908,7 +1935,7 @@
       if (state.index >= pool.length) state.index = 0;
       const item = pool[state.index];
       const isP10 = state.mode === "practice10" && state.practiceSession;
-      const picked = isP10 ? state.practiceSession.answers[item.id] : state.answers[item.id];
+      const picked = isP10 ? state.practiceSession.answers[item.id] : (state.mode === "exam" ? state.examAnswers : state.answers)[item.id];
       const card = document.getElementById("quizCard");
 
       const passageHtml = (item.passage && PASSAGES[item.passage])
@@ -1919,7 +1946,8 @@
         ? `<div class="svg-box">${SVG_SHAPES[item.svg]}</div>`
         : "";
 
-      const optsHtml = item.opts.map((opt, idx) => {
+      const optsHtml = displayOrder(item).map((idx, pos) => {
+        const opt = item.opts[idx];
         let cls = "opt";
         if ((state.mode === "instant" || isP10) && picked !== undefined) {
           if (idx === item.ans) cls += " correct";
@@ -1927,20 +1955,12 @@
         } else if (state.mode === "exam" && picked === idx) {
           cls += " active";
         }
-        const letter = ["A", "B", "C", "D"][idx];
-        return `<button class="${cls}" data-pick="${idx}">${letter}. ${opt}</button>`;
+        const letter = "ABCD"[pos];
+        return `<button class="${cls}" ${picked !== undefined ? "disabled" : ""} data-pick="${idx}">${letter}. ${opt}</button>`;
       }).join("");
 
       const speakBtn = item.sub === "english" ? `<button type="button" id="btnSpeakQ">🔊 Nghe câu hỏi</button>` : "";
-      const correctLetter = ["A", "B", "C", "D"][item.ans];
-      let noteHtml = "";
-      if ((state.mode === "instant" || isP10) && picked !== undefined) {
-        if (picked === item.ans) {
-          noteHtml = `<div class="explain"><strong>Chính xác!</strong> ${item.note}</div>`;
-        } else {
-          noteHtml = `<div class="explain wrong-explain"><strong>Chưa đúng — Đáp án đúng là ${correctLetter}.</strong><br/><strong>Diễn giải / Giải thích:</strong> ${item.note}</div>`;
-        }
-      }
+      const noteHtml = ((state.mode === "instant" || isP10) && picked !== undefined) ? explainHtml(item, picked) : "";
 
       const priorityBadge = (isP10 && item.isPriorityWrong)
         ? `<span class="badge-priority">Câu sai lần trước</span>`
@@ -1970,7 +1990,9 @@
       card.querySelectorAll("[data-pick]").forEach(btn => {
         btn.addEventListener("click", () => {
           const idx = Number(btn.dataset.pick);
+          if (picked !== undefined) return;
           const isCorrect = idx === item.ans;
+          if (state.mode === "exam") state.examAnswers[item.id] = idx;
           state.answers[item.id] = idx;
           if (isP10) state.practiceSession.answers[item.id] = idx;
 
@@ -1997,11 +2019,12 @@
       if (document.getElementById("btnSubmitExam")) {
         document.getElementById("btnSubmitExam").onclick = () => {
           let ok = 0;
-          pool.forEach(q => { if (state.answers[q.id] === q.ans) ok++; });
+          pool.forEach(q => { if (state.examAnswers[q.id] === q.ans) ok++; });
           const box = document.getElementById("examSummary");
           box.style.display = "block";
           const pct = Math.round(ok / pool.length * 100);
-          box.innerHTML = `<strong>Kết quả bài làm:</strong> Đúng ${ok}/${pool.length} câu (${pct}%).`;
+          const review = pool.map((q, i) => state.examAnswers[q.id] !== undefined && state.examAnswers[q.id] !== q.ans ? `<div><strong>Câu ${i + 1}:</strong> ${q.q}${explainHtml(q, state.examAnswers[q.id])}</div>` : "").join("");
+          box.innerHTML = `<strong>Kết quả bài làm:</strong> Đúng ${ok}/${pool.length} câu (${pct}%).${review}`;
           recordSession("Đề thi tổng hợp", `Đúng ${ok}/${pool.length} (${pct}%)`);
           saveProgress(); renderTracker();
         };
@@ -2020,8 +2043,7 @@
           box.style.display = "block";
           const wrongHtml = wrongList.length
             ? `<ul style="margin:8px 0 0;padding-left:18px;">` + wrongList.map(w => {
-                const corrLetter = ["A", "B", "C", "D"][w.q.ans];
-                return `<li><strong>Câu ${w.idx} (${w.q.label}):</strong> Đáp án đúng <strong>${corrLetter}</strong> — ${w.q.note}</li>`;
+                return `<li><strong>Câu ${w.idx} (${w.q.label}):</strong> ${w.q.q}${explainHtml(w.q, w.picked)}</li>`;
               }).join("") + `</ul>`
             : `<div style="color:var(--ok);margin-top:6px;">Tuyệt vời! Bạn làm đúng hết lượt này.</div>`;
           box.innerHTML = `
@@ -2039,9 +2061,9 @@
       const grid = document.getElementById("gridPicker");
       const isP10 = state.mode === "practice10" && state.practiceSession;
       grid.innerHTML = pool.map((q, i) => {
-        const picked = isP10 ? state.practiceSession.answers[q.id] : state.answers[q.id];
+        const picked = isP10 ? state.practiceSession.answers[q.id] : (state.mode === "exam" ? state.examAnswers : state.answers)[q.id];
         let cls = i === state.index ? "active" : "";
-        if (picked !== undefined) cls += picked === q.ans ? " done" : " wrong-pick";
+        if (picked !== undefined) cls += (state.mode === "exam" || picked === q.ans) ? " done" : " wrong-pick";
         return `<button class="${cls}" data-go="${i}">${i + 1}</button>`;
       }).join("");
       grid.querySelectorAll("[data-go]").forEach(btn => {
@@ -2210,6 +2232,7 @@
         state.sub = btn.dataset.sub;
         state.index = 0;
         document.getElementById("examSummary").style.display = "none";
+        if (state.mode === "exam") { state.examAnswers = {}; optOrders = new WeakMap(); }
         if (state.mode === "practice10") {
           buildPractice10Session(state.sub, state.practiceCount);
         }
@@ -2227,6 +2250,7 @@
         state.mode = btn.dataset.mode;
         state.index = 0;
         document.getElementById("examSummary").style.display = "none";
+        if (state.mode === "exam") { state.examAnswers = {}; optOrders = new WeakMap(); }
         if (state.mode === "practice10") {
           buildPractice10Session(state.sub, state.practiceCount);
         }
@@ -2267,12 +2291,14 @@
     };
     document.getElementById("btnWrongOnly").onclick = (e) => {
       state.wrongOnly = !state.wrongOnly;
+      // Ôn câu sai: cho làm lại các câu này với thứ tự đáp án mới
+      if (state.wrongOnly) { state.wrongIds.forEach(id => delete state.answers[id]); optOrders = new WeakMap(); saveProgress(); }
       e.target.classList.toggle("active", state.wrongOnly);
       state.index = 0;
       updateStats(); renderQuiz(); renderGrid();
     };
     document.getElementById("btnReset").onclick = () => {
-      state.answers = {}; state.wrongIds = []; state.speakingTopics = {}; state.sessions = []; state.streak = 0; state.lastDate = ""; state.index = 0;
+      state.answers = {}; state.examAnswers = {}; optOrders = new WeakMap(); state.wrongIds = []; state.speakingTopics = {}; state.sessions = []; state.streak = 0; state.lastDate = ""; state.index = 0;
       saveProgress();
       document.getElementById("examSummary").style.display = "none";
       updateStats(); renderQuiz(); renderGrid();
@@ -2410,6 +2436,7 @@
       toolbar.querySelectorAll("[data-gmode]").forEach(btn => {
         btn.onclick = () => {
           state.grammarMode = btn.dataset.gmode;
+          if (state.grammarMode === "wrong") { state.grammarWrongIds.forEach(id => delete state.grammarAnswers[id]); optOrders = new WeakMap(); saveProgress(); }
           state.grammarIndex = 0;
           document.getElementById("grammarSummary").classList.add("hidden");
           if (state.grammarMode === "practice10") {
@@ -2429,6 +2456,7 @@
 
       document.getElementById("btnResetGrammar").onclick = () => {
         state.grammarAnswers = {};
+        optOrders = new WeakMap();
         state.grammarWrongIds = [];
         state.grammarPracticeSet = null;
         state.grammarIndex = 0;
@@ -2446,25 +2474,18 @@
       const picked = isP10 ? state.grammarPracticeSet.answers[item.id] : state.grammarAnswers[item.id];
       const topicObj = GRAMMAR_TOPICS.find(t => t.id === item.topic);
 
-      const optsHtml = item.opts.map((opt, idx) => {
+      const optsHtml = displayOrder(item).map((idx, pos) => {
+        const opt = item.opts[idx];
         let cls = "opt";
         if (picked !== undefined) {
           if (idx === item.ans) cls += " correct";
           else if (idx === picked) cls += " wrong";
         }
-        const letter = ["A", "B", "C", "D"][idx];
-        return `<button class="${cls}" data-gpick="${idx}">${letter}. ${opt}</button>`;
+        const letter = "ABCD"[pos];
+        return `<button class="${cls}" ${picked !== undefined ? "disabled" : ""} data-gpick="${idx}">${letter}. ${opt}</button>`;
       }).join("");
 
-      const correctLetter = ["A", "B", "C", "D"][item.ans];
-      let noteHtml = "";
-      if (picked !== undefined) {
-        if (picked === item.ans) {
-          noteHtml = `<div class="explain"><strong>Chính xác!</strong> ${item.note}</div>`;
-        } else {
-          noteHtml = `<div class="explain wrong-explain"><strong>Chưa đúng — Đáp án đúng là ${correctLetter}.</strong><br/><strong>Diễn giải / Giải thích:</strong> ${item.note}</div>`;
-        }
-      }
+      const noteHtml = picked !== undefined ? explainHtml(item, picked) : "";
 
       const priorityBadge = (isP10 && item.isPriorityWrong)
         ? `<span class="badge-priority">Câu sai lần trước</span>`
@@ -2492,6 +2513,7 @@
       qCard.querySelectorAll("[data-gpick]").forEach(btn => {
         btn.onclick = () => {
           const idx = Number(btn.dataset.gpick);
+          if (picked !== undefined) return;
           const isOk = idx === item.ans;
           state.grammarAnswers[item.id] = idx;
           if (isP10) state.grammarPracticeSet.answers[item.id] = idx;
@@ -2536,8 +2558,7 @@
           sumBox.classList.remove("hidden");
           const wrongHtml = wrongs.length
             ? `<ul style="margin:8px 0 0;padding-left:18px;">` + wrongs.map(w => {
-                const corr = ["A", "B", "C", "D"][w.q.ans];
-                return `<li><strong>Câu ${w.num}:</strong> Đáp án đúng <strong>${corr}</strong> — ${w.q.note}</li>`;
+                return `<li><strong>Câu ${w.num}:</strong> ${w.q.q}${explainHtml(w.q, w.q.picked ?? state.grammarPracticeSet.answers[w.q.id])}</li>`;
               }).join("") + `</ul>`
             : `<div style="color:var(--ok);margin-top:6px;">Xuất sắc! Bạn đúng 10/10 câu ngữ pháp lượt này.</div>`;
           sumBox.innerHTML = `<div><strong>Kết quả Luyện 10 câu Ngữ pháp:</strong> Đúng <strong>${ok}/${pool.length}</strong> • Điểm: <strong>${score10}/10</strong></div>${wrongHtml}`;
@@ -2582,15 +2603,20 @@
       select.value = String(exam.examNumber);
       document.getElementById("mathExamMeta").textContent = `${exam.title} • ${exam.questions.length} ${exam.isGeometrySet ? "bài tập" : "câu hỏi"}` + (exam.sourcePages.length ? ` • Trang PDF: ${exam.sourcePages.join(", ")}` : "");
       const answers = mathExamAnswers[exam.id] || {};
+      // Xáo trộn đáp án, giữ nguyên trong lượt làm
+      const mixed = q => {
+        if (!q._order) q._order = shuffleArray(q.options.map((_, i) => i));
+        return q._order.map((i, pos) => ({ ...q.options[i], label: "ABCD"[pos] || q.options[i].key }));
+      };
       const submitted = !!answers.__submitted;
       let scored = 0, totalScorable = 0;
       document.getElementById("mathExamQuestions").innerHTML = exam.questions.map((q,i) => {
-        const opts = q.options && q.options.length >= 2 ? `<div class="math-exam-options">${q.options.map(o => `<label><input type="radio" name="${q.id}" value="${o.key}" ${answers[q.id+"_choice"]===o.key?"checked":""}><span><strong>${o.key}.</strong> ${escapeMathBankHtml(o.text)}</span></label>`).join("")}</div>` : "";
+        const opts = q.options && q.options.length >= 2 ? `<div class="math-exam-options">${mixed(q).map(o => `<label><input type="radio" name="${q.id}" value="${o.key}" ${answers[q.id+"_choice"]===o.key?"checked":""} ${answers[q.id+"_choice"]?"disabled":""}><span><strong>${o.label}.</strong> ${escapeMathBankHtml(o.text)}</span></label>`).join("")}</div>` : "";
         const answer = answers[q.id+"_text"] || "";
         let feedback = "";
-        if (submitted && q.correctAnswer) {
+        if (q.correctAnswer && (submitted || answers[q.id+"_choice"])) {
           totalScorable++; const picked = answers[q.id+"_choice"]; const ok = picked === q.correctAnswer; if (ok) scored++;
-          feedback = `<div class="math-answer-feedback" style="margin-top:10px;padding:10px;border-radius:8px;background:${ok?'#ecfdf5':'#fff7ed'};border:1px solid ${ok?'#86efac':'#fdba74'}"><strong>${ok?'✓ Chính xác':'✗ Chưa chính xác'} — Đáp án: ${q.correctAnswer}</strong><div>${escapeMathBankHtml(q.explanation||'')}</div></div>`;
+          feedback = `<div class="math-answer-feedback" style="margin-top:10px;padding:10px;border-radius:8px;background:${ok?'#ecfdf5':'#fff7ed'};border:1px solid ${ok?'#86efac':'#fdba74'}"><strong>${ok?'✓ Chính xác':'✗ Chưa chính xác'} — Đáp án: ${(opts && mixed(q).find(o => o.key === q.correctAnswer)?.label) || q.correctAnswer}</strong><div>${escapeMathBankHtml(cleanNote(q.explanation))}</div></div>`;
         } else if (submitted && q.type === "multiple_choice") { feedback = `<div class="math-answer-feedback" style="margin-top:10px;padding:9px;background:#f1f5f9;border-radius:8px">Câu này chưa được chấm tự động do dữ liệu câu hỏi/lựa chọn trong PDF chưa đủ rõ. Hãy đối chiếu hình gốc.</div>`; }
         else if (submitted && q.type === "written" && q.answerText) { feedback = `<div class="math-answer-feedback" style="margin-top:10px;padding:10px;border-radius:8px;background:#eff6ff;border:1px solid #93c5fd"><strong>Đáp án tham khảo: ${escapeMathBankHtml(q.answerText)}</strong><div style="margin-top:6px">${escapeMathBankHtml(q.explanation||"")}</div></div>`; }
         else if (submitted && q.type === "written") { feedback = `<div class="math-answer-feedback" style="margin-top:10px;padding:9px;background:#f1f5f9;border-radius:8px">Câu tự luận trong đề gốc: em tự đối chiếu bài làm với đề gốc; chưa có đáp án được xác minh.</div>`; }
@@ -2630,9 +2656,9 @@
     document.getElementById("mathExamSelect").addEventListener("change", e => { saveMathExamAnswers(); activeMathExam = Number(e.target.value); renderMathExamBank(); });
     document.getElementById("btnSaveMathExam").addEventListener("click", saveMathExamAnswers);
     document.getElementById("btnGradeMathExam").addEventListener("click", () => { saveMathExamAnswers(); const ex=MATH_EXAM_BANK.find(x=>x.examNumber===activeMathExam); if(!ex)return; mathExamAnswers[ex.id]=mathExamAnswers[ex.id]||{}; mathExamAnswers[ex.id].__submitted=true; try{localStorage.setItem(MATH_EXAM_ANSWERS_KEY,JSON.stringify(mathExamAnswers));}catch(_){} renderMathExamBank(); });
-    document.getElementById("mathExamQuestions").addEventListener("change", () => { const ex=MATH_EXAM_BANK.find(x=>x.examNumber===activeMathExam); if(ex&&mathExamAnswers[ex.id]) delete mathExamAnswers[ex.id].__submitted; saveMathExamAnswers(); document.getElementById("mathExamGradeStatus").textContent="Câu trả lời đã thay đổi. Hãy nộp bài lại để cập nhật kết quả."; });
+    document.getElementById("mathExamQuestions").addEventListener("change", event => { const ex=MATH_EXAM_BANK.find(x=>x.examNumber===activeMathExam); if(ex&&mathExamAnswers[ex.id]) delete mathExamAnswers[ex.id].__submitted; saveMathExamAnswers(); if (event.target.type === "radio") renderMathExamBank(); });
     document.getElementById("mathExamQuestions").addEventListener("input", saveMathExamAnswers);
-    document.getElementById("btnClearMathExam").addEventListener("click", () => { const ex=MATH_EXAM_BANK.find(x=>x.examNumber===activeMathExam); if(!ex)return; if(!confirm("Xóa toàn bộ câu trả lời của đề này?"))return; delete mathExamAnswers[ex.id]; try{localStorage.setItem(MATH_EXAM_ANSWERS_KEY,JSON.stringify(mathExamAnswers));}catch(_){} renderMathExamBank(); });
+    document.getElementById("btnClearMathExam").addEventListener("click", () => { const ex=MATH_EXAM_BANK.find(x=>x.examNumber===activeMathExam); if(!ex)return; if(!confirm("Xóa toàn bộ câu trả lời của đề này?"))return; delete mathExamAnswers[ex.id]; ex.questions.forEach(q => delete q._order); try{localStorage.setItem(MATH_EXAM_ANSWERS_KEY,JSON.stringify(mathExamAnswers));}catch(_){} renderMathExamBank(); });
     document.getElementById("btnPrintMathExam").addEventListener("click", () => window.print());
     // Rời ngân hàng đề thì khôi phục giao diện luyện tập gốc.
     document.querySelectorAll("#subjectTabs button, #modeTabs button[data-mode]").forEach(btn => btn.addEventListener("click", () => { document.getElementById("mathExamBank").classList.add("hidden"); document.getElementById("quizSection").classList.remove("hidden"); document.getElementById("btnMathExamBank").classList.remove("active"); }));
@@ -2980,6 +3006,8 @@ Chỉ trả về JSON: {"sections":[{"heading":"","questions":[{"q":"","svg":"",
           ...pick("smart_calc", 1, mode, used).map(q => ({...q, points: 1.0}))
         ];
         const code = "T5-HK1-" + Math.floor(100 + Math.random() * 900);
+        // Xáo trộn đáp án trắc nghiệm
+        mcq.forEach(q => { const order = shuffle(q.options.map((_, i) => i)); q.answer = order.indexOf(q.answer); q.options = order.map(i => q.options[i]); });
         curExam = { code, mode, mcq, essay };
 
         document.getElementById("genCodeBadge").textContent = "Mã đề: " + code;
@@ -3064,6 +3092,17 @@ Chỉ trả về JSON: {"sections":[{"heading":"","questions":[{"q":"","svg":"",
         document.querySelectorAll("#tab-exam-gen .ans-note").forEach(n => n.classList.toggle("show"));
       });
       document.getElementById("genBtnGrade").addEventListener("click", gradeExam);
+      // Đã chọn thì khóa câu; chọn sai thì hiện lời giải
+      document.getElementById("genMcqList").addEventListener("change", e => {
+        const q = curExam && curExam.mcq.find(x => "gm_" + x.id === e.target.name);
+        if (!q) return;
+        const box = e.target.closest(".q-box");
+        box.querySelectorAll("input").forEach(r => r.disabled = true);
+        const note = box.querySelector(".ans-note");
+        const ok = Number(e.target.value) === q.answer;
+        note.insertAdjacentHTML("afterbegin", ok ? "<strong>Chính xác!</strong><br>" : `<strong>Chưa đúng. Em chọn ${"ABCD"[e.target.value]}.</strong><br>`);
+        note.classList.add("show");
+      });
       document.getElementById("genBtnPrint").addEventListener("click", () => window.print());
       // ===== LỜI GIẢI CHI TIẾT + XUẤT ĐÁP ÁN =====
       const GEN_DETAIL = {
@@ -3298,7 +3337,7 @@ p.innerHTML='<div class="cp6-passage-title">Reading passage</div><p>'+esc(READIN
 host.appendChild(p);
 let guide=document.createElement('p');guide.className='cp6-instruction';guide.textContent='Read the passage and answer the questions.';host.appendChild(guide);
 }
-sec[1].forEach(q=>{n++;let d=document.createElement('div');d.className='cp6-q cp6-card';d.dataset.n=n;d.dataset.ans=q[2]===undefined?q[1]:q[2];d.innerHTML='<strong>'+n+'. '+esc(q[0])+'</strong>';if(Array.isArray(q[1]))d.innerHTML+='<div class=cp6-opts>'+q[1].map((o,i)=>'<label><input type=radio name=cp6q'+n+' value='+i+'> '+String.fromCharCode(65+i)+'. '+esc(o)+'</label>').join('')+'</div>';else d.innerHTML+='<input class=cp6-answer id=cp6a'+n+' placeholder="Your answer">';host.appendChild(d);if(Array.isArray(q[1])){let radios=d.querySelectorAll('input[type=radio]');radios.forEach(r=>r.addEventListener('change',()=>{if(d.dataset.locked==='1')return;d.dataset.locked='1';let chosen=+r.value,ans=+d.dataset.ans,ok=chosen===ans;radios.forEach(x=>x.disabled=true);let fb=document.createElement('div');fb.className='cp6-feedback';fb.style.cssText='margin-top:10px;padding:12px;border-radius:9px;font-weight:500;background:'+(ok?'#dcfce7;color:#166534':'#fee2e2;color:#991b1b');let right=String.fromCharCode(65+ans)+'. '+(q[1][ans]||'');
+sec[1].forEach(src=>{let q=src.slice();if(Array.isArray(q[1])){let a=q[2]===undefined?0:q[2],o=q[1].map((_,i)=>i).sort(()=>Math.random()-.5);q[2]=o.indexOf(+a);q[1]=o.map(i=>q[1][i]);}n++;let d=document.createElement('div');d.className='cp6-q cp6-card';d.dataset.n=n;d.dataset.ans=q[2]===undefined?q[1]:q[2];d.innerHTML='<strong>'+n+'. '+esc(q[0])+'</strong>';if(Array.isArray(q[1]))d.innerHTML+='<div class=cp6-opts>'+q[1].map((o,i)=>'<label><input type=radio name=cp6q'+n+' value='+i+'> '+String.fromCharCode(65+i)+'. '+esc(o)+'</label>').join('')+'</div>';else d.innerHTML+='<input class=cp6-answer id=cp6a'+n+' placeholder="Your answer">';host.appendChild(d);if(Array.isArray(q[1])){let radios=d.querySelectorAll('input[type=radio]');radios.forEach(r=>r.addEventListener('change',()=>{if(d.dataset.locked==='1')return;d.dataset.locked='1';let chosen=+r.value,ans=+d.dataset.ans,ok=chosen===ans;radios.forEach(x=>x.disabled=true);let fb=document.createElement('div');fb.className='cp6-feedback';fb.style.cssText='margin-top:10px;padding:12px;border-radius:9px;font-weight:500;background:'+(ok?'#dcfce7;color:#166534':'#fee2e2;color:#991b1b');let right=String.fromCharCode(65+ans)+'. '+(q[1][ans]||'');
 let explanation=q[3]||'';
 if(!explanation){
   const word=String(q[1][ans]||'').trim().toLowerCase();
@@ -3346,6 +3385,7 @@ const sections=['I. PRONUNCIATION','II. MULTIPLE CHOICE','III. VERB FORMS','IV. 
 function makeFallback(n){let q=[];for(let i=0;i<n;i++){let p=pool[i%pool.length];q.push({section:sections[Math.min(7,Math.floor(i*n/ n*8/ n))]||sections[i%8],question:p[0],options:p.slice(1,5),answer:p[5],explanation:p[6]})}q.forEach((x,i)=>x.section=sections[Math.floor(i*8/n)]);return q}
 function render(exam){$('cp6AiExam').innerHTML=`<h3>${exam.title} <small>Mã đề: ${exam.code}</small></h3><p>Chọn đáp án cho từng câu. Nộp bài để xem điểm và giải thích câu sai.</p>`+exam.questions.map((q,i)=>`<article class="cp6-card" data-i="${i}" style="margin:10px 0"><b>${i+1}. ${q.question}</b><div class="cp6-opts">${q.options.map((o,j)=>`<label><input type="radio" name="aiq${i}" value="${j}"> ${o}</label>`).join('')}</div><div class="cp6-feedback" id="aif${i}" style="display:none;margin-top:8px;padding:10px;border-radius:8px"></div></article>`).join('')+`<button class="cp6-btn" id="cp6AiSubmit">Nộp bài / Xem giải thích</button>`;
 $('cp6AiResult').style.display='none';
+exam.questions.forEach((q,i)=>{let rs=document.querySelectorAll(`input[name="aiq${i}"]`);rs.forEach(r=>r.addEventListener('change',()=>{rs.forEach(x=>x.disabled=true);let ok=+r.value===+q.answer,f=$('aif'+i);f.style.display='block';f.style.background=ok?'#dcfce7':'#fee2e2';f.innerHTML=(ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: '+q.options[q.answer])+`<br><b>Giải thích:</b> ${q.explanation||'Xem lại cấu trúc và từ vựng trong câu.'}`;}));});
 $('cp6AiSubmit').onclick=()=>{let score=0;exam.questions.forEach((q,i)=>{let sel=document.querySelector(`input[name="aiq${i}"]:checked`),f=$('aif'+i),ok=sel&&+sel.value===+q.answer;if(ok)score++;f.style.display='block';f.style.background=ok?'#dcfce7':'#fee2e2';f.innerHTML=(ok?'✅ Chính xác!':'❌ Chưa đúng. Đáp án: '+q.options[q.answer])+`<br><b>Giải thích:</b> ${q.explanation||'Xem lại cấu trúc và từ vựng trong câu.'}`});$('cp6AiResult').style.display='block';$('cp6AiResult').innerHTML=`<h3>Kết quả: ${score}/${exam.questions.length} (${Math.round(score*100/exam.questions.length)}%)</h3>`;};
 }
 $('cp6AiGenerate').onclick=async()=>{let n=+$('cp6AiCount').value,topic=$('cp6AiTopic').value,level=$('cp6AiLevel').value,api=$('cp6GemKey').value.trim(),qs=null;$('cp6AiStatus').textContent='Đang tạo đề...';
@@ -5338,6 +5378,12 @@ refresh();
             return { questions: shuffle(selected), priorityCount };
         }
 
+        // Trả về bản sao câu hỏi với đáp án xáo trộn
+        function mixOptions(q) {
+            const order = shuffle(q.options.map((_, i) => i));
+            return { ...q, options: order.map(i => q.options[i]), answer: order.indexOf(q.answer) };
+        }
+
         function startQuiz(mode, topicId, customBatch = null) {
             let pool = [];
             let title = "";
@@ -5373,7 +5419,7 @@ refresh();
                 ? { questions: shuffle(customBatch.map(q => ({ ...q, isReview: userProgress.wrongIds.includes(q.id) }))), priorityCount: 0 }
                 : pickPrioritized10(pool, 10);
 
-            sharedQuiz = { mode, topicId, questions, idx: 0, score: 0, answered: false, results: [] };
+            sharedQuiz = { mode, topicId, questions: questions.map(mixOptions), idx: 0, score: 0, answered: false, results: [] };
 
             document.querySelectorAll('.module-view').forEach(el => el.classList.add('hidden'));
             document.getElementById('shared-quiz-view').classList.remove('hidden');
@@ -5699,7 +5745,7 @@ refresh();
             const item = all.find(r => r.id === id);
             if (!item) return;
 
-            activeReadingPassage = item;
+            activeReadingPassage = { ...item, questions: item.questions.map(mixOptions) };
             readingUserChoices = {};
 
             ['list', 'ai'].forEach(v => document.getElementById(`reading-view-${v}`).classList.add('hidden'));
@@ -5725,7 +5771,7 @@ refresh();
             subBtn.classList.remove('opacity-50');
 
             const letters = ['A', 'B', 'C', 'D'];
-            document.getElementById('read-ws-questions').innerHTML = item.questions.map((q, qIdx) => `
+            document.getElementById('read-ws-questions').innerHTML = activeReadingPassage.questions.map((q, qIdx) => `
                 <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5" id="rd-q-box-${qIdx}">
                     <p class="font-bold text-sm text-slate-900">${qIdx + 1}. ${q.q}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -5749,12 +5795,18 @@ refresh();
         }
 
         function selectReadingOpt(qIdx, oIdx) {
+            if (readingUserChoices[qIdx] !== undefined) return;
             readingUserChoices[qIdx] = oIdx;
+            const q = activeReadingPassage.questions[qIdx];
+            const expEl = document.getElementById(`rd-exp-${qIdx}`);
+            expEl.classList.remove('hidden');
+            expEl.innerHTML = oIdx === q.answer ? `<b>✓ Đúng!</b> ${q.exp}` : `<b>✗ Chưa đúng. Đáp án đúng: ${'ABCD'[q.answer]}. ${q.options[q.answer]}</b><br>${q.exp}`;
             document.querySelectorAll(`.rd-opt-btn-${qIdx}`).forEach(b => {
                 b.classList.remove('border-indigo-600', 'bg-indigo-50', 'font-bold');
             });
             const sel = document.getElementById(`rd-opt-${qIdx}-${oIdx}`);
             sel.classList.add('border-indigo-600', 'bg-indigo-50', 'font-bold');
+            document.querySelectorAll(`.rd-opt-btn-${qIdx}`).forEach(b => b.disabled = true);
         }
 
         function gradeReadingPassage() {
@@ -6128,7 +6180,7 @@ refresh();
                 selected = questions;
             }
 
-            currentExam = { mode, questions: selected, idx: 0, score: 0, answered: false, part4SelectedOpt: null };
+            currentExam = { mode, questions: selected.map(q => q.part === 'part4' ? q : mixOptions(q)), idx: 0, score: 0, answered: false, part4SelectedOpt: null };
 
             ['hub', 'ai'].forEach(v => document.getElementById(`exam-view-${v}`).classList.add('hidden'));
             document.getElementById('exam-view-workspace').classList.remove('hidden');
